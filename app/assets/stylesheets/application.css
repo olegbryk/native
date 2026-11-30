@@ -141,8 +141,27 @@ body {
 }
 
 .vocabulary-word {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
   font-size: 1.15rem;
   font-weight: 600;
+  cursor: pointer;
+}
+
+.word-occurrences [data-word-occurrences-target="examples"] {
+  grid-column: 1 / -1;
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+.word-occurrences ol {
+  padding-left: 1.25rem;
+}
+
+.word-occurrences li {
+  margin: 0.4rem 0;
 }
 
 .word-frequency,

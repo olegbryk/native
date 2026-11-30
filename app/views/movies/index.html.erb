@@ -5,7 +5,7 @@
     <h1>Фільми для вивчення англійської</h1>
     <p>Англомовні фільми після 1980 року з рейтингом IMDb понад 7.</p>
     <nav class="movie-queue-navigation" aria-label="Сторінки добірок">
-      <%= button_to "Інші фільми", reroll_movies_path, class: "reroll-button", data: { turbo_submits_with: "Завантаження..." } %>
+      <%= button_to "Випадкові фільми", reroll_movies_path, class: "reroll-button", data: { turbo_submits_with: "Завантаження..." } %>
       <% if @previous_priority %>
         <%= link_to "← Попередні фільми", root_path(priority: @previous_priority), class: "queue-navigation-button" %>
       <% end %>
@@ -16,7 +16,7 @@
   </header>
 
   <% if @queue_entries.empty? %>
-    <p>Список ще порожній. Натисніть «Інші фільми», щоб отримати першу добірку.</p>
+    <p>Список ще порожній. Натисніть «Випадкові фільми», щоб отримати першу добірку.</p>
   <% else %>
     <ol class="movie-list">
       <% @queue_entries.each do |entry| %>

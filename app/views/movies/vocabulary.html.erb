@@ -15,9 +15,11 @@
     <% @words.each do |movie_word| %>
       <% status = @statuses[movie_word.word_id] || "unseen" %>
       <li class="vocabulary-item">
-        <span class="vocabulary-word"><%= movie_word.word.text %></span>
+        <div class="word-occurrences" data-controller="word-occurrences" data-word-occurrences-url-value="<%= movie_word_occurrences_path(@movie.imdb_id, movie_word.word_id) %>">
+          <button type="button" class="vocabulary-word" data-action="word-occurrences#toggle" data-word-occurrences-target="button" aria-expanded="false"><%= movie_word.word.text %> <span aria-hidden="true">▸</span></button>
+          <div data-word-occurrences-target="examples" hidden></div>
+        </div>
         <span class="word-frequency">У фільмі: <%= movie_word.frequency %></span>
-        <span class="word-status"><%= { "known" => "Знаю", "unknown" => "Не знаю", "unseen" => "Невідомо", "learning" => "Вчу" }.fetch(status) %></span>
         <div class="word-actions">
           <%= button_to "Знаю", movie_vocabulary_word_path(@movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "known", return_status: @status_filter }, class: "word-button", disabled: status == "known" %>
           <%= button_to "Не знаю", movie_vocabulary_word_path(@movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "unknown", return_status: @status_filter }, class: "word-button", disabled: status == "unknown" %>

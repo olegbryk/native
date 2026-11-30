@@ -1,0 +1,38 @@
+import { Controller } from "@hotwired/stimulus"
+
+export default class extends Controller {
+  static targets = ["button", "examples"]
+  static values = { url: String }
+
+  async toggle() {
+    const opening = this.examplesTarget.hidden
+    this.examplesTarget.hidden = !opening
+    this.buttonTarget.setAttribute("aria-expanded", opening)
+    this.buttonTarget.querySelector("span").textContent = opening ? "▾" : "▸"
+    if (!opening || this.examplesTarget.dataset.loaded) return
+
+    this.examplesTarget.textContent = "Завантаження…"
+    try {
+      const response = await fetch(this.urlValue, { headers: { Accept: "application/json" } })
+      if (!response.ok) throw new Error("Request failed")
+      const { examples } = await response.json()
+      this.examplesTarget.replaceChildren()
+      if (examples.length === 0) {
+        this.examplesTarget.textContent = "Реплік не знайдено."
+      } else {
+        const list = document.createElement("ol")
+        examples.forEach(({ time, text }) => {
+          const item = document.createElement("li")
+          const timestamp = document.createElement("time")
+          timestamp.textContent = time
+          item.append(timestamp, ` ${text}`)
+          list.append(item)
+        })
+        this.examplesTarget.append(list)
+      }
+      this.examplesTarget.dataset.loaded = "true"
+    } catch {
+      this.examplesTarget.textContent = "Не вдалося завантажити репліки."
+    }
+  }
+}
