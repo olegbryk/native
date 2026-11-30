@@ -10,9 +10,9 @@
   <section aria-labelledby="vocabulary-heading">
     <h2 id="vocabulary-heading">Слова у фільмі</h2>
     <p>Унікальних слів: <%= @word_counts[:total] %></p>
-    <p>Знає: <%= @word_counts[:known] %></p>
+    <p>Знаю: <%= @word_counts[:known] %></p>
     <p>Не знає: <%= @word_counts[:unknown] %></p>
-    <p>Вчить: <%= @word_counts[:learning] %></p>
+    <p>Вчу: <%= @word_counts[:learning] %></p>
     <p>Невідомо: <%= @word_counts[:unseen] %></p>
     <%= link_to "Визначити слова", vocabulary_movie_path(@movie.imdb_id), class: "vocabulary-link" %>
   </section>

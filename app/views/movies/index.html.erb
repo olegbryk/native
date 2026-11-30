@@ -30,7 +30,7 @@
           <% unknown = statuses.fetch([ movie.id, "unknown" ], 0) %>
           <% learning = statuses.fetch([ movie.id, "learning" ], 0) %>
           <% unseen = total - known - unknown - learning %>
-          <span>Унікальних слів: <%= total %> · Знає: <%= known %> · Не знає: <%= unknown %> · Вчить: <%= learning %> · Невідомо: <%= unseen %></span>
+          <span>Унікальних слів: <%= total %> · Знаю: <%= known %> · Не знаю: <%= unknown %> · Вчу: <%= learning %> · Невідомо: <%= unseen %></span>
         </li>
       <% end %>
     </ol>
