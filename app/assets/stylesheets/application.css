@@ -111,6 +111,26 @@ body {
   padding-left: 1.5rem;
 }
 
+.vocabulary-status-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0;
+}
+
+.vocabulary-status-link {
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #888;
+  border-radius: 3px;
+  text-decoration: none;
+}
+
+.vocabulary-status-link.active {
+  background: #eee;
+  color: #222;
+  font-weight: 600;
+}
+
 .vocabulary-item {
   display: grid;
   grid-template-columns: minmax(8rem, 1fr) auto auto auto;

@@ -14,7 +14,7 @@
     <p>Не знає: <%= @word_counts[:unknown] %></p>
     <p>Вчить: <%= @word_counts[:learning] %></p>
     <p>Невідомо: <%= @word_counts[:unseen] %></p>
-    <%= link_to "Вивчати слова", vocabulary_movie_path(@movie.imdb_id), class: "vocabulary-link" %>
+    <%= link_to "Визначити слова", vocabulary_movie_path(@movie.imdb_id), class: "vocabulary-link" %>
   </section>
 
   <section aria-labelledby="subtitles-heading">
