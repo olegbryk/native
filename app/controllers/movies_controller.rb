@@ -12,6 +12,15 @@ class MoviesController < ApplicationController
 
   def show
     @movie = Movie.find_by!(imdb_id: params[:id])
+    return if @movie.subtitles.present?
+
+    subtitles = SubdlSubtitles.fetch(@movie.imdb_id)
+    @movie.update!(subtitles: subtitles) if subtitles
+  rescue SubdlSubtitles::MissingApiKey
+    @subtitle_key_missing = true
+  rescue SubdlSubtitles::ApiError => error
+    Rails.logger.warn("Subtitle download failed for movie #{@movie.id}: #{error.message}")
+    @subtitle_error = true
   end
 
   def reroll

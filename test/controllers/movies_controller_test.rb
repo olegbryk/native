@@ -43,14 +43,69 @@ class MoviesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "selected movie page uses the local database" do
-    Movie.create!(movie("tt1234567", "Example Film"))
+    Movie.create!(movie("tt1234567", "Example Film").merge(subtitles: "Saved subtitles"))
 
-    with_movie_results([]) { get movie_path("tt1234567") }
+    with_subtitle_results([]) { get movie_path("tt1234567") }
 
     assert_response :success
     assert_select "h1", "Example Film"
     assert_select "p", text: "Рейтинг IMDb: 8.2"
     assert_select "p", text: "IMDb ID: tt1234567"
+  end
+
+  test "saved subtitles are shown as text" do
+    Movie.create!(movie("tt1234567", "Example Film").merge(subtitles: "1\n00:00:01,000 --> 00:00:02,000\n<b>Hello</b>"))
+
+    with_subtitle_results([]) { get movie_path("tt1234567") }
+
+    assert_response :success
+    assert_select "pre.subtitles", text: /<b>Hello<\/b>/
+    assert_select "pre.subtitles b", count: 0
+  end
+
+  test "opening a movie downloads subtitles once and saves them" do
+    movie = Movie.create!(movie("tt1234567", "Example Film"))
+    srt = "1\n00:00:01,000 --> 00:00:02,000\nHello!"
+
+    with_subtitle_results([ srt ]) do
+      2.times do
+        get movie_path(movie.imdb_id)
+        assert_response :success
+        assert_select "pre.subtitles", text: /Hello!/
+      end
+    end
+
+    assert_equal srt, movie.reload.subtitles
+  end
+
+  test "a movie without available subtitles stays empty" do
+    movie = Movie.create!(movie("tt1234567", "Example Film"))
+
+    with_subtitle_results([ nil ]) { get movie_path(movie.imdb_id) }
+
+    assert_response :success
+    assert_select "p", text: "Субтитри поки не знайдено."
+    assert_nil movie.reload.subtitles
+  end
+
+  test "subtitle API failure leaves the movie page usable" do
+    movie = Movie.create!(movie("tt1234567", "Example Film"))
+
+    with_subtitle_results([ SubdlSubtitles::ApiError.new("unavailable") ]) { get movie_path(movie.imdb_id) }
+
+    assert_response :success
+    assert_select "p", text: /Не вдалося завантажити субтитри/
+    assert_nil movie.reload.subtitles
+  end
+
+  test "missing SubDL key is explained on the movie page" do
+    movie = Movie.create!(movie("tt1234567", "Example Film"))
+
+    with_subtitle_results([ SubdlSubtitles::MissingApiKey.new("Set SUBDL_API_KEY") ]) { get movie_path(movie.imdb_id) }
+
+    assert_response :success
+    assert_select "p", text: /потрібен API-ключ SubDL/
+    assert_nil movie.reload.subtitles
   end
 
   test "unknown movie returns 404" do
@@ -87,5 +142,20 @@ class MoviesControllerTest < ActionDispatch::IntegrationTest
     yield
   ensure
     RandomMovies.define_singleton_method(:fetch, original)
+  end
+
+  def with_subtitle_results(results)
+    original = SubdlSubtitles.method(:fetch)
+    SubdlSubtitles.define_singleton_method(:fetch) do |*|
+      raise "Unexpected subtitle API call" if results.empty?
+
+      result = results.shift
+      raise result if result.is_a?(Exception)
+
+      result
+    end
+    yield
+  ensure
+    SubdlSubtitles.define_singleton_method(:fetch, original)
   end
 end

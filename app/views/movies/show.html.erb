@@ -6,4 +6,17 @@
   <p>Рік: <%= @movie.year %></p>
   <p>Рейтинг IMDb: <%= number_with_precision(@movie.imdb_rating, precision: 1) %></p>
   <p>IMDb ID: <%= @movie.imdb_id %></p>
+
+  <section aria-labelledby="subtitles-heading">
+    <h2 id="subtitles-heading">Англійські субтитри</h2>
+    <% if @movie.subtitles.present? %>
+      <pre class="subtitles"><%= @movie.subtitles %></pre>
+    <% elsif @subtitle_key_missing %>
+      <p>Для завантаження субтитрів потрібен API-ключ SubDL. <%= link_to "Отримати ключ", "https://subdl.com/developers" %>.</p>
+    <% elsif @subtitle_error %>
+      <p>Не вдалося завантажити субтитри. Спробуйте відкрити фільм пізніше.</p>
+    <% else %>
+      <p>Субтитри поки не знайдено.</p>
+    <% end %>
+  </section>
 </main>

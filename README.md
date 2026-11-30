@@ -24,10 +24,19 @@ your OMDb API key. For local development, put them in `config/local_env.rb`:
 ```ruby
 ENV["TMDB_API_TOKEN"] ||= "your TMDB API Read Access Token"
 ENV["OMDB_API_KEY"] ||= "your OMDb API key"
+ENV["SUBDL_API_KEY"] ||= "your SubDL API key"
 ```
 
 Rails loads this local file at boot; Git ignores it. You can also set the
 variables in your shell environment instead. Keep credentials out of Git.
+
+Opening a movie automatically searches SubDL by its IMDb ID for English SRT
+subtitles. The first matching SRT is stored in the local `movies.subtitles`
+field and shown on the movie page. Later visits read the saved text without
+downloading it again. If no file is found or the request fails, the movie page
+stays available and a later visit can retry. SubDL offers a free API key in its
+[developer panel](https://subdl.com/developers). Downloaded subtitles are kept
+in the local SQLite database, which Git ignores.
 
 Run `bin/rails console`, then:
 
