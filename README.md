@@ -29,4 +29,5 @@ greater than 7. Each item has `title`, `year`, `imdb_rating`, and `imdb_id`.
 TMDB supplies candidate movies and IMDb IDs; OMDb supplies the IMDb rating.
 The selection samples up to 10 random TMDB discovery pages (up to page 500),
 so it is not a uniform sample of every movie. It raises an error if the sample
-does not contain 10 matches.
+does not contain 10 matches. The current filters may include short or silent
+films.
