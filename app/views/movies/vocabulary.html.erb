@@ -3,7 +3,7 @@
 <main class="movies-page">
   <%= link_to "← До фільму", movie_path(@movie.imdb_id), class: "back-link" %>
   <h1>Слова у фільмі «<%= @movie.title %>»</h1>
-  <p>Натисніть кнопку, щоб позначити, чи знаєте слово.</p>
+  <p>Позначайте слова, щоб оновити прогрес.</p>
 
   <nav class="vocabulary-status-navigation" aria-label="Фільтр за статусом слова">
     <% [["unseen", "Невідомо"], ["known", "Знаю"], ["unknown", "Не знаю"], ["learning", "Вчу"]].each do |status, label| %>

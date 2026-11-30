@@ -14,7 +14,7 @@ class MovieWordsController < ApplicationController
       { time: lines[timestamp_index], text: text } if text.match?(pattern)
     end.first(3)
 
-    render json: { examples: examples }
+    render json: { word: word.text, examples: examples }
   end
 
   def update

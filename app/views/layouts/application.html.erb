@@ -24,6 +24,14 @@
   </head>
 
   <body>
+    <header class="app-navigation">
+      <%= link_to root_path, class: "app-brand" do %><span class="brand-mark">🎬</span> Native Movies<% end %>
+      <nav aria-label="Головна навігація">
+        <%= link_to "Фільми", root_path, class: (action_name == "index" ? "active" : nil) %>
+        <%= link_to "Словник", root_path, class: (action_name == "vocabulary" ? "active" : nil) %>
+      </nav>
+      <span class="profile-mark" aria-label="Користувач Олег">О</span>
+    </header>
     <%= yield %>
   </body>
 </html>

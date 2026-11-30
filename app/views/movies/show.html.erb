@@ -2,19 +2,31 @@
 
 <main class="movies-page">
   <%= link_to "← До списку", root_path, class: "back-link" %>
+  <section class="movie-detail-card">
   <h1><%= @movie.title %></h1>
-  <p>Рік: <%= @movie.year %></p>
-  <p>Рейтинг IMDb: <%= number_with_precision(@movie.imdb_rating, precision: 1) %></p>
-  <p>IMDb ID: <%= @movie.imdb_id %></p>
+  <p class="movie-meta"><%= @movie.year %> · IMDb <%= number_with_precision(@movie.imdb_rating, precision: 1) %> · ID: <%= @movie.imdb_id %></p>
 
   <section aria-labelledby="vocabulary-heading">
-    <h2 id="vocabulary-heading">Слова у фільмі</h2>
-    <p>Унікальних слів: <%= @word_counts[:total] %></p>
-    <p>Знаю: <%= @word_counts[:known] %></p>
-    <p>Не знає: <%= @word_counts[:unknown] %></p>
-    <p>Вчу: <%= @word_counts[:learning] %></p>
-    <p>Невідомо: <%= @word_counts[:unseen] %></p>
-    <%= link_to "Визначити слова", vocabulary_movie_path(@movie.imdb_id), class: "vocabulary-link" %>
+    <% progress = @word_counts[:total].zero? ? 0 : (@word_counts[:known] * 100.0 / @word_counts[:total]).round(1) %>
+    <div class="progress-card">
+      <h2 id="vocabulary-heading">Словниковий прогрес <strong><%= number_with_precision(progress, precision: 1) %>%</strong></h2>
+      <div class="progress-track progress-map" aria-label="Розподіл слів за статусами">
+        <% if @word_counts[:total].positive? %>
+          <span class="known" style="width: <%= @word_counts[:known] * 100.0 / @word_counts[:total] %>%"></span>
+          <span class="unknown" style="width: <%= @word_counts[:unknown] * 100.0 / @word_counts[:total] %>%"></span>
+          <span class="learning" style="width: <%= @word_counts[:learning] * 100.0 / @word_counts[:total] %>%"></span>
+          <span class="unseen" style="width: <%= @word_counts[:unseen] * 100.0 / @word_counts[:total] %>%"></span>
+        <% end %>
+      </div>
+      <ul class="progress-breakdown">
+        <li><i class="progress-dot known"></i>Знаю <strong><%= @word_counts[:known] %></strong></li>
+        <li><i class="progress-dot unknown"></i>Не знаю <strong><%= @word_counts[:unknown] %></strong></li>
+        <li><i class="progress-dot learning"></i>Вчу <strong><%= @word_counts[:learning] %></strong></li>
+        <li><i class="progress-dot unseen"></i>Невідомо <strong><%= @word_counts[:unseen] %></strong></li>
+      </ul>
+      <p class="word-total">Унікальних слів <strong><%= @word_counts[:total] %></strong></p>
+    </div>
+    <%= link_to "Визначити слова", vocabulary_movie_path(@movie.imdb_id), class: "vocabulary-link primary-action" %>
   </section>
 
   <section aria-labelledby="subtitles-heading">
@@ -28,5 +40,6 @@
     <% else %>
       <p>Субтитри поки не знайдено.</p>
     <% end %>
+  </section>
   </section>
 </main>

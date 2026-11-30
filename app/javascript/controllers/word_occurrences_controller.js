@@ -15,7 +15,7 @@ export default class extends Controller {
     try {
       const response = await fetch(this.urlValue, { headers: { Accept: "application/json" } })
       if (!response.ok) throw new Error("Request failed")
-      const { examples } = await response.json()
+      const { word, examples } = await response.json()
       this.examplesTarget.replaceChildren()
       if (examples.length === 0) {
         this.examplesTarget.textContent = "Реплік не знайдено."
@@ -25,7 +25,8 @@ export default class extends Controller {
           const item = document.createElement("li")
           const timestamp = document.createElement("time")
           timestamp.textContent = time
-          item.append(timestamp, ` ${text}`)
+          item.append(timestamp, document.createTextNode(" "))
+          this.appendHighlightedText(item, text, word)
           list.append(item)
         })
         this.examplesTarget.append(list)
@@ -34,5 +35,21 @@ export default class extends Controller {
     } catch {
       this.examplesTarget.textContent = "Не вдалося завантажити репліки."
     }
+  }
+
+  appendHighlightedText(container, text, word) {
+    const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    const pattern = new RegExp(escaped, "giu")
+    let cursor = 0
+
+    for (const match of text.matchAll(pattern)) {
+      container.append(document.createTextNode(text.slice(cursor, match.index)))
+      const highlight = document.createElement("strong")
+      highlight.textContent = match[0]
+      container.append(highlight)
+      cursor = match.index + match[0].length
+    }
+
+    container.append(document.createTextNode(text.slice(cursor)))
   }
 }
