@@ -59,3 +59,47 @@ body {
   padding: 1rem;
   background: #f5f5f5;
 }
+
+.vocabulary-link {
+  display: inline-block;
+  margin: 0.5rem 0 1rem;
+}
+
+.vocabulary-list {
+  padding-left: 1.5rem;
+}
+
+.vocabulary-item {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) auto auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.vocabulary-word {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.word-frequency,
+.word-status {
+  color: #555;
+}
+
+.word-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.word-button {
+  padding: 0.4rem 0.6rem;
+  cursor: pointer;
+}
+
+@media (max-width: 42rem) {
+  .vocabulary-item {
+    grid-template-columns: 1fr auto;
+  }
+}

@@ -26,6 +26,12 @@ class MoviesController < ApplicationController
     load_word_counts
   end
 
+  def vocabulary
+    @movie = Movie.find_by!(imdb_id: params[:id])
+    @words = @movie.movie_words.includes(:word).order("words.text").joins(:word)
+    @statuses = UserWord.where(user_id: 1, word_id: @movie.movie_words.select(:word_id)).pluck(:word_id, :status).to_h
+  end
+
   def reroll
     movies = RandomMovies.fetch
 

@@ -12,5 +12,7 @@ Rails.application.routes.draw do
   root "movies#index"
   resources :movies, only: %i[index show] do
     post :reroll, on: :collection
+    get :vocabulary, on: :member
+    patch "vocabulary/:word_id", to: "movie_words#update", as: :vocabulary_word
   end
 end
