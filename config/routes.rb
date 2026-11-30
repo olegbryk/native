@@ -10,5 +10,7 @@ Rails.application.routes.draw do
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   root "movies#index"
-  resources :movies, only: %i[index show]
+  resources :movies, only: %i[index show] do
+    post :reroll, on: :collection
+  end
 end

@@ -3,16 +3,21 @@
 <main class="movies-page">
   <header class="movies-header">
     <h1>Фільми для вивчення англійської</h1>
-    <p>10 випадкових англомовних фільмів з рейтингом IMDb понад 7.</p>
-    <%= link_to "Інші фільми", root_path, class: "refresh-link" %>
+    <p>Англомовні фільми з рейтингом IMDb понад 7.</p>
+    <%= button_to "Інші фільми", reroll_movies_path, class: "reroll-button", data: { turbo_submits_with: "Завантаження..." } %>
   </header>
 
-  <ol class="movie-list">
-    <% @movies.each do |movie| %>
-      <li>
-        <%= link_to movie[:title], movie_path(movie[:imdb_id]) %>
-        <span><%= movie[:year] %> · IMDb <%= number_with_precision(movie[:imdb_rating], precision: 1) %></span>
-      </li>
-    <% end %>
-  </ol>
+  <% if @queue_entries.empty? %>
+    <p>Список ще порожній. Натисніть «Інші фільми», щоб отримати першу добірку.</p>
+  <% else %>
+    <ol class="movie-list">
+      <% @queue_entries.each do |entry| %>
+        <% movie = entry.movie %>
+        <li>
+          <%= link_to movie.title, movie_path(movie.imdb_id) %>
+          <span><%= movie.year %> · IMDb <%= number_with_precision(movie.imdb_rating, precision: 1) %></span>
+        </li>
+      <% end %>
+    </ol>
+  <% end %>
 </main>

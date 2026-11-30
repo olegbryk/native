@@ -9,10 +9,6 @@ class RandomMovies
     new.fetch(count: count)
   end
 
-  def self.find(imdb_id)
-    new.find(imdb_id)
-  end
-
   def initialize(tmdb_token: ENV["TMDB_API_TOKEN"], omdb_key: ENV["OMDB_API_KEY"], random: Random.new)
     @tmdb_token = tmdb_token
     @omdb_key = omdb_key
@@ -55,16 +51,6 @@ class RandomMovies
     end
 
     raise ApiError, "Found only #{movies.size} matching movies after checking 10 TMDB pages"
-  end
-
-  def find(imdb_id)
-    return nil unless imdb_id.match?(/\Att\d{7,9}\z/)
-    raise ApiError, "Set OMDB_API_KEY" if @omdb_key.to_s.empty?
-
-    movie = omdb_get(imdb_id)
-    return nil unless movie["Response"] == "True" && movie["Type"] == "movie"
-
-    movie_data(movie, imdb_id)
   end
 
   private

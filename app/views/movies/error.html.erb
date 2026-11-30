@@ -3,5 +3,6 @@
 <main class="movies-page">
   <h1>Не вдалося завантажити фільми</h1>
   <p>Спробуйте оновити сторінку пізніше.</p>
-  <%= link_to "Спробувати ще раз", root_path %>
+  <%= button_to "Спробувати ще раз", reroll_movies_path, class: "reroll-button" %>
+  <%= link_to "До збереженого списку", root_path %>
 </main>

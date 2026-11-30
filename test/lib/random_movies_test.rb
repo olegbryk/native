@@ -45,13 +45,6 @@ class RandomMoviesTest < ActiveSupport::TestCase
     assert_match(/Found only 0/, error.message)
   end
 
-  test "finds a selected movie by IMDb ID" do
-    service = StubbedMovies.new(2 => movie("Selected", "8.2"))
-
-    assert_equal "Selected", service.find("tt0000002")[:title]
-    assert_nil service.find("invalid-id")
-  end
-
   private
 
   def movie(title, rating, language: "English")

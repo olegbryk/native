@@ -2,12 +2,33 @@ class MoviesController < ApplicationController
   rescue_from RandomMovies::ApiError, with: :api_unavailable
 
   def index
-    @movies = RandomMovies.fetch
+    priority = MovieQueueEntry.maximum(:priority)
+    @queue_entries = if priority
+      MovieQueueEntry.includes(:movie).where(priority: priority).order(:position)
+    else
+      []
+    end
   end
 
   def show
-    @movie = RandomMovies.find(params[:id])
-    head :not_found unless @movie
+    @movie = Movie.find_by!(imdb_id: params[:id])
+  end
+
+  def reroll
+    movies = RandomMovies.fetch
+
+    Movie.transaction do
+      priority = MovieQueueEntry.maximum(:priority).to_i + 1
+
+      movies.each_with_index do |movie_data, position|
+        movie = Movie.find_or_initialize_by(imdb_id: movie_data.fetch(:imdb_id))
+        movie.assign_attributes(movie_data.slice(:title, :year, :imdb_rating))
+        movie.save!
+        MovieQueueEntry.create!(movie: movie, priority: priority, position: position)
+      end
+    end
+
+    redirect_to root_path
   end
 
   private

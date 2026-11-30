@@ -40,8 +40,13 @@ body {
   color: #555;
 }
 
-.refresh-link,
 .back-link {
   display: inline-block;
   margin-top: 0.5rem;
+}
+
+.reroll-button {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
 }

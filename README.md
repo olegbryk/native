@@ -5,8 +5,16 @@ Ruby 3.4.8 and Rails 8.1.4.1.
 Run `bin/setup` to install dependencies and prepare the database, then
 `bin/rails server` to start the app.
 
-Open `http://127.0.0.1:3000/` to see 10 movies. Select a title to open its
-page; the URL contains its IMDb ID. "Інші фільми" loads a new random list.
+Open `http://127.0.0.1:3000/` to see the most recently saved list. On a fresh
+database, the list is empty until you press "Інші фільми". That button fetches
+10 new movies and saves them locally. Reloading the page reads the saved list
+without calling the movie APIs. Select a title to open its page; the URL
+contains its IMDb ID.
+
+Movies are stored once per IMDb ID in `movies`. Every reroll creates rows in
+`movie_queue_entries` with a higher priority; the page shows only the rows
+with the highest priority. A movie appearing again gets another queue entry
+without a duplicate movie row.
 
 ## Random movies in Rails console
 
@@ -35,4 +43,4 @@ returned movie is checked against its IMDb rating from OMDb.
 The selection samples up to 10 random TMDB discovery pages (up to page 500),
 so it is not a uniform sample of every movie. It raises an error if the sample
 does not contain 10 matches. The current filters may include short or silent
-films. Loading a new list makes live API requests and may take several seconds.
+films. Rerolling makes live API requests and may take several seconds.
