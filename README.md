@@ -1,24 +1,32 @@
-# README
+# English Through Movies
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Ruby 3.4.8 and Rails 8.1.4.1.
 
-Things you may want to cover:
+Run `bin/setup` to install dependencies and prepare the database, then
+`bin/rails server` to start the app.
 
-* Ruby version
+## Random movies in Rails console
 
-* System dependencies
+Set `TMDB_API_TOKEN` to your TMDB API Read Access Token and `OMDB_API_KEY` to
+your OMDb API key. For local development, put them in `config/local_env.rb`:
 
-* Configuration
+```ruby
+ENV["TMDB_API_TOKEN"] ||= "your TMDB API Read Access Token"
+ENV["OMDB_API_KEY"] ||= "your OMDb API key"
+```
 
-* Database creation
+Rails loads this local file at boot; Git ignores it. You can also set the
+variables in your shell environment instead. Keep credentials out of Git.
 
-* Database initialization
+Run `bin/rails console`, then:
 
-* How to run the test suite
+```ruby
+RandomMovies.fetch
+```
 
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+This returns 10 random English-language movies with IMDb rating strictly
+greater than 7. Each item has `title`, `year`, `imdb_rating`, and `imdb_id`.
+TMDB supplies candidate movies and IMDb IDs; OMDb supplies the IMDb rating.
+The selection samples up to 10 random TMDB discovery pages (up to page 500),
+so it is not a uniform sample of every movie. It raises an error if the sample
+does not contain 10 matches.
