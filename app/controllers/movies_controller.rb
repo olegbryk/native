@@ -2,12 +2,23 @@ class MoviesController < ApplicationController
   rescue_from RandomMovies::ApiError, with: :api_unavailable
 
   def index
-    priority = MovieQueueEntry.maximum(:priority)
+    priorities = MovieQueueEntry.distinct.order(priority: :desc).pluck(:priority)
+    latest_priority = priorities.first
+    requested_priority = params[:priority].presence&.to_i
+    priority = requested_priority && priorities.include?(requested_priority) ? requested_priority : latest_priority
+    @current_priority = priority
+    @previous_priority = priorities.find { |candidate| candidate < priority } if priority
+    @next_priority = priorities.find { |candidate| candidate > priority } if priority
     @queue_entries = if priority
       MovieQueueEntry.includes(:movie).where(priority: priority).order(:position)
     else
       []
     end
+    movie_ids = @queue_entries.map(&:movie_id)
+    @movie_word_totals = MovieWord.where(movie_id: movie_ids).group(:movie_id).count
+    @movie_word_status_counts = UserWord.joins(word: :movie_words)
+      .where(user_id: 1, movie_words: { movie_id: movie_ids })
+      .group("movie_words.movie_id", :status).count
   end
 
   def show

@@ -44,6 +44,8 @@ class RandomMovies
 
         rating = Float(movie["imdbRating"], exception: false)
         next unless rating && rating > 7
+        year = movie["Year"].to_s[/\A\d{4}/].to_i
+        next unless year > 1980
 
         movies << movie_data(movie, imdb_id)
         return movies if movies.size == count
@@ -66,6 +68,7 @@ class RandomMovies
 
   def discover(page)
     tmdb_get("/discover/movie", with_original_language: "en", "vote_average.gte": 7,
+      "primary_release_date.gte": "1981-01-01",
       include_adult: "false", include_video: "false", page: page)
   end
 

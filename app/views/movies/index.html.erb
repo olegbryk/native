@@ -3,8 +3,16 @@
 <main class="movies-page">
   <header class="movies-header">
     <h1>Фільми для вивчення англійської</h1>
-    <p>Англомовні фільми з рейтингом IMDb понад 7.</p>
-    <%= button_to "Інші фільми", reroll_movies_path, class: "reroll-button", data: { turbo_submits_with: "Завантаження..." } %>
+    <p>Англомовні фільми після 1980 року з рейтингом IMDb понад 7.</p>
+    <nav class="movie-queue-navigation" aria-label="Сторінки добірок">
+      <%= button_to "Інші фільми", reroll_movies_path, class: "reroll-button", data: { turbo_submits_with: "Завантаження..." } %>
+      <% if @previous_priority %>
+        <%= link_to "← Попередні фільми", root_path(priority: @previous_priority), class: "queue-navigation-button" %>
+      <% end %>
+      <% if @next_priority %>
+        <%= link_to "Наступні фільми →", root_path(priority: @next_priority), class: "queue-navigation-button" %>
+      <% end %>
+    </nav>
   </header>
 
   <% if @queue_entries.empty? %>
@@ -16,6 +24,13 @@
         <li>
           <%= link_to movie.title, movie_path(movie.imdb_id) %>
           <span><%= movie.year %> · IMDb <%= number_with_precision(movie.imdb_rating, precision: 1) %></span>
+          <% total = @movie_word_totals.fetch(movie.id, 0) %>
+          <% statuses = @movie_word_status_counts %>
+          <% known = statuses.fetch([ movie.id, "known" ], 0) %>
+          <% unknown = statuses.fetch([ movie.id, "unknown" ], 0) %>
+          <% learning = statuses.fetch([ movie.id, "learning" ], 0) %>
+          <% unseen = total - known - unknown - learning %>
+          <span>Унікальних слів: <%= total %> · Знає: <%= known %> · Не знає: <%= unknown %> · Вчить: <%= learning %> · Невідомо: <%= unseen %></span>
         </li>
       <% end %>
     </ol>

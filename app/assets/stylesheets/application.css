@@ -51,6 +51,48 @@ body {
   cursor: pointer;
 }
 
+.movie-queue-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.movie-queue-navigation form {
+  margin: 0;
+}
+
+.movie-queue-navigation button,
+.queue-navigation-button {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.movie-queue-navigation button {
+  margin: 0;
+  border: 1px solid #888;
+  border-radius: 3px;
+}
+
+.queue-navigation-button {
+  display: inline-block;
+  line-height: 1.65rem;
+  border: 1px solid #888;
+  border-radius: 3px;
+  background: #f0f0f0;
+  color: #222;
+  text-decoration: none;
+}
+
+.queue-navigation-button:hover {
+  background: #e5e5e5;
+}
+
 .subtitles {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
