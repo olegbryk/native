@@ -12,15 +12,18 @@ class MoviesController < ApplicationController
 
   def show
     @movie = Movie.find_by!(imdb_id: params[:id])
-    return if @movie.subtitles.present?
-
-    subtitles = SubdlSubtitles.fetch(@movie.imdb_id)
-    @movie.update!(subtitles: subtitles) if subtitles
+    unless @movie.subtitles.present?
+      subtitles = SubdlSubtitles.fetch(@movie.imdb_id)
+      @movie.update!(subtitles: subtitles) if subtitles
+    end
+    load_word_counts
   rescue SubdlSubtitles::MissingApiKey
     @subtitle_key_missing = true
+    load_word_counts
   rescue SubdlSubtitles::ApiError => error
     Rails.logger.warn("Subtitle download failed for movie #{@movie.id}: #{error.message}")
     @subtitle_error = true
+    load_word_counts
   end
 
   def reroll
@@ -41,6 +44,13 @@ class MoviesController < ApplicationController
   end
 
   private
+
+  def load_word_counts
+    @word_counts = { total: @movie.movie_words.count, known: 0, unknown: 0, learning: 0 }
+    statuses = UserWord.where(user_id: 1, word_id: @movie.movie_words.select(:word_id)).group(:status).count
+    %w[known unknown learning].each { |status| @word_counts[status.to_sym] = statuses.fetch(status, 0) }
+    @word_counts[:unseen] = @word_counts[:total] - @word_counts.values_at(:known, :unknown, :learning).sum
+  end
 
   def api_unavailable
     render :error, status: :service_unavailable

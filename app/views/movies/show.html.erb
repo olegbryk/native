@@ -7,6 +7,15 @@
   <p>Рейтинг IMDb: <%= number_with_precision(@movie.imdb_rating, precision: 1) %></p>
   <p>IMDb ID: <%= @movie.imdb_id %></p>
 
+  <section aria-labelledby="vocabulary-heading">
+    <h2 id="vocabulary-heading">Слова у фільмі</h2>
+    <p>Унікальних слів: <%= @word_counts[:total] %></p>
+    <p>Знає: <%= @word_counts[:known] %></p>
+    <p>Не знає: <%= @word_counts[:unknown] %></p>
+    <p>Вчить: <%= @word_counts[:learning] %></p>
+    <p>Невідомо: <%= @word_counts[:unseen] %></p>
+  </section>
+
   <section aria-labelledby="subtitles-heading">
     <h2 id="subtitles-heading">Англійські субтитри</h2>
     <% if @movie.subtitles.present? %>

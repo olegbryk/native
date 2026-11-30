@@ -16,6 +16,14 @@ Movies are stored once per IMDb ID in `movies`. Every reroll creates rows in
 with the highest priority. A movie appearing again gets another queue entry
 without a duplicate movie row.
 
+Saved English SRT subtitles are split into normalized words. `words` stores each
+word once, and `movie_words.frequency` stores how often it appears in a movie.
+The initial user is Олег (ID 1). `user_words.status` supports `unseen` (the
+default when no row exists), `known`, `unknown`, and `learning`. A movie page
+shows the unique word total and the counts for each status. Existing saved
+subtitles are indexed when the vocabulary migration runs; later subtitle edits
+refresh that movie's word frequencies.
+
 ## Random movies in Rails console
 
 Set `TMDB_API_TOKEN` to your TMDB API Read Access Token and `OMDB_API_KEY` to

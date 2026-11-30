@@ -63,6 +63,25 @@ class MoviesControllerTest < ActionDispatch::IntegrationTest
     assert_select "pre.subtitles b", count: 0
   end
 
+  test "movie page counts unique words by the first user's knowledge status" do
+    movie = Movie.create!(movie("tt1234567", "Example Film").merge(subtitles: "1\n00:00:01,000 --> 00:00:02,000\nHello hello world and friends"))
+    user = User.create!(id: 1, name: "Олег")
+    UserWord.create!(user: user, word: Word.find_by!(text: "hello"), status: :known)
+    UserWord.create!(user: user, word: Word.find_by!(text: "world"), status: :unknown)
+    UserWord.create!(user: user, word: Word.find_by!(text: "friends"), status: :learning)
+
+    with_subtitle_results([]) { get movie_path(movie.imdb_id) }
+
+    assert_response :success
+    assert_select "section[aria-labelledby=vocabulary-heading]" do
+      assert_select "p", text: "Унікальних слів: 4"
+      assert_select "p", text: "Знає: 1"
+      assert_select "p", text: "Не знає: 1"
+      assert_select "p", text: "Вчить: 1"
+      assert_select "p", text: "Невідомо: 1"
+    end
+  end
+
   test "opening a movie downloads subtitles once and saves them" do
     movie = Movie.create!(movie("tt1234567", "Example Film"))
     srt = "1\n00:00:01,000 --> 00:00:02,000\nHello!"
