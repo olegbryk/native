@@ -9,6 +9,10 @@ class RandomMovies
     new.fetch(count: count)
   end
 
+  def self.find(imdb_id)
+    new.find(imdb_id)
+  end
+
   def initialize(tmdb_token: ENV["TMDB_API_TOKEN"], omdb_key: ENV["OMDB_API_KEY"], random: Random.new)
     @tmdb_token = tmdb_token
     @omdb_key = omdb_key
@@ -17,7 +21,7 @@ class RandomMovies
 
   def fetch(count: 10)
     raise ArgumentError, "count must be positive" unless count.positive?
-    raise ArgumentError, "Set TMDB_API_TOKEN and OMDB_API_KEY" if @tmdb_token.to_s.empty? || @omdb_key.to_s.empty?
+    raise ApiError, "Set TMDB_API_TOKEN and OMDB_API_KEY" if @tmdb_token.to_s.empty? || @omdb_key.to_s.empty?
 
     first_page = discover(1)
     total_pages = [ first_page.fetch("total_pages"), 500 ].min
@@ -45,12 +49,7 @@ class RandomMovies
         rating = Float(movie["imdbRating"], exception: false)
         next unless rating && rating > 7
 
-        movies << {
-          title: movie.fetch("Title"),
-          year: movie.fetch("Year"),
-          imdb_rating: rating,
-          imdb_id: imdb_id
-        }
+        movies << movie_data(movie, imdb_id)
         return movies if movies.size == count
       end
     end
@@ -58,10 +57,30 @@ class RandomMovies
     raise ApiError, "Found only #{movies.size} matching movies after checking 10 TMDB pages"
   end
 
+  def find(imdb_id)
+    return nil unless imdb_id.match?(/\Att\d{7,9}\z/)
+    raise ApiError, "Set OMDB_API_KEY" if @omdb_key.to_s.empty?
+
+    movie = omdb_get(imdb_id)
+    return nil unless movie["Response"] == "True" && movie["Type"] == "movie"
+
+    movie_data(movie, imdb_id)
+  end
+
   private
 
+  def movie_data(movie, imdb_id)
+    {
+      title: movie.fetch("Title"),
+      year: movie.fetch("Year"),
+      imdb_rating: Float(movie["imdbRating"], exception: false),
+      imdb_id: imdb_id
+    }
+  end
+
   def discover(page)
-    tmdb_get("/discover/movie", with_original_language: "en", include_adult: "false", include_video: "false", page: page)
+    tmdb_get("/discover/movie", with_original_language: "en", "vote_average.gte": 7,
+      include_adult: "false", include_video: "false", page: page)
   end
 
   def tmdb_get(path, params = {})
@@ -85,5 +104,7 @@ class RandomMovies
     JSON.parse(response.body)
   rescue JSON::ParserError => error
     raise ApiError, "Invalid JSON from #{uri.host}: #{error.message}"
+  rescue SocketError, SystemCallError, Timeout::Error => error
+    raise ApiError, "Could not reach #{uri.host}: #{error.class}"
   end
 end

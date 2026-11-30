@@ -1,0 +1,9 @@
+<% content_for :title, @movie[:title] %>
+
+<main class="movies-page">
+  <%= link_to "← До списку", root_path, class: "back-link" %>
+  <h1><%= @movie[:title] %></h1>
+  <p>Рік: <%= @movie[:year] %></p>
+  <p>Рейтинг IMDb: <%= number_with_precision(@movie[:imdb_rating], precision: 1) %></p>
+  <p>IMDb ID: <%= @movie[:imdb_id] %></p>
+</main>

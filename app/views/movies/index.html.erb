@@ -1,0 +1,18 @@
+<% content_for :title, "Фільми для вивчення англійської" %>
+
+<main class="movies-page">
+  <header class="movies-header">
+    <h1>Фільми для вивчення англійської</h1>
+    <p>10 випадкових англомовних фільмів з рейтингом IMDb понад 7.</p>
+    <%= link_to "Інші фільми", root_path, class: "refresh-link" %>
+  </header>
+
+  <ol class="movie-list">
+    <% @movies.each do |movie| %>
+      <li>
+        <%= link_to movie[:title], movie_path(movie[:imdb_id]) %>
+        <span><%= movie[:year] %> · IMDb <%= number_with_precision(movie[:imdb_rating], precision: 1) %></span>
+      </li>
+    <% end %>
+  </ol>
+</main>
