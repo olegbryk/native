@@ -39,10 +39,21 @@ class MoviesController < ApplicationController
 
   def vocabulary
     @movie = Movie.find_by!(imdb_id: params[:id])
+    @word_counts = { "unseen" => @movie.movie_words.count, "known" => 0, "unknown" => 0, "learning" => 0 }
+    UserWord.where(user_id: 1, word_id: @movie.movie_words.select(:word_id))
+      .group(:status).count.each { |status, count| @word_counts[status] = count }
+    @word_counts["unseen"] -= @word_counts.values_at("known", "unknown", "learning").sum
+
+    @status_filter = %w[unseen known unknown learning].include?(params[:status]) ? params[:status] : "unseen"
     @words = @movie.movie_words.includes(:word)
       .joins(:word)
       .joins("LEFT JOIN user_words ON user_words.word_id = movie_words.word_id AND user_words.user_id = 1")
       .order(Arel.sql("CASE WHEN user_words.id IS NULL THEN 0 ELSE 1 END ASC"), frequency: :desc, word_id: :asc)
+    if @status_filter == "unseen"
+      @words = @words.where("user_words.id IS NULL")
+    else
+      @words = @words.where(user_words: { status: @status_filter })
+    end
     @statuses = UserWord.where(user_id: 1, word_id: @movie.movie_words.select(:word_id)).pluck(:word_id, :status).to_h
   end
 

@@ -5,18 +5,28 @@
   <h1>Слова у фільмі «<%= @movie.title %>»</h1>
   <p>Натисніть кнопку, щоб позначити, чи знаєте слово.</p>
 
+  <nav class="vocabulary-status-navigation" aria-label="Фільтр за статусом слова">
+    <% [["unseen", "Невідомо"], ["known", "Знаю"], ["unknown", "Не знаю"], ["learning", "Вчу"]].each do |status, label| %>
+      <%= link_to "#{label} (#{@word_counts[status]})", vocabulary_movie_path(@movie.imdb_id, status: status), class: ["vocabulary-status-link", ("active" if @status_filter == status)].compact.join(" ") %>
+    <% end %>
+  </nav>
+
   <ol class="vocabulary-list">
     <% @words.each do |movie_word| %>
       <% status = @statuses[movie_word.word_id] || "unseen" %>
       <li class="vocabulary-item">
         <span class="vocabulary-word"><%= movie_word.word.text %></span>
         <span class="word-frequency">У фільмі: <%= movie_word.frequency %></span>
-        <span class="word-status"><%= { "known" => "Знаю", "unknown" => "Не знаю", "unseen" => "Не позначено", "learning" => "Вчу" }.fetch(status) %></span>
+        <span class="word-status"><%= { "known" => "Знаю", "unknown" => "Не знаю", "unseen" => "Невідомо", "learning" => "Вчу" }.fetch(status) %></span>
         <div class="word-actions">
-          <%= button_to "Знаю", movie_vocabulary_word_path(@movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "known" }, class: "word-button", disabled: status == "known" %>
-          <%= button_to "Не знаю", movie_vocabulary_word_path(@movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "unknown" }, class: "word-button", disabled: status == "unknown" %>
+          <%= button_to "Знаю", movie_vocabulary_word_path(@movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "known", return_status: @status_filter }, class: "word-button", disabled: status == "known" %>
+          <%= button_to "Не знаю", movie_vocabulary_word_path(@movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "unknown", return_status: @status_filter }, class: "word-button", disabled: status == "unknown" %>
+          <%= button_to "Вчу", movie_vocabulary_word_path(@movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "learning", return_status: @status_filter }, class: "word-button", disabled: status == "learning" %>
         </div>
       </li>
     <% end %>
   </ol>
+  <% if @words.empty? %>
+    <p>У цій категорії поки немає слів.</p>
+  <% end %>
 </main>

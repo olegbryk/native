@@ -5,9 +5,11 @@ class MovieWordsController < ApplicationController
     raise ActiveRecord::RecordNotFound unless word_id
 
     status = params.require(:status)
-    raise ActionController::BadRequest unless %w[known unknown].include?(status)
+    raise ActionController::BadRequest unless %w[known unknown learning].include?(status)
 
     UserWord.find_or_initialize_by(user_id: 1, word_id: word_id).update!(status: status)
-    redirect_to vocabulary_movie_path(movie.imdb_id), notice: "Статус слова збережено."
+    return_status = params[:return_status].presence
+    return_status = "unseen" unless %w[unseen known unknown learning].include?(return_status)
+    redirect_to vocabulary_movie_path(movie.imdb_id, status: return_status), notice: "Статус слова збережено."
   end
 end
