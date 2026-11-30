@@ -28,7 +28,10 @@ class MoviesController < ApplicationController
 
   def vocabulary
     @movie = Movie.find_by!(imdb_id: params[:id])
-    @words = @movie.movie_words.includes(:word).order("words.text").joins(:word)
+    @words = @movie.movie_words.includes(:word)
+      .joins(:word)
+      .joins("LEFT JOIN user_words ON user_words.word_id = movie_words.word_id AND user_words.user_id = 1")
+      .order(Arel.sql("CASE WHEN user_words.id IS NULL THEN 0 ELSE 1 END ASC"), frequency: :desc, word_id: :asc)
     @statuses = UserWord.where(user_id: 1, word_id: @movie.movie_words.select(:word_id)).pluck(:word_id, :status).to_h
   end
 
