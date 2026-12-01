@@ -1,3 +1,5 @@
+require "digest"
+
 class YoutubeVideosController < ApplicationController
   def index
     videos = YoutubeVideo.includes(:analysis_movie).order(created_at: :desc).to_a
@@ -12,11 +14,13 @@ class YoutubeVideosController < ApplicationController
 
   def fetch_subtitles
     @youtube_video = YoutubeVideo.find(params[:id])
-    subtitles = YoutubeVideoSubtitles.new(@youtube_video.video_id).fetch
-    movie = @youtube_video.create_analysis_movie!(subtitles)
-    redirect_to movie_path(movie.imdb_id), notice: "Субтитри отримано. Слова й леми готові до перегляду."
+    movie, result = analyze_video!(@youtube_video)
+    redirect_to youtube_video_path(@youtube_video), notice: analysis_notice(result)
   rescue YoutubeVideoSubtitles::Error => error
     redirect_to youtube_video_path(@youtube_video), alert: error.message
+  rescue StandardError => error
+    log_analysis_error(error)
+    redirect_to youtube_video_path(@youtube_video), alert: "Субтитри збережено, але не вдалося розібрати слова й леми. Спробуй ще раз."
   end
 
   def create
@@ -26,7 +30,8 @@ class YoutubeVideosController < ApplicationController
     @youtube_video.assign_attributes(attributes)
 
     if @youtube_video.save
-      redirect_to youtube_video_path(@youtube_video)
+      movie, result = analyze_video!(@youtube_video)
+      redirect_to youtube_video_path(@youtube_video), notice: analysis_notice(result)
     else
       redirect_to youtube_videos_path, alert: @youtube_video.errors.full_messages.to_sentence
     end
@@ -34,6 +39,34 @@ class YoutubeVideosController < ApplicationController
     redirect_to youtube_videos_path, alert: "Введи посилання на відео YouTube."
   rescue YoutubeVideoMetadata::Unavailable => error
     redirect_to youtube_videos_path, alert: error.message
+  rescue YoutubeVideoSubtitles::Error => error
+    redirect_to youtube_video_path(@youtube_video), alert: "Відео додано, але #{error.message}"
+  rescue StandardError => error
+    log_analysis_error(error)
+    redirect_to youtube_video_path(@youtube_video), alert: "Відео збережено, але не вдалося завершити розбір слів і лем. Спробуй ще раз."
   end
 
+  private
+
+  def analyze_video!(video)
+    movie = video.analysis_movie
+    if movie.nil? || movie.subtitles.blank?
+      movie = video.create_analysis_movie!(YoutubeVideoSubtitles.new(video.video_id).fetch)
+    end
+
+    current_digest = Digest::SHA256.hexdigest(movie.subtitles.to_s)
+    return [ movie, nil ] if movie.lemma_analysis_digest == current_digest
+
+    [ movie, MovieLemmaAnalyzer.new(movie).call ]
+  end
+
+  def analysis_notice(result)
+    return "Слова й леми вже розібрані." unless result
+
+    "Розбір завершено: #{result[:lemma_count]} лем і #{result[:analyzed_occurrences]} появ слів."
+  end
+
+  def log_analysis_error(error)
+    Rails.logger.error("YouTube word and lemma analysis failed: #{error.class}: #{error.message}")
+  end
 end

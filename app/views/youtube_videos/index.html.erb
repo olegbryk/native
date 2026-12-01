@@ -16,7 +16,7 @@
     <%= form.label :url, "Посилання на відео" %>
     <div>
       <%= form.url_field :url, placeholder: "https://www.youtube.com/watch?v=...", required: true, autocomplete: "url" %>
-      <%= form.submit "Додати відео" %>
+      <%= form.submit "Додати відео", data: { turbo_submits_with: "Отримуємо субтитри й розбираємо…" } %>
     </div>
   <% end %>
 
