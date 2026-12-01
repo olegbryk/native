@@ -31,7 +31,7 @@ class MovieLemmasController < ApplicationController
     return_status = params[:return_status].presence
     return_status = "unseen" unless UserLemmaStatusSync::STATUSES.include?(return_status)
 
-    redirect_to lemmas_movie_path(movie.imdb_id, status: return_status), notice: "Статус леми й пов’язаних форм збережено."
+    redirect_to lemmas_movie_path(movie.imdb_id, status: return_status)
   end
 
   private

@@ -17,19 +17,7 @@
       <% end %>
     </section>
   <% else %>
-    <p>Зміна статусу леми оновлює пов’язані форми слів у всіх фільмах, а зміна слова — пов’язані леми. Для неоднозначних форм зіставлення приблизне.</p>
-    <section class="lemma-summary-card" aria-label="Підсумок лематизації">
-      <dl class="lemma-summary-stats">
-        <div><dt>Унікальних форм</dt><dd><%= @presenter.exact_word_count %></dd></div>
-        <div><dt>Унікальних лем</dt><dd><%= @presenter.lemma_count %></dd></div>
-        <div><dt>Скорочення списку</dt><dd><%= number_with_precision(@presenter.reduction_percent, precision: 1) %>%</dd></div>
-        <div><dt>Появи слів, зіставлені з лемами</dt><dd><%= number_with_precision(@presenter.coverage_percent, precision: 1) %>%</dd></div>
-        <div><dt>Знаю</dt><dd><%= @presenter.lemma_counts["known"] %></dd></div>
-        <div><dt>Не знаю</dt><dd><%= @presenter.lemma_counts["unknown"] %></dd></div>
-        <div><dt>Вивчаю</dt><dd><%= @presenter.lemma_counts["learning"] %></dd></div>
-        <div><dt>Невідомо</dt><dd><%= @presenter.lemma_counts["unseen"] %></dd></div>
-      </dl>
-    </section>
+    <p>Статус леми й пов’язаних форм слів синхронізується.</p>
 
     <nav class="vocabulary-status-navigation" aria-label="Фільтр лем за статусом">
       <% [["unseen", "Невідомо"], ["known", "Знаю"], ["unknown", "Не знаю"], ["learning", "Вивчаю"]].each do |status, label| %>

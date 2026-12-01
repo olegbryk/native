@@ -376,7 +376,7 @@ a { color: var(--purple); }
 .lemma-summary-stats div { padding: .65rem; border-radius: .6rem; background: var(--soft); }
 .lemma-summary-stats dt { color: var(--muted); font-size: .82rem; }
 .lemma-summary-stats dd { margin: .2rem 0 0; font-size: 1.15rem; font-weight: 700; }
-.lemma-analyze-button { width: 100%; border: 0; font: inherit; cursor: pointer; }
+.lemma-analyze-button { width: 100%; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 .secondary-action { display: inline-block; padding: .65rem .9rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--soft); text-decoration: none; font-weight: 700; }
 .lemma-list { padding: 0; list-style: none; }
 .lemma-item { padding: .85rem .25rem; border-bottom: 1px solid var(--line); }
