@@ -26,7 +26,7 @@
     </nav>
 
     <% if @presenter.visible_lemma_groups.any? %>
-      <ol class="lemma-list">
+      <ol class="lemma-list" data-controller="vocabulary-status-shortcuts" data-action="keydown@window->vocabulary-status-shortcuts#update">
         <% @presenter.visible_lemma_groups.each_with_index do |group, index| %>
           <% status = @presenter.lemma_statuses[group[:lemma].id] || "unseen" %>
           <% forms = group[:rows].group_by(&:word_id).map { |_id, rows| [rows.first.word.text, rows.sum(&:frequency)] }.sort_by { |text, frequency| [-frequency, text] } %>
@@ -40,9 +40,9 @@
             </div>
             <p class="lemma-forms"><span>Форми:</span> <%= forms.map { |text, frequency| "#{text} (#{frequency})" }.join(", ") %></p>
             <div class="word-actions lemma-actions">
-              <%= button_to "Знаю", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "known", return_status: @presenter.status_filter }, class: "word-button", disabled: status == "known" %>
-              <%= button_to "Не знаю", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "unknown", return_status: @presenter.status_filter }, class: "word-button", disabled: status == "unknown" %>
-              <%= button_to "Вивчаю", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "learning", return_status: @presenter.status_filter }, class: "word-button", disabled: status == "learning" %>
+              <%= button_to "Знаю", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "known", return_status: @presenter.status_filter }, class: "word-button", title: ("Натисніть ←, щоб вибрати «Знаю»" if index.zero?), disabled: status == "known" %>
+              <%= button_to "Не знаю", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "unknown", return_status: @presenter.status_filter }, class: "word-button", title: ("Натисніть →, щоб вибрати «Не знаю»" if index.zero?), disabled: status == "unknown" %>
+              <%= button_to "Вивчаю", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "learning", return_status: @presenter.status_filter }, class: "word-button", title: ("Натисніть ↑, щоб вибрати «Вивчаю»" if index.zero?), disabled: status == "learning" %>
             </div>
           </li>
         <% end %>

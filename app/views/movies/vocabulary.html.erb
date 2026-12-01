@@ -11,7 +11,7 @@
     <% end %>
   </nav>
 
-  <ol class="vocabulary-list">
+  <ol class="vocabulary-list" data-controller="vocabulary-status-shortcuts" data-action="keydown@window->vocabulary-status-shortcuts#update">
     <% @presenter.words.each_with_index do |movie_word, index| %>
       <% status = @presenter.statuses[movie_word.word_id] || "unseen" %>
       <li class="vocabulary-item">
@@ -23,9 +23,9 @@
           <div data-word-occurrences-target="examples" hidden></div>
         </div>
         <div class="word-actions">
-          <%= button_to "Знаю", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "known", return_status: @presenter.status_filter }, class: "word-button", disabled: status == "known" %>
-          <%= button_to "Не знаю", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "unknown", return_status: @presenter.status_filter }, class: "word-button", disabled: status == "unknown" %>
-          <%= button_to "Вивчаю", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "learning", return_status: @presenter.status_filter }, class: "word-button", disabled: status == "learning" %>
+          <%= button_to "Знаю", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "known", return_status: @presenter.status_filter }, class: "word-button", title: ("Натисніть ←, щоб вибрати «Знаю»" if index.zero?), disabled: status == "known" %>
+          <%= button_to "Не знаю", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "unknown", return_status: @presenter.status_filter }, class: "word-button", title: ("Натисніть →, щоб вибрати «Не знаю»" if index.zero?), disabled: status == "unknown" %>
+          <%= button_to "Вивчаю", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "learning", return_status: @presenter.status_filter }, class: "word-button", title: ("Натисніть ↑, щоб вибрати «Вивчаю»" if index.zero?), disabled: status == "learning" %>
         </div>
       </li>
     <% end %>
