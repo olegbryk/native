@@ -5,13 +5,13 @@
     <p class="flash-message" role="status"><%= flash[:notice] || flash[:alert] %></p>
   <% end %>
   <%= link_to "← До фільму", movie_path(@movie.imdb_id), class: "back-link" %>
-  <h1>Леми у фільмі «<%= @movie.title %>»</h1>
+  <h1>Леми у фільмі «<%= @presenter.movie.title %>»</h1>
 
-  <% unless @analysis_current %>
+  <% unless @presenter.analysis_current? %>
     <section class="lemma-summary-card">
       <p>Леми ще не розраховані або субтитри змінилися. Запустіть окремий розбір, щоб оновити цей список.</p>
-      <% if @movie.subtitles.present? %>
-        <%= button_to "Визначити леми", analyze_lemmas_movie_path(@movie.imdb_id), method: :post, class: "primary-action lemma-analyze-button", data: { turbo_submits_with: "Аналізуємо субтитри…" } %>
+      <% if @presenter.movie.subtitles.present? %>
+        <%= button_to "Визначити леми", analyze_lemmas_movie_path(@presenter.movie.imdb_id), method: :post, class: "primary-action lemma-analyze-button", data: { turbo_submits_with: "Аналізуємо субтитри…" } %>
       <% else %>
         <p>Для фільму ще немає субтитрів.</p>
       <% end %>
@@ -20,31 +20,31 @@
     <p>Зміна статусу леми оновлює пов’язані форми слів у всіх фільмах, а зміна слова — пов’язані леми. Для неоднозначних форм зіставлення приблизне.</p>
     <section class="lemma-summary-card" aria-label="Підсумок лематизації">
       <dl class="lemma-summary-stats">
-        <div><dt>Унікальних форм</dt><dd><%= @exact_word_count %></dd></div>
-        <div><dt>Унікальних лем</dt><dd><%= @lemma_count %></dd></div>
-        <div><dt>Скорочення списку</dt><dd><%= number_with_precision(@reduction_percent, precision: 1) %>%</dd></div>
-        <div><dt>Появи слів, зіставлені з лемами</dt><dd><%= number_with_precision(@coverage_percent, precision: 1) %>%</dd></div>
-        <div><dt>Знаю</dt><dd><%= @lemma_counts["known"] %></dd></div>
-        <div><dt>Не знаю</dt><dd><%= @lemma_counts["unknown"] %></dd></div>
-        <div><dt>Вивчаю</dt><dd><%= @lemma_counts["learning"] %></dd></div>
-        <div><dt>Невідомо</dt><dd><%= @lemma_counts["unseen"] %></dd></div>
+        <div><dt>Унікальних форм</dt><dd><%= @presenter.exact_word_count %></dd></div>
+        <div><dt>Унікальних лем</dt><dd><%= @presenter.lemma_count %></dd></div>
+        <div><dt>Скорочення списку</dt><dd><%= number_with_precision(@presenter.reduction_percent, precision: 1) %>%</dd></div>
+        <div><dt>Появи слів, зіставлені з лемами</dt><dd><%= number_with_precision(@presenter.coverage_percent, precision: 1) %>%</dd></div>
+        <div><dt>Знаю</dt><dd><%= @presenter.lemma_counts["known"] %></dd></div>
+        <div><dt>Не знаю</dt><dd><%= @presenter.lemma_counts["unknown"] %></dd></div>
+        <div><dt>Вивчаю</dt><dd><%= @presenter.lemma_counts["learning"] %></dd></div>
+        <div><dt>Невідомо</dt><dd><%= @presenter.lemma_counts["unseen"] %></dd></div>
       </dl>
     </section>
 
     <nav class="vocabulary-status-navigation" aria-label="Фільтр лем за статусом">
       <% [["unseen", "Невідомо"], ["known", "Знаю"], ["unknown", "Не знаю"], ["learning", "Вивчаю"]].each do |status, label| %>
-        <%= link_to "#{label} (#{@lemma_counts[status]})", lemmas_movie_path(@movie.imdb_id, status: status), class: ["vocabulary-status-link", ("active" if @status_filter == status)].compact.join(" ") %>
+        <%= link_to "#{label} (#{@presenter.lemma_counts[status]})", lemmas_movie_path(@presenter.movie.imdb_id, status: status), class: ["vocabulary-status-link", ("active" if @presenter.status_filter == status)].compact.join(" ") %>
       <% end %>
     </nav>
 
-    <% if @visible_lemma_groups.any? %>
+    <% if @presenter.visible_lemma_groups.any? %>
       <ol class="lemma-list">
-        <% @visible_lemma_groups.each do |group| %>
-          <% status = @lemma_statuses[group[:lemma].id] || "unseen" %>
+        <% @presenter.visible_lemma_groups.each do |group| %>
+          <% status = @presenter.lemma_statuses[group[:lemma].id] || "unseen" %>
           <% forms = group[:rows].group_by(&:word_id).map { |_id, rows| [rows.first.word.text, rows.sum(&:frequency)] }.sort_by { |text, frequency| [-frequency, text] } %>
           <li class="lemma-item">
             <div class="lemma-main">
-              <div class="word-occurrences lemma-occurrences" data-controller="word-occurrences" data-word-occurrences-url-value="<%= movie_lemma_occurrences_path(@movie.imdb_id, group[:lemma].id) %>">
+              <div class="word-occurrences lemma-occurrences" data-controller="word-occurrences" data-word-occurrences-url-value="<%= movie_lemma_occurrences_path(@presenter.movie.imdb_id, group[:lemma].id) %>">
                 <button type="button" class="vocabulary-word lemma-text" data-action="word-occurrences#toggle" data-word-occurrences-target="button" aria-expanded="false"><%= group[:lemma].text %> <span aria-hidden="true">▸</span></button>
                 <div data-word-occurrences-target="examples" hidden></div>
               </div>
@@ -52,9 +52,9 @@
             </div>
             <p class="lemma-forms"><span>Форми:</span> <%= forms.map { |text, frequency| "#{text} (#{frequency})" }.join(", ") %></p>
             <div class="word-actions lemma-actions">
-              <%= button_to "Знаю", movie_lemma_status_path(@movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "known", return_status: @status_filter }, class: "word-button", disabled: status == "known" %>
-              <%= button_to "Не знаю", movie_lemma_status_path(@movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "unknown", return_status: @status_filter }, class: "word-button", disabled: status == "unknown" %>
-              <%= button_to "Вивчаю", movie_lemma_status_path(@movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "learning", return_status: @status_filter }, class: "word-button", disabled: status == "learning" %>
+              <%= button_to "Знаю", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "known", return_status: @presenter.status_filter }, class: "word-button", disabled: status == "known" %>
+              <%= button_to "Не знаю", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "unknown", return_status: @presenter.status_filter }, class: "word-button", disabled: status == "unknown" %>
+              <%= button_to "Вивчаю", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "learning", return_status: @presenter.status_filter }, class: "word-button", disabled: status == "learning" %>
             </div>
           </li>
         <% end %>

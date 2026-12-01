@@ -8,39 +8,39 @@
     <h1>Фільми для вивчення англійської</h1>
     <nav class="movie-queue-navigation" aria-label="Сторінки добірок">
       <%= button_to "Випадкові фільми", reroll_movies_path, class: "reroll-button", data: { turbo_submits_with: "Завантаження..." } %>
-      <%= link_to "Нові", root_path(filter: "new"), class: ["queue-navigation-button", ("active" if @new_only)].compact.join(" ") %>
-      <%= link_to "Найменше невідомих слів", root_path(sort: "unknown_count"), class: ["queue-navigation-button", ("active" if @sort == "unknown_count")].compact.join(" ") %>
-      <%= link_to "Найменше невідомих лем", root_path(sort: "unknown_lemma_count"), class: ["queue-navigation-button", ("active" if @sort == "unknown_lemma_count")].compact.join(" ") %>
+      <%= link_to "Нові", root_path(filter: "new"), class: ["queue-navigation-button", ("active" if @presenter.new_only)].compact.join(" ") %>
+      <%= link_to "Найменше невідомих слів", root_path(sort: "unknown_count"), class: ["queue-navigation-button", ("active" if @presenter.sort == "unknown_count")].compact.join(" ") %>
+      <%= link_to "Найменше невідомих лем", root_path(sort: "unknown_lemma_count"), class: ["queue-navigation-button", ("active" if @presenter.sort == "unknown_lemma_count")].compact.join(" ") %>
     </nav>
   </header>
 
-  <% if @queue_entries.empty? %>
+  <% if @presenter.items.empty? %>
     <p>Список ще порожній. Натисніть «Випадкові фільми», щоб отримати першу добірку.</p>
   <% else %>
     <ol class="movie-list">
-      <% @queue_entries.each_with_index do |entry, index| %>
-        <% movie = entry.movie %>
+      <% @presenter.items.each_with_index do |item, index| %>
+        <% movie = item.movie %>
+        <% word_counts = item.word_counts %>
+        <% total = word_counts.values.sum %>
+        <% known = word_counts.fetch("known") %>
+        <% unknown = word_counts.fetch("unknown") %>
+        <% learning = word_counts.fetch("learning") %>
+        <% unseen = word_counts.fetch("unseen") %>
+        <% lemma_counts = item.lemma_counts %>
+        <% lemma_total = lemma_counts.values.sum %>
+        <% lemma_known = lemma_counts.fetch("known") %>
+        <% lemma_unknown = lemma_counts.fetch("unknown") %>
+        <% lemma_learning = lemma_counts.fetch("learning") %>
+        <% lemma_unseen = lemma_counts.fetch("unseen") %>
         <li class="movie-card">
           <div class="movie-card-number"><%= index + 1 %>.</div>
           <div class="movie-card-main">
             <%= link_to movie.title, movie_path(movie.imdb_id), class: "movie-title" %>
             <% if movie.is_new? %><span class="new-movie-badge">Нове</span><% end %>
             <span><%= movie.year %> · IMDb <%= number_with_precision(movie.imdb_rating, precision: 1) %></span>
-          <% total = @movie_word_totals.fetch(movie.id, 0) %>
-          <% statuses = @movie_word_status_counts %>
-          <% known = statuses.fetch([ movie.id, "known" ], 0) %>
-          <% unknown = statuses.fetch([ movie.id, "unknown" ], 0) %>
-          <% learning = statuses.fetch([ movie.id, "learning" ], 0) %>
-          <% unseen = total - known - unknown - learning %>
             <span><%= total %> слів · Знаю <%= known %> · Не знаю <%= unknown %> · Вивчаю <%= learning %> · Невідомо <%= unseen %></span>
-            <% lemma_analyzed = @lemma_analyzed_movie_ids.include?(movie.id) %>
-            <% if lemma_analyzed %>
-              <% lemma_total = @movie_lemma_totals.fetch(movie.id, 0) %>
-              <% lemma_statuses = @movie_lemma_status_counts %>
-              <% lemma_known = lemma_statuses.fetch([ movie.id, "known" ], 0) %>
-              <% lemma_unknown = lemma_statuses.fetch([ movie.id, "unknown" ], 0) %>
-              <% lemma_learning = lemma_statuses.fetch([ movie.id, "learning" ], 0) %>
-              <span><%= lemma_total %> лем · Знаю <%= lemma_known %> · Не знаю <%= lemma_unknown %> · Вивчаю <%= lemma_learning %> · Невідомо <%= @movie_lemma_unseen_counts.fetch(movie.id) %></span>
+            <% if item.lemma_analyzed %>
+              <span><%= lemma_total %> лем · Знаю <%= lemma_known %> · Не знаю <%= lemma_unknown %> · Вивчаю <%= lemma_learning %> · Невідомо <%= lemma_unseen %></span>
             <% end %>
           </div>
           <div class="movie-progress">
@@ -56,12 +56,7 @@
             </div>
             <strong><%= total.zero? ? "0" : (known * 100.0 / total).round(1) %>%</strong>
             </div>
-            <% if lemma_analyzed %>
-              <% lemma_total = @movie_lemma_totals.fetch(movie.id, 0) %>
-              <% lemma_known = lemma_statuses.fetch([ movie.id, "known" ], 0) %>
-              <% lemma_unknown = lemma_statuses.fetch([ movie.id, "unknown" ], 0) %>
-              <% lemma_learning = lemma_statuses.fetch([ movie.id, "learning" ], 0) %>
-              <% lemma_unseen = @movie_lemma_unseen_counts.fetch(movie.id, 0) %>
+            <% if item.lemma_analyzed %>
               <div class="movie-progress-line" aria-label="Леми: знаю <%= lemma_known %> з <%= lemma_total %>">
                 <span class="movie-progress-label">Леми</span>
                 <div class="progress-track progress-map" aria-label="Розподіл лем за статусами">
@@ -80,7 +75,7 @@
         </li>
       <% end %>
     </ol>
-    <% if @queue_entries.empty? && @new_only %>
+    <% if @presenter.items.empty? && @presenter.new_only %>
       <p>Нових фільмів поки немає.</p>
     <% end %>
   <% end %>

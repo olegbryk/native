@@ -2,33 +2,33 @@
 
 <main class="movies-page">
   <%= link_to "← До фільму", movie_path(@movie.imdb_id), class: "back-link" %>
-  <h1>Слова у фільмі «<%= @movie.title %>»</h1>
+  <h1>Слова у фільмі «<%= @presenter.movie.title %>»</h1>
   <p>Зміна статусу слова також оновлює статус його пов’язаних лем.</p>
 
   <nav class="vocabulary-status-navigation" aria-label="Фільтр за статусом слова">
     <% [["unseen", "Невідомо"], ["known", "Знаю"], ["unknown", "Не знаю"], ["learning", "Вивчаю"]].each do |status, label| %>
-      <%= link_to "#{label} (#{@word_counts[status]})", vocabulary_movie_path(@movie.imdb_id, status: status), class: ["vocabulary-status-link", ("active" if @status_filter == status)].compact.join(" ") %>
+      <%= link_to "#{label} (#{@presenter.word_counts[status]})", vocabulary_movie_path(@presenter.movie.imdb_id, status: status), class: ["vocabulary-status-link", ("active" if @presenter.status_filter == status)].compact.join(" ") %>
     <% end %>
   </nav>
 
   <ol class="vocabulary-list">
-    <% @words.each do |movie_word| %>
-      <% status = @statuses[movie_word.word_id] || "unseen" %>
+    <% @presenter.words.each do |movie_word| %>
+      <% status = @presenter.statuses[movie_word.word_id] || "unseen" %>
       <li class="vocabulary-item">
-        <div class="word-occurrences" data-controller="word-occurrences" data-word-occurrences-url-value="<%= movie_word_occurrences_path(@movie.imdb_id, movie_word.word_id) %>">
+        <div class="word-occurrences" data-controller="word-occurrences" data-word-occurrences-url-value="<%= movie_word_occurrences_path(@presenter.movie.imdb_id, movie_word.word_id) %>">
           <button type="button" class="vocabulary-word" data-action="word-occurrences#toggle" data-word-occurrences-target="button" aria-expanded="false"><%= movie_word.word.text %> <span aria-hidden="true">▸</span></button>
           <div data-word-occurrences-target="examples" hidden></div>
         </div>
         <span class="word-frequency">У фільмі: <%= movie_word.frequency %></span>
         <div class="word-actions">
-          <%= button_to "Знаю", movie_vocabulary_word_path(@movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "known", return_status: @status_filter }, class: "word-button", disabled: status == "known" %>
-          <%= button_to "Не знаю", movie_vocabulary_word_path(@movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "unknown", return_status: @status_filter }, class: "word-button", disabled: status == "unknown" %>
-          <%= button_to "Вивчаю", movie_vocabulary_word_path(@movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "learning", return_status: @status_filter }, class: "word-button", disabled: status == "learning" %>
+          <%= button_to "Знаю", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "known", return_status: @presenter.status_filter }, class: "word-button", disabled: status == "known" %>
+          <%= button_to "Не знаю", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "unknown", return_status: @presenter.status_filter }, class: "word-button", disabled: status == "unknown" %>
+          <%= button_to "Вивчаю", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "learning", return_status: @presenter.status_filter }, class: "word-button", disabled: status == "learning" %>
         </div>
       </li>
     <% end %>
   </ol>
-  <% if @words.empty? %>
+  <% if @presenter.words.empty? %>
     <p>У цій категорії поки немає слів.</p>
   <% end %>
 </main>
