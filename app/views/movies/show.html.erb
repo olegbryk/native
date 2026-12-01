@@ -8,6 +8,9 @@
   <section class="movie-detail-card">
   <h1><%= @movie.title %></h1>
   <p class="movie-meta"><%= @movie.year %> · IMDb <%= number_with_precision(@movie.imdb_rating, precision: 1) %> · ID: <%= @movie.imdb_id %></p>
+  <% if @movie.description.present? %>
+    <p class="movie-detail-description"><%= @movie.description %></p>
+  <% end %>
 
   <section aria-labelledby="vocabulary-heading">
     <% word_counts = @presenter.word_counts %>
@@ -30,7 +33,7 @@
       </ul>
       <p class="word-total">Унікальних слів <strong><%= word_counts[:total] %></strong></p>
     </div>
-    <%= link_to "Визначити слова", vocabulary_movie_path(@movie.imdb_id), class: "vocabulary-link primary-action" %>
+    <%= link_to "Переглянути слова", vocabulary_movie_path(@movie.imdb_id), class: "vocabulary-link primary-action" %>
   </section>
 
   <% if @movie.subtitles.present? %>

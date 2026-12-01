@@ -6,16 +6,14 @@ class MoviesIndexPresenter
   end
 
   STATUSES = %w[known unknown learning].freeze
-  SORTS = %w[unknown_count unknown_percentage unknown_lemma_count].freeze
+  SORTS = %w[recent unknown_count unknown_percentage unknown_lemma_count].freeze
 
-  attr_reader :items, :new_only, :sort
+  attr_reader :items, :sort
 
   def initialize(params:, user_id: 1)
     @user_id = user_id
-    @new_only = params[:filter] == "new"
     @sort = params[:sort].presence_in(SORTS)
     entries = MovieQueueEntry.includes(:movie).order(priority: :desc, position: :asc).to_a
-    entries.select! { |entry| entry.movie.is_new? } if new_only
 
     @items = build_items(entries)
     sort_items!
@@ -69,6 +67,8 @@ class MoviesIndexPresenter
     @items.sort_by! do |item|
       tie_breakers = [ item.priority * -1, item.position ]
       case sort
+      when "recent"
+        [ -item.movie.created_at.to_f, item.movie.id ]
       when "unknown_count"
         [ item.word_counts.values.sum.zero? ? 1 : 0, item.unknown_word_count, *tie_breakers ]
       when "unknown_percentage"
@@ -76,7 +76,7 @@ class MoviesIndexPresenter
       when "unknown_lemma_count"
         [ item.lemma_analyzed ? 0 : 1, item.unseen_lemma_count || 0, *tie_breakers ]
       else
-        [ item.movie.is_new? ? 0 : 1, *tie_breakers ]
+        tie_breakers
       end
     end
   end

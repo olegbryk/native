@@ -17,7 +17,7 @@
     </div>
     <div class="movies-list-toolbar">
       <nav class="movie-queue-navigation" aria-label="Сторінки добірок">
-        <%= link_to "Нові", root_path(filter: "new"), class: ["queue-navigation-button", ("active" if @presenter.new_only)].compact.join(" ") %>
+        <%= link_to "Нові", root_path(sort: "recent"), class: ["queue-navigation-button", ("active" if @presenter.sort == "recent")].compact.join(" ") %>
         <%= link_to "Найменше невідомих слів", root_path(sort: "unknown_count"), class: ["queue-navigation-button", ("active" if @presenter.sort == "unknown_count")].compact.join(" ") %>
         <%= link_to "Найменше невідомих лем", root_path(sort: "unknown_lemma_count"), class: ["queue-navigation-button", ("active" if @presenter.sort == "unknown_lemma_count")].compact.join(" ") %>
       </nav>
@@ -105,8 +105,5 @@
         </li>
       <% end %>
     </ol>
-    <% if @presenter.items.empty? && @presenter.new_only %>
-      <p>Нових фільмів поки немає.</p>
-    <% end %>
   <% end %>
 </main>
