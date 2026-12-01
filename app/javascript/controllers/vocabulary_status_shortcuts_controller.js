@@ -1,9 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
 
 const STATUS_BY_KEY = {
-  ArrowLeft: "Знаю",
-  ArrowRight: "Не знаю",
-  ArrowUp: "Вивчаю"
+  ArrowLeft: "Known",
+  ArrowRight: "Don't know",
+  ArrowUp: "Learning"
 }
 
 export default class extends Controller {

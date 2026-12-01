@@ -15,14 +15,14 @@ export default class extends Controller {
     this.buttonTarget.querySelector("[aria-hidden='true']").textContent = opening ? "▾" : "▸"
     if (!opening || this.examplesTarget.dataset.loaded) return
 
-    this.examplesTarget.textContent = "Завантаження…"
+    this.examplesTarget.textContent = "Loading…"
     try {
       const response = await fetch(this.urlValue, { headers: { Accept: "application/json" } })
       if (!response.ok) throw new Error("Request failed")
       const { word, terms = [word], examples } = await response.json()
       this.examplesTarget.replaceChildren()
       if (examples.length === 0) {
-        this.examplesTarget.textContent = "Реплік не знайдено."
+        this.examplesTarget.textContent = "No dialogue found."
       } else {
         const list = document.createElement("ol")
         examples.forEach(({ time, text }) => {
@@ -37,7 +37,7 @@ export default class extends Controller {
       }
       this.examplesTarget.dataset.loaded = "true"
     } catch {
-      this.examplesTarget.textContent = "Не вдалося завантажити репліки."
+      this.examplesTarget.textContent = "Couldn't load dialogue."
     }
   }
 

@@ -5,18 +5,18 @@
     <p class="flash-message" role="status"><%= flash[:notice] || flash[:alert] %></p>
   <% end %>
 
-  <%= link_to "← До списку", youtube_videos_path, class: "back-link" %>
+  <%= link_to "← Back to videos", youtube_videos_path, class: "back-link" %>
 
   <section class="movie-detail-card youtube-detail-card">
     <h1><%= @youtube_video.title %></h1>
-    <p class="movie-meta">YouTube · Додано <%= l(@youtube_video.created_at.to_date, format: :long) %> · ID: <%= @youtube_video.video_id %></p>
+    <p class="movie-meta">YouTube · Added <%= l(@youtube_video.created_at.to_date, format: :long) %> · ID: <%= @youtube_video.video_id %></p>
 
     <% if @analysis_presenter %>
       <% word_counts = @analysis_presenter.word_counts %>
       <% word_progress = word_counts[:total].zero? ? 0 : (word_counts[:known] * 100.0 / word_counts[:total]).round(1) %>
       <section class="progress-card youtube-word-progress" aria-labelledby="youtube-vocabulary-heading">
-        <h2 id="youtube-vocabulary-heading">Словниковий прогрес <strong><%= number_with_precision(word_progress, precision: 1) %>%</strong></h2>
-        <div class="progress-track progress-map" aria-label="Розподіл слів за статусами">
+        <h2 id="youtube-vocabulary-heading">Vocabulary progress <strong><%= number_with_precision(word_progress, precision: 1) %>%</strong></h2>
+        <div class="progress-track progress-map" aria-label="Word status breakdown">
           <% if word_counts[:total].positive? %>
             <span class="known" style="width: <%= word_counts[:known] * 100.0 / word_counts[:total] %>%"></span>
             <span class="unknown" style="width: <%= word_counts[:unknown] * 100.0 / word_counts[:total] %>%"></span>
@@ -25,40 +25,40 @@
           <% end %>
         </div>
         <ul class="progress-breakdown">
-          <li><i class="progress-dot known"></i>Знаю <strong><%= word_counts[:known] %></strong></li>
-          <li><i class="progress-dot unknown"></i>Не знаю <strong><%= word_counts[:unknown] %></strong></li>
-          <li><i class="progress-dot learning"></i>Вивчаю <strong><%= word_counts[:learning] %></strong></li>
-          <li><i class="progress-dot unseen"></i>Невідомо <strong><%= word_counts[:unseen] %></strong></li>
+          <li><i class="progress-dot known"></i>Known <strong><%= word_counts[:known] %></strong></li>
+          <li><i class="progress-dot unknown"></i>Don't know <strong><%= word_counts[:unknown] %></strong></li>
+          <li><i class="progress-dot learning"></i>Learning <strong><%= word_counts[:learning] %></strong></li>
+          <li><i class="progress-dot unseen"></i>Unseen <strong><%= word_counts[:unseen] %></strong></li>
         </ul>
-        <p class="word-total">Унікальних слів <strong><%= word_counts[:total] %></strong></p>
-        <%= link_to "Переглянути слова", vocabulary_movie_path(@analysis_movie.imdb_id), class: "primary-action" %>
+        <p class="word-total">Unique words <strong><%= word_counts[:total] %></strong></p>
+        <%= link_to "View words", vocabulary_movie_path(@analysis_movie.imdb_id), class: "primary-action" %>
       </section>
 
       <section class="lemma-summary-card youtube-lemma-card" aria-labelledby="youtube-lemma-heading">
         <div class="lemma-summary-heading">
-          <h2 id="youtube-lemma-heading">Нормалізація слів</h2>
+          <h2 id="youtube-lemma-heading">Lemma analysis</h2>
           <% if @analysis_presenter.lemma_analysis_current? %>
-            <span>Скорочення списку: <strong><%= number_with_precision(@analysis_presenter.lemma_reduction_percent, precision: 1) %>%</strong></span>
+            <span>List size reduced by <strong><%= number_with_precision(@analysis_presenter.lemma_reduction_percent, precision: 1) %>%</strong></span>
           <% else %>
-            <span>Згрупуй словоформи за лемами</span>
+            <span>Group word forms by lemma</span>
           <% end %>
         </div>
         <% if @analysis_presenter.lemma_analysis_current? %>
-          <p>Унікальних лем: <strong><%= @analysis_presenter.lemma_count %></strong></p>
-          <%= link_to "Переглянути леми", lemmas_movie_path(@analysis_movie.imdb_id), class: "primary-action" %>
+          <p>Unique lemmas: <strong><%= @analysis_presenter.lemma_count %></strong></p>
+          <%= link_to "View lemmas", lemmas_movie_path(@analysis_movie.imdb_id), class: "primary-action" %>
         <% else %>
-          <%= button_to "Визначити леми", analyze_lemmas_movie_path(@analysis_movie.imdb_id), method: :post, class: "primary-action lemma-analyze-button", data: { turbo_submits_with: "Аналізуємо субтитри…" } %>
+          <%= button_to "Analyze lemmas", analyze_lemmas_movie_path(@analysis_movie.imdb_id), method: :post, class: "primary-action lemma-analyze-button", data: { turbo_submits_with: "Analyzing subtitles…" } %>
         <% end %>
       </section>
     <% else %>
-      <section class="youtube-analysis-actions" aria-label="Розбір відео">
-        <p>Отримай англійські субтитри, щоб переглядати слова й леми так само, як у фільмах.</p>
-        <%= button_to "Отримати субтитри й розібрати", fetch_subtitles_youtube_video_path(@youtube_video), method: :post, class: "primary-action", data: { turbo_submits_with: "Шукаємо субтитри…" } %>
+      <section class="youtube-analysis-actions" aria-label="Video analysis">
+        <p>Fetch English subtitles to study words and lemmas just like you do with movies.</p>
+        <%= button_to "Fetch subtitles and analyze", fetch_subtitles_youtube_video_path(@youtube_video), method: :post, class: "primary-action", data: { turbo_submits_with: "Fetching subtitles…" } %>
       </section>
     <% end %>
 
     <section class="youtube-player-section" aria-labelledby="youtube-player-heading">
-      <h2 id="youtube-player-heading">Відео</h2>
+      <h2 id="youtube-player-heading">Video</h2>
       <div class="youtube-player-frame">
         <iframe src="<%= @youtube_video.embed_url %>" title="<%= @youtube_video.title %>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       </div>

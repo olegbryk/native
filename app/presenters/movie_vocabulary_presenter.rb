@@ -9,7 +9,8 @@ class MovieVocabularyPresenter
     @status_filter = STATUSES.include?(requested_status) ? requested_status : "unseen"
     load_word_counts
     load_words
-    @statuses = UserWord.where(user_id: @user_id, word_id: movie.movie_words.select(:word_id)).pluck(:word_id, :status).to_h
+    @words = @words.to_a
+    @statuses = UserWord.where(user_id: @user_id, word_id: @words.map(&:word_id)).pluck(:word_id, :status).to_h
   end
 
   private

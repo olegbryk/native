@@ -1,26 +1,26 @@
-<% content_for :title, "Леми — #{@movie.title}" %>
+<% content_for :title, "Lemmas — #{@movie.title}" %>
 
 <main class="movies-page">
   <% if flash[:notice].present? || flash[:alert].present? %>
     <p class="flash-message" role="status"><%= flash[:notice] || flash[:alert] %></p>
   <% end %>
-  <%= link_to "← До #{@movie.youtube_video.present? ? 'відео' : 'фільму'}", (@movie.youtube_video.present? ? youtube_video_path(@movie.youtube_video) : movie_path(@movie.imdb_id)), class: "back-link" %>
-  <h1>Леми <%= @movie.youtube_video.present? ? "у відео" : "у фільмі" %> «<%= @presenter.movie.title %>»</h1>
+  <%= link_to "← Back to #{@movie.youtube_video.present? ? 'video' : 'movie'}", (@movie.youtube_video.present? ? youtube_video_path(@movie.youtube_video) : movie_path(@movie.imdb_id)), class: "back-link" %>
+  <h1>Lemmas in <%= @movie.youtube_video.present? ? "video" : "movie" %> “<%= @presenter.movie.title %>”</h1>
 
   <% unless @presenter.analysis_current? %>
     <section class="lemma-summary-card">
-      <p>Леми ще не розраховані або субтитри змінилися. Запустіть окремий розбір, щоб оновити цей список.</p>
+      <p>Lemmas haven’t been analyzed yet, or the subtitles have changed. Run the analysis to update this list.</p>
       <% if @presenter.movie.subtitles.present? %>
-        <%= button_to "Визначити леми", analyze_lemmas_movie_path(@presenter.movie.imdb_id), method: :post, class: "primary-action lemma-analyze-button", data: { turbo_submits_with: "Аналізуємо субтитри…" } %>
+        <%= button_to "Analyze lemmas", analyze_lemmas_movie_path(@presenter.movie.imdb_id), method: :post, class: "primary-action lemma-analyze-button", data: { turbo_submits_with: "Analyzing subtitles…" } %>
       <% else %>
-        <p>Для <%= @movie.youtube_video.present? ? "відео" : "фільму" %> ще немає субтитрів.</p>
+        <p>This <%= @movie.youtube_video.present? ? "video" : "movie" %> has no subtitles yet.</p>
       <% end %>
     </section>
   <% else %>
-    <p>Статус леми й пов’язаних форм слів синхронізується.</p>
+    <p>A lemma’s status stays in sync with the status of its related word forms.</p>
 
-    <nav class="vocabulary-status-navigation" aria-label="Фільтр лем за статусом">
-      <% [["unseen", "Невідомо"], ["known", "Знаю"], ["unknown", "Не знаю"], ["learning", "Вивчаю"]].each do |status, label| %>
+    <nav class="vocabulary-status-navigation" aria-label="Filter lemmas by status">
+      <% [["unseen", "Unseen"], ["known", "Known"], ["unknown", "Don't know"], ["learning", "Learning"]].each do |status, label| %>
         <%= link_to "#{label} (#{@presenter.lemma_counts[status]})", lemmas_movie_path(@presenter.movie.imdb_id, status: status), class: ["vocabulary-status-link", ("active" if @presenter.status_filter == status)].compact.join(" ") %>
       <% end %>
     </nav>
@@ -34,21 +34,21 @@
             <div class="word-occurrences lemma-occurrences" data-controller="word-occurrences" data-word-occurrences-url-value="<%= movie_lemma_occurrences_path(@presenter.movie.imdb_id, group[:lemma].id) %>" data-word-occurrences-open-value="<%= index.zero? %>">
               <button type="button" class="lemma-main lemma-toggle" data-action="word-occurrences#toggle" data-word-occurrences-target="button" aria-expanded="false">
                 <span class="lemma-text"><%= group[:lemma].text %> <span aria-hidden="true">▸</span></span>
-                <span class="lemma-frequency">У <%= @movie.youtube_video.present? ? "відео" : "фільмі" %>: <%= group[:frequency] %></span>
+                <span class="lemma-frequency">In <%= @movie.youtube_video.present? ? "video" : "movie" %>: <%= group[:frequency] %></span>
               </button>
               <div data-word-occurrences-target="examples" hidden></div>
             </div>
-            <p class="lemma-forms"><span>Форми:</span> <%= forms.map { |text, frequency| "#{text} (#{frequency})" }.join(", ") %></p>
+            <p class="lemma-forms"><span>Forms:</span> <%= forms.map { |text, frequency| "#{text} (#{frequency})" }.join(", ") %></p>
             <div class="word-actions lemma-actions">
-              <%= button_to "Знаю", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "known", return_status: @presenter.status_filter }, class: "word-button", title: ("Натисніть ←, щоб вибрати «Знаю»" if index.zero?), disabled: status == "known" %>
-              <%= button_to "Не знаю", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "unknown", return_status: @presenter.status_filter }, class: "word-button", title: ("Натисніть →, щоб вибрати «Не знаю»" if index.zero?), disabled: status == "unknown" %>
-              <%= button_to "Вивчаю", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "learning", return_status: @presenter.status_filter }, class: "word-button", title: ("Натисніть ↑, щоб вибрати «Вивчаю»" if index.zero?), disabled: status == "learning" %>
+              <%= button_to "Known", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "known", return_status: @presenter.status_filter }, class: "word-button", title: ("Press ← to mark as Known" if index.zero?), disabled: status == "known" %>
+              <%= button_to "Don't know", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "unknown", return_status: @presenter.status_filter }, class: "word-button", title: ("Press → to mark as Don't know" if index.zero?), disabled: status == "unknown" %>
+              <%= button_to "Learning", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "learning", return_status: @presenter.status_filter }, class: "word-button", title: ("Press ↑ to mark as Learning" if index.zero?), disabled: status == "learning" %>
             </div>
           </li>
         <% end %>
       </ol>
     <% else %>
-      <p>У цій категорії поки немає лем.</p>
+      <p>There are no lemmas in this category yet.</p>
     <% end %>
   <% end %>
 </main>

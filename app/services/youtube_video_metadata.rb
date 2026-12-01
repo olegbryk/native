@@ -28,7 +28,7 @@ class YoutubeVideoMetadata
       description: request_description(video_id)
     }
   rescue KeyError, JSON::ParserError, SocketError, Timeout::Error, SystemCallError, IOError, OpenSSL::SSL::SSLError => error
-    raise Unavailable, "Не вдалося отримати інформацію про відео: #{error.message}"
+    raise Unavailable, "Couldn't fetch video information: #{error.message}"
   end
 
   private
@@ -60,8 +60,8 @@ class YoutubeVideoMetadata
       http.get(endpoint.request_uri)
     end
 
-    raise Unavailable, "YouTube не повернув інформацію про це відео." unless response.is_a?(Net::HTTPSuccess)
-    raise Unavailable, "Відповідь YouTube завелика." if response.body.bytesize > 1_000_000
+    raise Unavailable, "YouTube didn't return information for this video." unless response.is_a?(Net::HTTPSuccess)
+    raise Unavailable, "YouTube response is too large." if response.body.bytesize > 1_000_000
 
     JSON.parse(response.body.dup.force_encoding(Encoding::UTF_8).scrub)
   end

@@ -7,8 +7,9 @@ class MoviesIndexPresenter
 
   STATUSES = %w[known unknown learning].freeze
   SORTS = %w[recent unknown_count unknown_percentage unknown_lemma_count].freeze
+  PER_PAGE = 10
 
-  attr_reader :items, :sort
+  attr_reader :items, :sort, :pagination
 
   def initialize(params:, user_id:)
     @user_id = user_id
@@ -17,6 +18,8 @@ class MoviesIndexPresenter
 
     @items = build_items(entries)
     sort_items!
+    @pagination = ListPagination.new(page: params[:page], total_count: @items.length, per_page: PER_PAGE)
+    @items = @items.slice(@pagination.offset, PER_PAGE) || []
   end
 
   private

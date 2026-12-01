@@ -1,45 +1,46 @@
-<% content_for :title, "Фільми для вивчення англійської" %>
+<% content_for :title, "Movies for learning English" %>
 
 <main class="movies-page">
   <% if flash[:alert].present? %>
     <p class="flash-message" role="status"><%= flash[:alert] %></p>
   <% end %>
   <header class="movies-header">
-    <%= render "list_heading", title: "Фільми", subtitle: "Вивчай англійську через улюблені фільми та серіали" %>
+    <%= render "list_heading", title: "Movies", subtitle: "Learn English through your favorite movies and TV shows" %>
     <%= render "list_toolbar",
       sort: @presenter.sort,
       sort_urls: { "recent" => root_path(sort: "recent"), "unknown_count" => root_path(sort: "unknown_count"), "unknown_lemma_count" => root_path(sort: "unknown_lemma_count") },
       search_url: search_movies_path,
       add_url: nil,
-      search_placeholder: "Пошук фільму...",
-      search_label: "Знайти фільм за назвою",
+      search_placeholder: "Search movies...",
+      search_label: "Search movies by title",
       search_required: true,
       add_field_id: nil,
       query: nil %>
   </header>
 
   <% if @presenter.items.empty? %>
-    <p>Список ще порожній. Знайдіть фільм за назвою, щоб додати його.</p>
+    <p>Your list is empty. Search for a movie by title to add it.</p>
   <% else %>
     <ol class="movie-list">
       <% @presenter.items.each_with_index do |item, index| %>
         <% movie = item.movie %>
         <li class="movie-card">
-          <div class="movie-card-number"><%= index + 1 %>.</div>
+          <div class="movie-card-number"><%= @presenter.pagination.offset + index + 1 %>.</div>
           <div class="movie-card-title-block">
             <div class="movie-card-heading">
               <%= link_to movie.title, movie_path(movie.imdb_id), class: "movie-title" %>
-              <% if movie.is_new? %><span class="new-movie-badge">Нове</span><% end %>
+              <% if movie.is_new? %><span class="new-movie-badge">New</span><% end %>
             </div>
             <p class="movie-card-meta"><%= movie.year %> <span>·</span> IMDb <svg class="interface-icon rating-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9L12 3Z" /></svg> <%= number_with_precision(movie.imdb_rating, precision: 1) %></p>
           </div>
           <% if movie.description.present? %><p class="movie-description"><%= movie.description %></p><% end %>
-          <%= link_to movie_path(movie.imdb_id), class: "movie-card-arrow", aria: { label: "Відкрити #{movie.title}" } do %>
+          <%= link_to movie_path(movie.imdb_id), class: "movie-card-arrow", aria: { label: "Open #{movie.title}" } do %>
             <svg class="interface-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" /></svg>
           <% end %>
           <%= render "card_progress", word_counts: item.word_counts, lemma_counts: item.lemma_counts, lemma_analyzed: item.lemma_analyzed %>
         </li>
       <% end %>
     </ol>
+    <%= render "shared/pagination", pagination: @presenter.pagination %>
   <% end %>
 </main>

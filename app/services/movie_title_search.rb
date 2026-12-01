@@ -28,7 +28,7 @@ class MovieTitleSearch
   def imdb_id_for(tmdb_id)
     tmdb_get("/movie/#{Integer(tmdb_id)}/external_ids")["imdb_id"]
   rescue ArgumentError, TypeError
-    raise ApiError, "Некоректний ідентифікатор фільму."
+    raise ApiError, "Invalid movie identifier."
   end
 
   def description_for_imdb(imdb_id)
@@ -44,22 +44,22 @@ class MovieTitleSearch
     raise ApiError, "Set TMDB_API_TOKEN and OMDB_API_KEY" if @tmdb_token.to_s.empty? || @omdb_key.to_s.empty?
 
     details = tmdb_get("/movie/#{Integer(tmdb_id)}")
-    raise ApiError, "Фільм не англомовний." unless details["original_language"] == "en"
+    raise ApiError, "This movie isn't in English." unless details["original_language"] == "en"
 
     external_ids = tmdb_get("/movie/#{Integer(tmdb_id)}/external_ids")
     imdb_id = external_ids["imdb_id"].to_s
-    raise ApiError, "Для цього фільму не знайдено IMDb ID." if imdb_id.empty?
+    raise ApiError, "No IMDb ID was found for this movie." if imdb_id.empty?
 
     movie = omdb_get(imdb_id)
-    raise ApiError, "OMDb не знайшов цей фільм." unless movie["Response"] == "True" && movie["Type"] == "movie"
+    raise ApiError, "OMDb couldn't find this movie." unless movie["Response"] == "True" && movie["Type"] == "movie"
     unless movie["Language"].to_s.split(",").map(&:strip).include?("English")
-      raise ApiError, "Фільм не має англійської мови у даних OMDb."
+      raise ApiError, "OMDb doesn't list English as this movie's language."
     end
 
     rating = Float(movie["imdbRating"], exception: false)
     year = movie["Year"].to_s[/\A\d{4}/] || details["release_date"].to_s[/\A\d{4}/]
-    raise ApiError, "Для цього фільму немає рейтингу IMDb." unless rating
-    raise ApiError, "Не вдалося визначити рік фільму." unless year
+    raise ApiError, "This movie has no IMDb rating." unless rating
+    raise ApiError, "Couldn't determine the movie's release year." unless year
 
     {
       imdb_id: imdb_id,
@@ -69,7 +69,7 @@ class MovieTitleSearch
       description: details["overview"].to_s.strip.presence
     }
   rescue ArgumentError, TypeError
-    raise ApiError, "Некоректний ідентифікатор фільму."
+    raise ApiError, "Invalid movie identifier."
   end
 
   private

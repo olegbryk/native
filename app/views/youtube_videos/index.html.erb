@@ -6,7 +6,7 @@
   <% end %>
 
   <header class="movies-header">
-    <%= render "movies/list_heading", title: "YouTube", subtitle: "Додавай відео за посиланням і переглядай їх тут." %>
+    <%= render "movies/list_heading", title: "YouTube", subtitle: "Add videos by URL and study them here." %>
     <%= render "movies/list_toolbar",
       sort: @presenter.sort,
       sort_urls: {
@@ -28,20 +28,21 @@
       <% @presenter.items.each_with_index do |item, index| %>
         <% video = item.video %>
         <li class="movie-card youtube-movie-card">
-          <div class="movie-card-number"><%= index + 1 %>.</div>
+          <div class="movie-card-number"><%= @presenter.pagination.offset + index + 1 %>.</div>
           <div class="movie-card-title-block">
             <%= link_to video.title, youtube_video_path(video), class: "movie-title youtube-movie-title" %>
-            <p class="movie-card-meta">YouTube <span>·</span> Додано <%= l(video.created_at.to_date, format: :long) %></p>
+          <p class="movie-card-meta">YouTube <span>·</span> Added <%= l(video.created_at.to_date, format: :long) %></p>
           </div>
-          <p class="movie-description youtube-movie-status"><%= video.description.presence || (video.analysis_movie.present? ? "Субтитри отримано · слова готові до перегляду" : "Опис відео недоступний · субтитри ще не отримані") %></p>
-          <%= link_to youtube_video_path(video), class: "movie-card-arrow", aria: { label: "Відкрити #{video.title}" } do %>
+          <p class="movie-description youtube-movie-status"><%= video.description.presence || (video.analysis_movie.present? ? "Subtitles fetched · words are ready to study" : "Video description unavailable · subtitles not fetched yet") %></p>
+          <%= link_to youtube_video_path(video), class: "movie-card-arrow", aria: { label: "Open #{video.title}" } do %>
             <svg class="interface-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" /></svg>
           <% end %>
           <%= render "movies/card_progress", word_counts: item.word_counts, lemma_counts: item.lemma_counts, lemma_analyzed: item.lemma_analyzed %>
         </li>
       <% end %>
     </ol>
+    <%= render "shared/pagination", pagination: @presenter.pagination %>
   <% else %>
-    <p class="youtube-empty-state"><%= @presenter.query.present? ? "За цим запитом відео не знайдено." : "Тут з’являться додані відео." %></p>
+    <p class="youtube-empty-state"><%= @presenter.query.present? ? "No videos found for this search." : "Your added videos will appear here." %></p>
   <% end %>
 </main>

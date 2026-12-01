@@ -20,7 +20,7 @@ class YoutubeVideosController < ApplicationController
     redirect_to youtube_video_path(@youtube_video), alert: error.message
   rescue StandardError => error
     log_analysis_error(error)
-    redirect_to youtube_video_path(@youtube_video), alert: "Субтитри збережено, але не вдалося розібрати слова й леми. Спробуй ще раз."
+    redirect_to youtube_video_path(@youtube_video), alert: "Subtitles were saved, but words and lemmas couldn't be analyzed. Please try again."
   end
 
   def create
@@ -40,17 +40,17 @@ class YoutubeVideosController < ApplicationController
       redirect_to youtube_videos_path, alert: @youtube_video.errors.full_messages.to_sentence
     end
   rescue YoutubeVideoMetadata::InvalidUrl
-    redirect_to youtube_videos_path, alert: "Введи посилання на відео YouTube."
+    redirect_to youtube_videos_path, alert: "Enter a YouTube video URL."
   rescue YoutubeVideoMetadata::Unavailable => error
     redirect_to youtube_videos_path, alert: error.message
   rescue YoutubeVideoSubtitles::Error => error
-    redirect_to youtube_videos_path, alert: "Відео не додано: #{error.message}"
+    redirect_to youtube_videos_path, alert: "Video wasn't added: #{error.message}"
   rescue StandardError => error
     log_analysis_error(error)
     if @youtube_video&.persisted?
-      redirect_to youtube_video_path(@youtube_video), alert: "Відео збережено, але не вдалося завершити розбір слів і лем. Спробуй ще раз."
+      redirect_to youtube_video_path(@youtube_video), alert: "Video was saved, but word and lemma analysis couldn't be completed. Please try again."
     else
-      redirect_to youtube_videos_path, alert: "Відео не додано: не вдалося підготувати субтитри для розбору."
+      redirect_to youtube_videos_path, alert: "Video wasn't added: subtitles couldn't be prepared for analysis."
     end
   end
 
@@ -70,9 +70,9 @@ class YoutubeVideosController < ApplicationController
   end
 
   def analysis_notice(result)
-    return "Слова й леми вже розібрані." unless result
+    return "Words and lemmas have already been analyzed." unless result
 
-    "Розбір завершено: #{result[:lemma_count]} лем і #{result[:analyzed_occurrences]} появ слів."
+    "Analysis complete: #{result[:lemma_count]} lemmas and #{result[:analyzed_occurrences]} word occurrences."
   end
 
   def log_analysis_error(error)

@@ -10,19 +10,19 @@ class SessionsController < ApplicationController
     destination = session.delete(:return_to)
     reset_session
     session[:user_id] = user.id
-    redirect_to internal_path_or_root(destination), notice: "Вітаємо, #{user.name}!"
+    redirect_to internal_path_or_root(destination), notice: "Welcome, #{user.name}!"
   rescue User::GoogleAuthenticationError, ActiveRecord::RecordInvalid => error
     redirect_to login_path, alert: error.message
   end
 
   def destroy
     reset_session
-    redirect_to login_path, notice: "Ти вийшов з облікового запису."
+    redirect_to login_path, notice: "You have signed out."
   end
 
   def failure
     Rails.logger.warn("Google sign-in failed: #{request.params['message']}")
-    redirect_to login_path, alert: "Не вдалося увійти через Google. Спробуй ще раз."
+    redirect_to login_path, alert: "Google sign-in failed. Please try again."
   end
 
   private

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <title><%= content_for(:title) || "Native" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -14,9 +14,8 @@
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="/favicon-32.png">
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
@@ -25,16 +24,16 @@
 
   <body>
     <header class="app-navigation">
-      <%= link_to root_path, class: "app-brand" do %><span class="brand-mark">🎬</span> Native<% end %>
+      <%= link_to root_path, class: "app-brand" do %><span class="brand-logo-crop"><%= image_tag "native-logo.png", class: "brand-logo", alt: "" %></span> Native<% end %>
       <% if current_user %>
-        <nav aria-label="Головна навігація">
-          <%= link_to "Фільми", root_path, class: (controller_name == "movies" && action_name == "index" ? "active" : nil) %>
+        <nav aria-label="Main navigation">
+          <%= link_to "Movies", root_path, class: (controller_name == "movies" && action_name == "index" ? "active" : nil) %>
           <%= link_to "YouTube", youtube_videos_path, class: (controller_name == "youtube_videos" ? "active" : nil) %>
-          <%= link_to "Словник", root_path, class: (controller_name == "movies" && action_name == "vocabulary" ? "active" : nil) %>
+          <%= link_to "Vocabulary", root_path, class: (controller_name == "movies" && action_name == "vocabulary" ? "active" : nil) %>
         </nav>
         <div class="account-controls">
-          <span class="profile-mark" title="<%= current_user.name %>" aria-label="Обліковий запис <%= current_user.name %>"><%= current_user.name.first.upcase %></span>
-          <%= button_to "Вийти", logout_path, method: :delete, class: "logout-button" %>
+          <span class="profile-mark" title="<%= current_user.name %>" aria-label="Account: <%= current_user.name %>"><%= current_user.name.first.upcase %></span>
+          <%= button_to "Sign out", logout_path, method: :delete, class: "logout-button" %>
         </div>
       <% end %>
     </header>

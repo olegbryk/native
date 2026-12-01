@@ -3,7 +3,6 @@ require "digest"
 class MovieLemmasPresenter
   STATUSES = UserLemmaStatusSync::STATUSES
   STATUS_COUNTS = %w[known unknown learning].freeze
-
   attr_reader :movie, :lemma_groups, :exact_word_count, :lemma_count, :reduction_count,
     :coverage_percent, :lemma_statuses, :lemma_counts, :status_filter, :visible_lemma_groups
 

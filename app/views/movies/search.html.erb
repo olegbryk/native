@@ -1,25 +1,25 @@
-<% content_for :title, "Пошук фільмів" %>
+<% content_for :title, "Search movies" %>
 
 <main class="movies-page">
-  <%= link_to "← До списку", root_path, class: "back-link" %>
-  <h1>Пошук фільмів</h1>
+  <%= link_to "← Back to movies", root_path, class: "back-link" %>
+  <h1>Search movies</h1>
 
   <% if flash[:alert].present? || @search_error.present? %>
     <p class="flash-message" role="status"><%= flash[:alert] || @search_error %></p>
   <% end %>
 
   <%= form_with url: search_movies_path, method: :get, class: "movie-search-form" do |form| %>
-    <%= form.label :query, "Назва фільму" %>
+    <%= form.label :query, "Movie title" %>
     <div>
-      <%= form.search_field :query, value: @query, placeholder: "Наприклад, The Godfather", required: true, autofocus: true %>
-      <%= form.submit "Шукати" %>
+      <%= form.search_field :query, value: @query, placeholder: "For example, The Godfather", required: true, autofocus: true %>
+      <%= form.submit "Search" %>
     </div>
   <% end %>
 
   <% if @query.present? && @search_results.empty? && @search_error.blank? %>
-    <p>Англомовних фільмів за цією назвою не знайдено.</p>
+    <p>No English-language movies found for this title.</p>
   <% elsif @search_results.any? %>
-    <p>Результати пошуку TMDB. Фільм додасться до списку, якщо для нього знайдуться англійські субтитри.</p>
+    <p>TMDB search results. A movie can be added if English subtitles are available.</p>
     <ol class="movie-search-results">
       <% @search_results.each do |result| %>
         <% if result[:movie].present? %>
@@ -28,24 +28,24 @@
           <% words = movie_presenter.word_counts %>
           <li class="movie-search-result movie-search-existing">
             <div>
-              <h2><%= link_to movie.title, movie_path(movie.imdb_id) %> <span class="new-movie-badge">Вже в Native</span></h2>
+              <h2><%= link_to movie.title, movie_path(movie.imdb_id) %> <span class="new-movie-badge">Already in Native</span></h2>
               <p><%= movie.year %> · IMDb <%= number_with_precision(movie.imdb_rating, precision: 1) %></p>
-              <p><%= words[:total] %> слів · Знаю <%= words[:known] %> · Не знаю <%= words[:unknown] %> · Вивчаю <%= words[:learning] %> · Невідомо <%= words[:unseen] %></p>
+              <p><%= words[:total] %> words · Known <%= words[:known] %> · Don't know <%= words[:unknown] %> · Learning <%= words[:learning] %> · Unseen <%= words[:unseen] %></p>
               <% if movie_presenter.lemma_analysis_current? %>
                 <% lemmas = movie_presenter.lemma_counts %>
-                <p><%= movie_presenter.lemma_count %> лем · Знаю <%= lemmas["known"] %> · Не знаю <%= lemmas["unknown"] %> · Вивчаю <%= lemmas["learning"] %> · Невідомо <%= lemmas["unseen"] %></p>
+                <p><%= movie_presenter.lemma_count %> lemmas · Known <%= lemmas["known"] %> · Don't know <%= lemmas["unknown"] %> · Learning <%= lemmas["learning"] %> · Unseen <%= lemmas["unseen"] %></p>
               <% end %>
             </div>
-            <%= link_to "Відкрити", movie_path(movie.imdb_id), class: "primary-action" %>
+            <%= link_to "Open", movie_path(movie.imdb_id), class: "primary-action" %>
           </li>
         <% else %>
           <li class="movie-search-result">
             <div>
               <h2><%= result[:title] %></h2>
-              <p><%= result[:year].presence || "Рік невідомий" %> · Рейтинг TMDB <%= result[:rating].present? ? number_with_precision(result[:rating], precision: 1) : "—" %></p>
+              <p><%= result[:year].presence || "Year unknown" %> · TMDB rating <%= result[:rating].present? ? number_with_precision(result[:rating], precision: 1) : "—" %></p>
               <% if result[:overview].present? %><p><%= result[:overview] %></p><% end %>
             </div>
-            <%= button_to "Додати до Native", import_search_result_movies_path, method: :post, params: { tmdb_id: result[:tmdb_id], query: @query }, class: "primary-action" %>
+            <%= button_to "Add to Native", import_search_result_movies_path, method: :post, params: { tmdb_id: result[:tmdb_id], query: @query }, class: "primary-action" %>
           </li>
         <% end %>
       <% end %>

@@ -22,7 +22,7 @@ class MoviesController < ApplicationController
 
     subtitles = SubdlSubtitles.fetch(attributes.fetch(:imdb_id))
     if subtitles.blank?
-      return redirect_to search_movies_path(query: query), alert: "Для цього фільму не знайдено англійських субтитрів."
+      return redirect_to search_movies_path(query: query), alert: "No English subtitles were found for this movie."
     end
 
     Movie.transaction do
@@ -33,7 +33,7 @@ class MoviesController < ApplicationController
 
     redirect_to movie_path(movie.imdb_id)
   rescue MovieTitleSearch::ApiError, SubdlSubtitles::ApiError => error
-    redirect_to search_movies_path(query: query), alert: "Не вдалося додати фільм: #{error.message}"
+    redirect_to search_movies_path(query: query), alert: "Couldn't add movie: #{error.message}"
   end
 
   def show
@@ -65,15 +65,15 @@ class MoviesController < ApplicationController
   def analyze_lemmas
     @movie = Movie.find_by!(imdb_id: params[:id])
     if @movie.subtitles.blank?
-      redirect_to movie_path(@movie.imdb_id), alert: "Для цього фільму немає субтитрів для розбору."
+      redirect_to movie_path(@movie.imdb_id), alert: "This movie has no subtitles to analyze."
       return
     end
 
     result = MovieLemmaAnalyzer.new(@movie).call
-    redirect_to lemmas_movie_path(@movie.imdb_id), notice: "Розбір завершено: #{result[:lemma_count]} лем, #{result[:analyzed_occurrences]} появ слів."
+    redirect_to lemmas_movie_path(@movie.imdb_id), notice: "Analysis complete: #{result[:lemma_count]} lemmas and #{result[:analyzed_occurrences]} word occurrences."
   rescue StandardError => error
     Rails.logger.error("Lemma analysis failed for movie #{@movie&.id}: #{error.class}: #{error.message}")
-    redirect_to movie_path(params[:id]), alert: "Не вдалося розібрати леми: #{error.message}"
+    redirect_to movie_path(params[:id]), alert: "Couldn't analyze lemmas: #{error.message}"
   end
 
   private

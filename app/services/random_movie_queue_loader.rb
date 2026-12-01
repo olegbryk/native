@@ -17,7 +17,7 @@ class RandomMovieQueueLoader
     movies = movies_with_subtitles(count: needed_count)
     if movies.empty?
       Movie.update_all(is_new: false)
-      return Result.new(added_count: 0, error: @error || "Нових фільмів не знайдено.")
+      return Result.new(added_count: 0, error: @error || "No new movies found.")
     end
 
     Movie.transaction do
@@ -61,7 +61,7 @@ class RandomMovieQueueLoader
   rescue RandomMovies::ApiError, SubdlSubtitles::ApiError => error
     Rails.logger.warn("Random movie lookup stopped after finding #{selected.size} films: #{error.message}")
     @error = if error.message.match?(/api_download_limit_exceeded|HTTP 429/i)
-      "SubDL вичерпав безкоштовний денний ліміт у 50 завантажень."
+      "SubDL's free daily limit of 50 downloads has been reached."
     else
       error.message
     end

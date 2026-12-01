@@ -223,7 +223,8 @@ a { color: var(--purple); }
   white-space: nowrap;
 }
 
-.brand-mark { font-size: 1.45rem; }
+.brand-logo-crop { display: block; width: 2.1rem; height: 2.1rem; flex: 0 0 auto; overflow: hidden; background: white; }
+.brand-logo { display: block; width: 3.15rem; height: 2.1rem; max-width: none; margin-left: -.525rem; object-fit: cover; }
 .app-navigation nav { display: flex; align-self: stretch; gap: 1.4rem; }
 .app-navigation nav a {
   display: flex;
@@ -470,6 +471,10 @@ a { color: var(--purple); }
 .lemma-forms span { color: var(--ink); font-weight: 650; }
 .lemma-actions { grid-column: 2; grid-row: 1; margin: 0; }
 .flash-message { padding: .7rem .9rem; border-radius: .6rem; background: #f2edff; }
+.list-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin: 1rem 0; padding: .75rem .9rem; border: 1px solid var(--line); border-radius: .8rem; background: white; color: var(--muted); font-size: .9rem; }
+.list-pagination-actions { display: flex; gap: .5rem; }
+.list-pagination-actions a { display: inline-flex; align-items: center; min-height: 2.4rem; padding: 0 .8rem; border: 1px solid var(--line); border-radius: 999px; color: var(--purple); font-weight: 650; text-decoration: none; }
+.list-pagination-actions a:hover { border-color: var(--purple); background: #f7f3ff; }
 
 @media (max-width: 760px) {
   .app-navigation { gap: 1rem; padding: 0 1rem; }
@@ -506,4 +511,52 @@ a { color: var(--purple); }
 @media (max-width: 420px) {
   .movie-progress-line { grid-template-columns: auto minmax(2rem, 1fr) 2.8rem; }
   .movie-list .movie-progress-total { display: none; }
+  .list-pagination { align-items: flex-start; flex-direction: column; }
+}
+
+@media (max-width: 760px) {
+  .app-navigation {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand account" "nav nav";
+    height: auto;
+    gap: .1rem .75rem;
+    padding: .45rem .75rem 0;
+  }
+  .app-brand { grid-area: brand; min-width: 0; }
+  .app-navigation nav {
+    grid-area: nav;
+    display: flex;
+    justify-content: space-between;
+    gap: .2rem;
+    min-width: 0;
+    height: 2.35rem;
+  }
+  .app-navigation nav a { padding-inline: .15rem; font-size: .9rem; white-space: nowrap; }
+  .account-controls { grid-area: account; gap: .45rem; margin-left: 0; }
+  .profile-mark { width: 1.8rem; height: 1.8rem; margin-left: 0; }
+  .logout-button { padding: .35rem .55rem; }
+}
+
+@media (max-width: 420px) {
+  .app-navigation { column-gap: .5rem; }
+  .app-navigation nav a { font-size: .85rem; }
+}
+
+@media (max-width: 760px) {
+  .movies-list-toolbar .youtube-add-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+    width: 100%;
+    max-width: none;
+    flex: none;
+    gap: .5rem;
+  }
+  .movies-list-toolbar .youtube-add-form > .movie-list-search-field {
+    flex-direction: row;
+    min-width: 0;
+  }
+  .movies-list-toolbar .youtube-add-form input[type="url"] { min-width: 0; }
+  .movies-list-toolbar .youtube-add-form input[type="submit"] { width: auto; white-space: nowrap; }
 }

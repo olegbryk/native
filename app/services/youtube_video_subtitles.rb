@@ -15,7 +15,7 @@ class YoutubeVideoSubtitles
   end
 
   def fetch
-    raise NotAvailable, "Некоректне посилання на відео YouTube." unless @video_id.match?(VIDEO_ID_FORMAT)
+    raise NotAvailable, "Invalid YouTube video URL." unless @video_id.match?(VIDEO_ID_FORMAT)
 
     stdout, stderr, status = Timeout.timeout(45) do
       Open3.capture3(python_executable, SCRIPT_PATH.to_s, @video_id)
@@ -24,11 +24,11 @@ class YoutubeVideoSubtitles
 
     handle_library_error(stderr)
   rescue Timeout::Error
-    raise Unavailable, "YouTube не відповів вчасно. Спробуй ще раз пізніше."
+    raise Unavailable, "YouTube timed out. Please try again later."
   rescue Errno::ENOENT => error
-    raise Unavailable, "Не знайдено Python або youtube-transcript-api. Виконай інструкції з README. (#{error.message})"
+    raise Unavailable, "Python or youtube-transcript-api not found. Follow the setup instructions in the README. (#{error.message})"
   rescue JSON::ParserError => error
-    raise Unavailable, "youtube-transcript-api повернув неочікувану відповідь: #{error.message}"
+    raise Unavailable, "youtube-transcript-api returned an unexpected response: #{error.message}"
   end
 
   private
@@ -44,16 +44,16 @@ class YoutubeVideoSubtitles
     details = JSON.parse(stderr)
     case details["error"]
     when "NoTranscriptFound", "TranscriptsDisabled"
-      raise NotAvailable, "Для цього відео не знайдено доступних англійських субтитрів."
+      raise NotAvailable, "No English subtitles are available for this video."
     when "VideoUnavailable", "VideoUnplayable"
-      raise NotAvailable, "Відео недоступне для отримання субтитрів."
+      raise NotAvailable, "Subtitles are unavailable for this video."
     when "RequestBlocked", "IpBlocked"
-      raise Unavailable, "YouTube тимчасово обмежив запити з цієї IP-адреси. Спробуй пізніше."
+      raise Unavailable, "YouTube has temporarily rate-limited requests from this IP address. Please try later."
     else
-      raise Unavailable, "Не вдалося отримати субтитри: #{details["message"].presence || details["error"]}"
+      raise Unavailable, "Couldn't fetch subtitles: #{details["message"].presence || details["error"]}"
     end
   rescue JSON::ParserError
-    raise Unavailable, "Не вдалося отримати субтитри: #{stderr.presence || "помилка youtube-transcript-api"}"
+    raise Unavailable, "Couldn't fetch subtitles: #{stderr.presence || "youtube-transcript-api error"}"
   end
 
   def to_srt(payload)
@@ -65,13 +65,13 @@ class YoutubeVideoSubtitles
       end_ms = start_ms + (snippet.fetch("duration").to_f * 1_000).round
       [ start_ms, end_ms, text ]
     end
-    raise NotAvailable, "Англійська доріжка субтитрів порожня." if cues.empty?
+    raise NotAvailable, "The English subtitle track is empty." if cues.empty?
 
     cues.each_with_index.map do |(start_ms, end_ms, text), index|
       "#{index + 1}\n#{timestamp(start_ms)} --> #{timestamp(end_ms)}\n#{text}"
     end.join("\n\n")
   rescue KeyError => error
-    raise Unavailable, "Неповна відповідь youtube-transcript-api: #{error.message}"
+    raise Unavailable, "Incomplete response from youtube-transcript-api: #{error.message}"
   end
 
   def timestamp(milliseconds)

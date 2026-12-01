@@ -4,8 +4,9 @@ class YoutubeVideosIndexPresenter
   Item = Struct.new(:video, :word_counts, :lemma_counts, :lemma_analyzed, keyword_init: true)
   STATUSES = %w[known unknown learning].freeze
   SORTS = %w[recent unknown_count unknown_lemma_count].freeze
+  PER_PAGE = 10
 
-  attr_reader :items, :sort, :query
+  attr_reader :items, :sort, :query, :pagination
 
   def initialize(videos:, params: {}, user_id:)
     @user_id = user_id
@@ -14,6 +15,8 @@ class YoutubeVideosIndexPresenter
     @items = build_items(videos)
     filter_items!
     sort_items!
+    @pagination = ListPagination.new(page: params[:page], total_count: @items.length, per_page: PER_PAGE)
+    @items = @items.slice(@pagination.offset, PER_PAGE) || []
   end
 
   private

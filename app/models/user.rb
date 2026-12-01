@@ -12,7 +12,7 @@ class User < ApplicationRecord
   validates :provider, uniqueness: { scope: :uid }, allow_nil: true
 
   def self.from_google_auth!(auth)
-    raise GoogleAuthenticationError, "Не отримано підтвердження від Google." unless auth.is_a?(Hash)
+    raise GoogleAuthenticationError, "Google did not provide authentication details." unless auth.is_a?(Hash)
 
     provider = auth["provider"].to_s
     uid = auth["uid"].to_s
@@ -22,7 +22,7 @@ class User < ApplicationRecord
     verified_email = [ true, "true" ].include?(id_info["email_verified"])
 
     unless provider == "google_oauth2" && uid.present? && email.present? && verified_email
-      raise GoogleAuthenticationError, "Google не підтвердив адресу електронної пошти для цього облікового запису."
+      raise GoogleAuthenticationError, "Google did not verify the email address for this account."
     end
 
     transaction do

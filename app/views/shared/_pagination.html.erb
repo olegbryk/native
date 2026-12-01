@@ -1,0 +1,13 @@
+<% if pagination.total_pages > 1 %>
+  <nav class="list-pagination" aria-label="List pages">
+    <span class="list-pagination-summary">Showing <%= pagination.first_item %>–<%= pagination.last_item %> of <%= pagination.total_count %> · Page <%= pagination.current_page %> of <%= pagination.total_pages %></span>
+    <div class="list-pagination-actions">
+      <% if pagination.current_page > 1 %>
+        <%= link_to "← Previous", url_for(request.query_parameters.merge(page: pagination.current_page - 1)), rel: "prev" %>
+      <% end %>
+      <% if pagination.current_page < pagination.total_pages %>
+        <%= link_to "Next →", url_for(request.query_parameters.merge(page: pagination.current_page + 1)), rel: "next" %>
+      <% end %>
+    </div>
+  </nav>
+<% end %>
