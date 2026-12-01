@@ -8,15 +8,24 @@ class MovieLemmasController < ApplicationController
 
     lemma = movie_lemma.first.lemma
     forms = movie_lemma.map { |row| row.word.text }.uniq
-    pattern = Regexp.new("(?<![\\p{L}])(?:#{forms.map { |form| Regexp.escape(form) }.join('|')})(?![\\p{L}])", Regexp::IGNORECASE)
-    examples = movie.subtitles.to_s.split(/\r?\n\s*\r?\n/).filter_map do |block|
+    patterns = forms.to_h do |form|
+      [ form, Regexp.new("(?<![\\p{L}])#{Regexp.escape(form)}(?![\\p{L}])", Regexp::IGNORECASE) ]
+    end
+    examples_by_form = {}
+
+    movie.subtitles.to_s.split(/\r?\n\s*\r?\n/).each do |block|
       lines = block.lines.map(&:strip).reject(&:empty?)
       timestamp_index = lines.index { |line| line.include?("-->") }
-      next unless timestamp_index
+      next unless timestamp_index && examples_by_form.length < forms.length
 
       text = CGI.unescapeHTML(lines.drop(timestamp_index + 1).join(" ").gsub(/<[^>]*>/, " "))
-      { time: lines[timestamp_index], text: text } if text.match?(pattern)
-    end.first(3)
+      example = { time: lines[timestamp_index], text: text }
+      patterns.each do |form, pattern|
+        examples_by_form[form] ||= example if text.match?(pattern)
+      end
+    end
+
+    examples = forms.filter_map { |form| examples_by_form[form] }.uniq
 
     render json: { word: lemma.text, terms: forms, examples: examples }
   end
