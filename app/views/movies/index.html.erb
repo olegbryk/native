@@ -5,19 +5,30 @@
     <p class="flash-message" role="status"><%= flash[:alert] %></p>
   <% end %>
   <header class="movies-header">
-    <h1>Фільми для вивчення англійської</h1>
-    <%= form_with url: search_movies_path, method: :get, class: "movie-search-form" do |form| %>
-      <%= form.label :query, "Знайти фільм за назвою" %>
+    <div class="movies-heading-row">
       <div>
-        <%= form.search_field :query, placeholder: "Наприклад, The Godfather", required: true %>
-        <%= form.submit "Шукати" %>
+        <h1>Фільми</h1>
+        <p>Вивчай англійську через улюблені фільми та серіали</p>
       </div>
-    <% end %>
-    <nav class="movie-queue-navigation" aria-label="Сторінки добірок">
-      <%= link_to "Нові", root_path(filter: "new"), class: ["queue-navigation-button", ("active" if @presenter.new_only)].compact.join(" ") %>
-      <%= link_to "Найменше невідомих слів", root_path(sort: "unknown_count"), class: ["queue-navigation-button", ("active" if @presenter.sort == "unknown_count")].compact.join(" ") %>
-      <%= link_to "Найменше невідомих лем", root_path(sort: "unknown_lemma_count"), class: ["queue-navigation-button", ("active" if @presenter.sort == "unknown_lemma_count")].compact.join(" ") %>
-    </nav>
+      <%= link_to search_movies_path, class: "movies-add-button" do %>
+        <svg class="interface-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
+        Додати фільм
+      <% end %>
+    </div>
+    <div class="movies-list-toolbar">
+      <nav class="movie-queue-navigation" aria-label="Сторінки добірок">
+        <%= link_to "Нові", root_path(filter: "new"), class: ["queue-navigation-button", ("active" if @presenter.new_only)].compact.join(" ") %>
+        <%= link_to "Найменше невідомих слів", root_path(sort: "unknown_count"), class: ["queue-navigation-button", ("active" if @presenter.sort == "unknown_count")].compact.join(" ") %>
+        <%= link_to "Найменше невідомих лем", root_path(sort: "unknown_lemma_count"), class: ["queue-navigation-button", ("active" if @presenter.sort == "unknown_lemma_count")].compact.join(" ") %>
+      </nav>
+      <%= form_with url: search_movies_path, method: :get, class: "movie-search-form movie-list-search" do |form| %>
+        <div class="movie-list-search-field">
+          <svg class="interface-icon search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg>
+          <%= form.search_field :query, placeholder: "Пошук фільму...", required: true, "aria-label": "Знайти фільм за назвою" %>
+        </div>
+        <%= form.submit "Шукати" %>
+      <% end %>
+    </div>
   </header>
 
   <% if @presenter.items.empty? %>
@@ -40,45 +51,57 @@
         <% lemma_unseen = lemma_counts.fetch("unseen") %>
         <li class="movie-card">
           <div class="movie-card-number"><%= index + 1 %>.</div>
-          <div class="movie-card-main">
-            <%= link_to movie.title, movie_path(movie.imdb_id), class: "movie-title" %>
-            <% if movie.is_new? %><span class="new-movie-badge">Нове</span><% end %>
-            <span><%= movie.year %> · IMDb <%= number_with_precision(movie.imdb_rating, precision: 1) %></span>
-            <% if movie.description.present? %><span class="movie-description"><%= movie.description %></span><% end %>
-            <span><%= total %> слів · Знаю <%= known %> · Не знаю <%= unknown %> · Вивчаю <%= learning %> · Невідомо <%= unseen %></span>
-            <% if item.lemma_analyzed %>
-              <span><%= lemma_total %> лем · Знаю <%= lemma_known %> · Не знаю <%= lemma_unknown %> · Вивчаю <%= lemma_learning %> · Невідомо <%= lemma_unseen %></span>
-            <% end %>
+          <div class="movie-card-title-block">
+            <div class="movie-card-heading">
+              <%= link_to movie.title, movie_path(movie.imdb_id), class: "movie-title" %>
+              <% if movie.is_new? %><span class="new-movie-badge">Нове</span><% end %>
+            </div>
+            <p class="movie-card-meta"><%= movie.year %> <span>·</span> IMDb <svg class="interface-icon rating-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9L12 3Z" /></svg> <%= number_with_precision(movie.imdb_rating, precision: 1) %></p>
           </div>
-          <div class="movie-progress">
-            <div class="movie-progress-line" aria-label="Слова: знаю <%= known %> з <%= total %>">
-              <span class="movie-progress-label">Слова</span>
-            <div class="progress-track progress-map" aria-label="Розподіл слів за статусами">
-              <% if total.positive? %>
-                <span class="known" style="width: <%= known * 100.0 / total %>%"></span>
-                <span class="unknown" style="width: <%= unknown * 100.0 / total %>%"></span>
-                <span class="learning" style="width: <%= learning * 100.0 / total %>%"></span>
-                <span class="unseen" style="width: <%= unseen * 100.0 / total %>%"></span>
-              <% end %>
-            </div>
-            <strong><%= total.zero? ? "0" : (known * 100.0 / total).round(1) %>%</strong>
-            </div>
-            <% if item.lemma_analyzed %>
-              <div class="movie-progress-line" aria-label="Леми: знаю <%= lemma_known %> з <%= lemma_total %>">
-                <span class="movie-progress-label">Леми</span>
-                <div class="progress-track progress-map" aria-label="Розподіл лем за статусами">
-                  <% if lemma_total.positive? %>
-                    <span class="known" style="width: <%= lemma_known * 100.0 / lemma_total %>%"></span>
-                    <span class="unknown" style="width: <%= lemma_unknown * 100.0 / lemma_total %>%"></span>
-                    <span class="learning" style="width: <%= lemma_learning * 100.0 / lemma_total %>%"></span>
-                    <span class="unseen" style="width: <%= lemma_unseen * 100.0 / lemma_total %>%"></span>
+          <% if movie.description.present? %><p class="movie-description"><%= movie.description %></p><% end %>
+          <%= link_to movie_path(movie.imdb_id), class: "movie-card-arrow", aria: { label: "Відкрити #{movie.title}" } do %>
+            <svg class="interface-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" /></svg>
+          <% end %>
+          <div class="movie-card-progress">
+            <div class="movie-progress">
+              <div class="movie-progress-line" aria-label="Слова: знаю <%= known %> з <%= total %>">
+                <span class="movie-progress-label"><svg class="interface-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H20v17H7.5A3.5 3.5 0 0 0 4 22V5.5Z" /><path d="M4 6v16M8 6h8" /></svg>Слова</span>
+                <span class="movie-progress-total"><%= number_with_delimiter(total) %></span>
+                <div class="progress-track progress-map" aria-label="Розподіл слів за статусами">
+                  <% if total.positive? %>
+                    <span class="known" style="width: <%= known * 100.0 / total %>%"></span>
+                    <span class="unknown" style="width: <%= unknown * 100.0 / total %>%"></span>
+                    <span class="learning" style="width: <%= learning * 100.0 / total %>%"></span>
+                    <span class="unseen" style="width: <%= unseen * 100.0 / total %>%"></span>
                   <% end %>
                 </div>
-                <strong><%= lemma_total.zero? ? "0" : (lemma_known * 100.0 / lemma_total).round(1) %>%</strong>
+                <strong><%= total.zero? ? "0" : (known * 100.0 / total).round(1) %>%</strong>
+              </div>
+              <div class="movie-card-statuses" aria-label="Статуси слів">
+                Знаю <%= known %> · Не знаю <%= unknown %> · Вивчаю <%= learning %> · Невідомо <%= unseen %>
+              </div>
+            </div>
+            <% if item.lemma_analyzed %>
+              <div class="movie-progress">
+                <div class="movie-progress-line" aria-label="Леми: знаю <%= lemma_known %> з <%= lemma_total %>">
+                  <span class="movie-progress-label"><svg class="interface-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z" /><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5" /></svg>Леми</span>
+                  <span class="movie-progress-total"><%= number_with_delimiter(lemma_total) %></span>
+                  <div class="progress-track progress-map" aria-label="Розподіл лем за статусами">
+                    <% if lemma_total.positive? %>
+                      <span class="known" style="width: <%= lemma_known * 100.0 / lemma_total %>%"></span>
+                      <span class="unknown" style="width: <%= lemma_unknown * 100.0 / lemma_total %>%"></span>
+                      <span class="learning" style="width: <%= lemma_learning * 100.0 / lemma_total %>%"></span>
+                      <span class="unseen" style="width: <%= lemma_unseen * 100.0 / lemma_total %>%"></span>
+                    <% end %>
+                  </div>
+                  <strong><%= lemma_total.zero? ? "0" : (lemma_known * 100.0 / lemma_total).round(1) %>%</strong>
+                </div>
+                <div class="movie-card-statuses" aria-label="Статуси лем">
+                  Знаю <%= lemma_known %> · Не знаю <%= lemma_unknown %> · Вивчаю <%= lemma_learning %> · Невідомо <%= lemma_unseen %>
+                </div>
               </div>
             <% end %>
           </div>
-          <%= link_to "›", movie_path(movie.imdb_id), class: "movie-card-arrow", aria: { label: "Відкрити #{movie.title}" } %>
         </li>
       <% end %>
     </ol>

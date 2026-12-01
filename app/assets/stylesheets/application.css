@@ -247,65 +247,93 @@ a { color: var(--purple); }
 }
 
 .movies-page {
-  max-width: 86rem;
-  margin: 2rem auto;
+  box-sizing: border-box;
+  width: calc(100% - 3rem);
+  max-width: 76rem;
+  margin: 1.5rem auto;
   padding: 1.5rem;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 1rem;
-  box-shadow: 0 8px 30px rgba(25, 35, 60, .04);
+  border-radius: 1.1rem;
+  box-shadow: 0 12px 36px rgba(25, 35, 60, .05);
 }
 
 .movies-header { margin-bottom: 1.5rem; }
+.movies-heading-row, .movies-list-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; }
+.movies-heading-row { margin-bottom: 1.4rem; }
+.movies-heading-row h1 { margin: 0; font-size: 2rem; letter-spacing: -.035em; }
+.movies-heading-row p { margin: .1rem 0 0; color: var(--muted); font-size: .95rem; }
+.movies-add-button { display: inline-flex; align-items: center; gap: .45rem; flex: 0 0 auto; padding: .65rem 1rem; border-radius: .7rem; background: var(--purple); color: white; text-decoration: none; font-weight: 700; }
+.movies-add-button:hover { filter: brightness(1.06); }
+.interface-icon { display: block; width: 1.1rem; height: 1.1rem; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rating-icon { display: inline-block; width: .78rem; height: .78rem; vertical-align: -.05rem; fill: #e9ad16; stroke: #e9ad16; stroke-width: 1.1; }
+.movies-list-toolbar { align-items: center; margin-bottom: 1.2rem; }
 .flash-message { padding: .75rem 1rem; border: 1px solid #f0d37a; border-radius: .7rem; background: #fff8dc; color: #705500; }
-.movies-header h1 { margin: .5rem 0; font-size: 2rem; }
+.movies-header > h1 { margin: .5rem 0; font-size: 2rem; }
 .movies-header p, .movies-page > p { color: var(--muted); }
 
-.movie-queue-navigation { gap: .6rem; margin-top: 1.2rem; }
+.movie-queue-navigation { gap: .45rem; margin: 0; }
 .queue-navigation-button {
-  min-height: 2.65rem;
-  padding: .55rem 1rem;
+  min-height: 2.5rem;
+  padding: .48rem .85rem;
   border: 1px solid var(--line);
-  border-radius: .7rem;
-  background: var(--soft);
+  border-radius: 999px;
+  background: white;
   color: var(--ink);
   font: inherit;
-  font-size: .95rem;
-  font-weight: 650;
+  font-size: .82rem;
+  font-weight: 600;
   text-decoration: none;
 }
 .queue-navigation-button:hover { filter: brightness(.97); }
-.queue-navigation-button.active { border-color: var(--purple); background: #efeaff; color: var(--purple); }
+.queue-navigation-button.active { border-color: var(--purple); background: var(--purple); color: white; }
 
-.movie-list { display: grid; gap: .6rem; padding: 0; list-style: none; counter-reset: none; }
+.movie-list-search { display: flex; gap: .4rem; width: min(19rem, 38%); margin: 0; }
+.movie-list-search-field { display: flex; align-items: center; gap: .5rem; flex: 1; min-width: 0; padding: 0 .75rem; border: 1px solid var(--line); border-radius: 999px; background: white; }
+.movie-list-search-field:focus-within { border-color: var(--purple); box-shadow: 0 0 0 2px #6a40dc1c; }
+.movie-list-search-field .search-icon { width: .95rem; height: .95rem; color: var(--muted); }
+.movie-list-search input[type="search"] { width: 100%; min-width: 0; padding: .55rem 0; border: 0; outline: 0; background: transparent; font-size: .82rem; }
+.movie-list-search input[type="submit"] { padding: .5rem .8rem; border-radius: 999px; font-size: .82rem; }
+
+.movie-list { display: grid; gap: .75rem; padding: 0; list-style: none; counter-reset: none; }
 .movie-card {
   position: relative;
   display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr) minmax(9rem, 13rem) 1rem;
-  gap: .7rem;
+  grid-template-columns: 2.25rem minmax(14rem, .85fr) minmax(15rem, 1.15fr) 1.25rem;
+  grid-template-rows: auto auto;
+  grid-template-areas: "number heading description arrow" "number progress progress progress";
+  gap: .65rem .9rem;
   align-items: center;
-  min-height: 5rem;
-  padding: .8rem 1rem;
+  min-height: 6rem;
+  padding: .85rem 1rem;
   border: 1px solid var(--line);
-  border-radius: .85rem;
+  border-radius: .95rem;
   background: white;
+  box-shadow: 0 4px 14px rgba(30, 38, 68, .035);
+  transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
 }
-.movie-list .movie-card { padding: .8rem 1rem; }
-.movie-card-number { color: var(--muted); font-weight: 650; }
-.movie-card-main { min-width: 0; }
-.movie-card-main .movie-title { display: inline-block; margin-bottom: .12rem; font-size: 1.05rem; }
-.movie-card-main span { display: block; color: var(--muted); font-size: .87rem; }
-.movie-card-main .movie-description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .82rem; line-height: 1.3; }
+.movie-list > li.movie-card { box-sizing: border-box; padding: .95rem 1.4rem; }
+.movie-card-number { display: grid; grid-area: number; width: 2.25rem; height: 2.25rem; place-self: center; place-items: center; border-radius: .65rem; background: #f0ebff; color: var(--purple); font-size: .9rem; font-weight: 750; }
+.movie-card-title-block { grid-area: heading; min-width: 0; align-self: center; }
+.movie-card-heading { display: flex; align-items: center; gap: .55rem; min-width: 0; }
+.movie-card-title-block .movie-title { display: inline-block; overflow: hidden; max-width: 100%; margin-bottom: 0; color: #392080; font-size: 1.05rem; text-overflow: ellipsis; white-space: nowrap; }
+.movie-card-meta { margin: .1rem 0 0; color: var(--muted); font-size: .78rem; }
+.movie-card-meta span { display: inline; padding: 0 .18rem; color: #b3bac8; }
+.movie-description { display: -webkit-box; grid-area: description; overflow: hidden; align-self: center; margin: 0; color: var(--muted); -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .78rem; line-height: 1.35; }
 .movie-title { color: var(--ink); text-decoration: none; font-weight: 750; }
 .movie-title::after { position: absolute; inset: 0; content: ""; }
 .movie-title:focus-visible::after { outline: 3px solid var(--purple); outline-offset: 3px; border-radius: .85rem; }
 .movie-title:hover { color: var(--purple); }
-.new-movie-badge { display: inline-block !important; width: fit-content; margin-left: .45rem; padding: .08rem .42rem; border-radius: 999px; background: #e8f8ed; color: #16833d !important; font-size: .68rem !important; font-weight: 700; vertical-align: .1rem; }
-.movie-card-main span:last-child { font-size: .78rem; }
-.movie-progress { display: grid; align-content: center; gap: .4rem; min-width: 0; color: var(--ink); font-size: .82rem; }
-.movie-progress-line { display: flex; align-items: center; gap: .55rem; }
-.movie-progress-label { width: 2.7rem; color: var(--muted); font-size: .72rem; }
-.movie-progress-line strong { min-width: 3.2rem; text-align: right; }
+.new-movie-badge { display: inline-block; flex: 0 0 auto; padding: .13rem .48rem; border-radius: 999px; background: #e8f8ed; color: #16833d; font-size: .66rem; font-weight: 750; }
+.movie-card-progress { display: grid; grid-area: progress; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding-top: .6rem; border-top: 1px solid #f0f1f6; }
+.movie-card-progress > .movie-progress + .movie-progress { padding-left: 1rem; border-left: 1px solid var(--line); }
+.movie-progress { display: grid; align-content: center; gap: .18rem; min-width: 0; color: var(--ink); font-size: .82rem; }
+.movie-progress-line { display: grid; grid-template-columns: auto auto minmax(2rem, 1fr) 3rem; align-items: center; gap: .5rem; }
+.movie-progress-label { display: flex !important; align-items: center; gap: .4rem; color: var(--ink); font-size: .77rem; font-weight: 750; }
+.movie-progress-label .interface-icon { width: 1.15rem; height: 1.15rem; color: #323b60; }
+.movie-progress-total { padding: .05rem .4rem; border-radius: 999px; background: #f0f1f7; color: var(--ink); font-size: .7rem; font-weight: 650; white-space: nowrap; }
+.movie-progress-line strong { color: #16944b; text-align: right; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.movie-card-statuses { overflow: hidden; color: var(--muted); font-size: .66rem; text-overflow: ellipsis; white-space: nowrap; }
 .progress-track { height: .55rem; overflow: hidden; background: #e9ebf1; border-radius: 99px; }
 .movie-progress .progress-track { flex: 1; }
 .progress-track > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #22ae5a, #35c66c); }
@@ -317,8 +345,12 @@ a { color: var(--purple); }
 .progress-map > .unseen { background: #cbd0da; }
 .progress-map > span:first-child { border-radius: 99px 0 0 99px; }
 .progress-map > span:last-child { border-radius: 0 99px 99px 0; }
-.movie-card-arrow { position: relative; z-index: 1; text-decoration: none; font-size: 1.5rem; color: var(--muted); }
-.movie-card:hover { border-color: #c9baff; box-shadow: 0 4px 16px rgba(75, 50, 150, .07); }
+.movie-card-arrow { position: relative; z-index: 1; display: grid; grid-area: arrow; align-self: center; place-items: center; color: #343b58; text-decoration: none; }
+.movie-card-arrow .interface-icon { width: 1.25rem; height: 1.25rem; stroke-width: 2.4; }
+.movie-card:nth-child(3n + 2) .movie-card-number { background: #fff2d8; color: #b67a00; }
+.movie-card:nth-child(3n) .movie-card-number { background: #e2edff; color: #2862bb; }
+.movie-card:nth-child(4n) .movie-card-number { background: #e1f4ed; color: #16875a; }
+.movie-card:hover { transform: translateY(-1px); border-color: #c9baff; box-shadow: 0 8px 22px rgba(75, 50, 150, .08); }
 
 .back-link { margin: 0 0 1rem; text-decoration: none; font-size: .95rem; font-weight: 650; }
 .movie-detail-card { padding: .25rem; }
@@ -386,10 +418,20 @@ a { color: var(--purple); }
   .app-navigation { gap: 1rem; padding: 0 1rem; }
   .app-brand { font-size: 1rem; }
   .app-navigation nav { gap: .6rem; }
-  .movies-page { margin: .8rem; padding: 1rem; }
-  .movie-card { grid-template-columns: 1.5rem minmax(0, 1fr) 1rem; }
-  .movie-progress { grid-column: 2; grid-row: 2; }
-  .movie-card-arrow { grid-column: 3; grid-row: 1 / 3; }
+  .movies-page { width: calc(100% - 1rem); margin: .5rem auto; padding: .85rem; }
+  .movies-heading-row, .movies-list-toolbar { align-items: stretch; flex-direction: column; }
+  .movies-heading-row { gap: .75rem; }
+  .movies-add-button { align-self: flex-start; }
+  .movie-list-search { width: 100%; }
+  .movie-card { grid-template-columns: 2rem minmax(0, 1fr) 1rem; grid-template-areas: "number heading arrow" ". description ." ". progress progress"; gap: .45rem .55rem; padding: .75rem; }
+  .movie-list > li.movie-card { padding: .75rem .9rem; }
+  .movie-card-progress { gap: .6rem; }
+  .movie-card-progress > .movie-progress + .movie-progress { padding-left: .6rem; }
+  .movie-progress-line { grid-template-columns: auto minmax(2rem, 1fr) 2.8rem; gap: .35rem; }
+  .movie-progress-total { display: none; }
+  .movie-card-statuses { display: none; }
+  .movie-card-number { width: 1.8rem; height: 1.8rem; }
+  .movie-card-title-block .movie-title { font-size: .95rem; }
   .vocabulary-item { grid-template-columns: minmax(0, 1fr) auto; }
   .word-frequency { grid-column: 1; }
   .word-actions { grid-column: 1 / -1; }
