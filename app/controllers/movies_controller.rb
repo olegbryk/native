@@ -2,7 +2,7 @@ class MoviesController < ApplicationController
   rescue_from SubdlSubtitles::ApiError, with: :api_unavailable
 
   def index
-    @presenter = MoviesIndexPresenter.new(params: params)
+    @presenter = MoviesIndexPresenter.new(params: params, user_id: current_user.id)
   end
 
   def search
@@ -27,7 +27,7 @@ class MoviesController < ApplicationController
 
     Movie.transaction do
       Movie.where(is_new: true).update_all(is_new: false)
-      movie = Movie.create!(attributes.merge(subtitles: subtitles, is_new: true))
+      movie = Movie.create!(attributes.merge(subtitles: subtitles, is_new: true, user_id: current_user.id))
       add_to_movie_queue!(movie)
     end
 
@@ -49,17 +49,17 @@ class MoviesController < ApplicationController
       Rails.logger.warn("Subtitle download failed for movie #{@movie.id}: #{error.message}")
       @subtitle_error = true
     end
-    @presenter = MovieShowPresenter.new(@movie)
+    @presenter = MovieShowPresenter.new(@movie, user_id: current_user.id)
   end
 
   def vocabulary
     @movie = Movie.find_by!(imdb_id: params[:id])
-    @presenter = MovieVocabularyPresenter.new(@movie, requested_status: params[:status])
+    @presenter = MovieVocabularyPresenter.new(@movie, requested_status: params[:status], user_id: current_user.id)
   end
 
   def lemmas
     @movie = Movie.find_by!(imdb_id: params[:id])
-    @presenter = MovieLemmasPresenter.new(@movie, requested_status: params[:status])
+    @presenter = MovieLemmasPresenter.new(@movie, requested_status: params[:status], user_id: current_user.id)
   end
 
   def analyze_lemmas
@@ -96,7 +96,7 @@ class MoviesController < ApplicationController
 
         movie = Movie.find(local[0])
         result[:movie] = movie
-        result[:presenter] = MovieShowPresenter.new(movie)
+        result[:presenter] = MovieShowPresenter.new(movie, user_id: current_user.id)
       rescue MovieTitleSearch::ApiError => error
         Rails.logger.warn("Could not match TMDB result #{result[:tmdb_id]} to a local movie: #{error.message}")
       end

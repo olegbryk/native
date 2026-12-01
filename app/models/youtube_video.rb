@@ -1,6 +1,8 @@
 class YoutubeVideo < ApplicationRecord
   YOUTUBE_ID_FORMAT = /\A[A-Za-z0-9_-]{11}\z/
 
+  belongs_to :user
+
   validates :video_id, presence: true, uniqueness: true, format: { with: YOUTUBE_ID_FORMAT }
   validates :title, :original_url, presence: true
 
@@ -17,7 +19,8 @@ class YoutubeVideo < ApplicationRecord
       imdb_id: "youtube_#{video_id}",
       title: title,
       year: "YouTube",
-      imdb_rating: 0
+      imdb_rating: 0,
+      user_id: user_id
     )
     movie.assign_attributes(title: title, subtitles: subtitles)
     movie.save!

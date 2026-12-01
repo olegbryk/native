@@ -25,7 +25,7 @@ class MovieWordsController < ApplicationController
     status = params.require(:status)
     raise ActionController::BadRequest unless %w[known unknown learning].include?(status)
 
-    UserLemmaStatusSync.update_word!(user_id: 1, word_id: word_id, status: status)
+    UserLemmaStatusSync.update_word!(user_id: current_user.id, word_id: word_id, status: status)
     return_status = params[:return_status].presence
     return_status = "unseen" unless %w[unseen known unknown learning].include?(return_status)
     redirect_to vocabulary_movie_path(movie.imdb_id, status: return_status), notice: "Статус слова й пов’язаних лем збережено."

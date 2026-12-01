@@ -10,7 +10,7 @@ class MoviesIndexPresenter
 
   attr_reader :items, :sort
 
-  def initialize(params:, user_id: 1)
+  def initialize(params:, user_id:)
     @user_id = user_id
     @sort = params[:sort].presence_in(SORTS)
     entries = MovieQueueEntry.includes(:movie).order(priority: :desc, position: :asc).to_a

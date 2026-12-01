@@ -3,13 +3,13 @@ require "digest"
 class YoutubeVideosController < ApplicationController
   def index
     videos = YoutubeVideo.includes(:analysis_movie).order(created_at: :desc).to_a
-    @presenter = YoutubeVideosIndexPresenter.new(videos: videos, params: params)
+    @presenter = YoutubeVideosIndexPresenter.new(videos: videos, params: params, user_id: current_user.id)
   end
 
   def show
     @youtube_video = YoutubeVideo.find(params[:id])
     @analysis_movie = @youtube_video.analysis_movie
-    @analysis_presenter = MovieShowPresenter.new(@analysis_movie) if @analysis_movie
+    @analysis_presenter = MovieShowPresenter.new(@analysis_movie, user_id: current_user.id) if @analysis_movie
   end
 
   def fetch_subtitles
@@ -27,6 +27,7 @@ class YoutubeVideosController < ApplicationController
     attributes = YoutubeVideoMetadata.new(params[:url]).fetch
     @youtube_video = YoutubeVideo.find_or_initialize_by(video_id: attributes.fetch(:video_id))
     attributes[:description] ||= @youtube_video.description
+    attributes[:user_id] = current_user.id unless @youtube_video.persisted?
     @youtube_video.assign_attributes(attributes)
 
     subtitles = @youtube_video.analysis_movie&.subtitles

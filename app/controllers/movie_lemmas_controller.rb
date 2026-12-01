@@ -27,7 +27,7 @@ class MovieLemmasController < ApplicationController
     status = params.require(:status)
     raise ActionController::BadRequest unless UserLemmaStatusSync::STATUSES.include?(status)
 
-    UserLemmaStatusSync.update_lemma!(user_id: 1, lemma_id: lemma_id, status: status)
+    UserLemmaStatusSync.update_lemma!(user_id: current_user.id, lemma_id: lemma_id, status: status)
     return_status = params[:return_status].presence
     return_status = "unseen" unless UserLemmaStatusSync::STATUSES.include?(return_status)
 

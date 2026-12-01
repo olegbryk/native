@@ -7,7 +7,7 @@ class MovieLemmasPresenter
   attr_reader :movie, :lemma_groups, :exact_word_count, :lemma_count, :reduction_count,
     :coverage_percent, :lemma_statuses, :lemma_counts, :status_filter, :visible_lemma_groups
 
-  def initialize(movie, requested_status:, user_id: 1)
+  def initialize(movie, requested_status:, user_id:)
     @movie = movie
     @user_id = user_id
     @status_filter = requested_status.presence_in(STATUSES) || "unseen"

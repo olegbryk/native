@@ -7,7 +7,7 @@ class YoutubeVideosIndexPresenter
 
   attr_reader :items, :sort, :query
 
-  def initialize(videos:, params: {}, user_id: 1)
+  def initialize(videos:, params: {}, user_id:)
     @user_id = user_id
     @sort = params[:sort].presence_in(SORTS)
     @query = params[:query].to_s.strip

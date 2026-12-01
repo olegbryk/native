@@ -3,7 +3,7 @@ class MovieVocabularyPresenter
 
   attr_reader :movie, :status_filter, :word_counts, :words, :statuses
 
-  def initialize(movie, requested_status:, user_id: 1)
+  def initialize(movie, requested_status:, user_id:)
     @movie = movie
     @user_id = user_id
     @status_filter = STATUSES.include?(requested_status) ? requested_status : "unseen"

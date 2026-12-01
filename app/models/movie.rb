@@ -1,4 +1,5 @@
 class Movie < ApplicationRecord
+  belongs_to :user
   has_many :movie_queue_entries, dependent: :destroy
   has_many :movie_words, dependent: :destroy
   has_many :movie_lemma_words, dependent: :destroy

@@ -5,7 +5,7 @@ class MovieShowPresenter
 
   attr_reader :movie, :word_counts, :lemma_counts, :lemma_count, :lemma_reduction_count
 
-  def initialize(movie, user_id: 1)
+  def initialize(movie, user_id:)
     @movie = movie
     @user_id = user_id
     load_word_counts

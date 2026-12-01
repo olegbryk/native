@@ -1,0 +1,22 @@
+<% content_for :title, "Вхід — Native" %>
+
+<main class="login-page">
+  <section class="login-card">
+    <%= link_to root_path, class: "login-brand" do %><span class="brand-mark">🎬</span> Native<% end %>
+    <h1>Увійди до Native</h1>
+    <p>Збережи свій прогрес у словнику та продовжуй вивчати англійську.</p>
+
+    <% if flash[:alert].present? %>
+      <p class="flash-message" role="alert"><%= flash[:alert] %></p>
+    <% end %>
+
+    <% if google_oauth_configured? %>
+      <%= button_to "/auth/google_oauth2", method: :post, class: "google-sign-in-button", form: { data: { turbo: false } } do %>
+        <span class="google-mark" aria-hidden="true">G</span>
+        Увійти через Google
+      <% end %>
+    <% else %>
+      <p class="login-configuration-message">Щоб увімкнути вхід, налаштуй <code>GOOGLE_CLIENT_ID</code> і <code>GOOGLE_CLIENT_SECRET</code>.</p>
+    <% end %>
+  </section>
+</main>

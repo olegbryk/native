@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_194000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_212000) do
   create_table "lemmas", force: :cascade do |t|
     t.string "text", null: false
     t.datetime "created_at", null: false
@@ -68,7 +68,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_194000) do
     t.string "lemma_analysis_digest"
     t.text "description"
     t.integer "youtube_video_id"
+    t.integer "user_id", null: false
     t.index ["imdb_id"], name: "index_movies_on_imdb_id", unique: true
+    t.index ["user_id"], name: "index_movies_on_user_id"
     t.index ["youtube_video_id"], name: "index_movies_on_youtube_video_id", unique: true
   end
 
@@ -100,6 +102,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_194000) do
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "provider"
+    t.string "uid"
+    t.string "email"
+    t.index ["email"], name: "index_users_on_email", unique: true, where: "email IS NOT NULL"
+    t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
   end
 
   create_table "word_lemmas", force: :cascade do |t|
@@ -128,6 +135,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_194000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.text "description"
+    t.integer "user_id", null: false
+    t.index ["user_id"], name: "index_youtube_videos_on_user_id"
     t.index ["video_id"], name: "index_youtube_videos_on_video_id", unique: true
   end
 
@@ -137,6 +146,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_194000) do
   add_foreign_key "movie_queue_entries", "movies"
   add_foreign_key "movie_words", "movies"
   add_foreign_key "movie_words", "words"
+  add_foreign_key "movies", "users"
   add_foreign_key "movies", "youtube_videos"
   add_foreign_key "user_lemmas", "lemmas"
   add_foreign_key "user_lemmas", "users"
@@ -144,4 +154,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_194000) do
   add_foreign_key "user_words", "words"
   add_foreign_key "word_lemmas", "lemmas"
   add_foreign_key "word_lemmas", "words"
+  add_foreign_key "youtube_videos", "users"
 end

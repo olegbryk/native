@@ -18,6 +18,7 @@ gem "stimulus-rails"
 gem "jbuilder"
 gem "engtagger", "= 2.0.0.pre3"
 gem "lemmatizer", "~> 0.2.2"
+gem "omniauth-google-oauth2", "~> 1.2.3"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"

@@ -5,6 +5,25 @@ Ruby 3.4.8 and Rails 8.1.4.1.
 Run `bin/setup` to install dependencies and prepare the database, then
 `bin/rails server` to start the app.
 
+## Google sign-in
+
+The app requires Google sign-in. Create an OAuth client in Google Cloud Console
+with application type **Web application**, then add these authorized redirect
+URIs:
+
+- Local: `http://localhost:3000/auth/google_oauth2/callback`
+- Production: `https://YOUR_APP_HOST/auth/google_oauth2/callback`
+
+Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the Rails process
+environment. Set `APP_URL` to the public app origin in production (for example,
+`https://native.example.com`) so OmniAuth can build the correct callback URL.
+Keep the client secret out of source control. After configuration, visit
+`/login` and choose **Увійти через Google**.
+
+The first Google account to sign in is linked to the existing user with ID 1,
+so the current dictionary progress remains intact. Further Google accounts get
+their own word and lemma progress.
+
 YouTube subtitle retrieval uses `youtube-transcript-api`. `bin/setup` creates a
 local Python virtual environment and installs this dependency. To install it
 manually instead:

@@ -245,6 +245,28 @@ a { color: var(--purple); }
   border-radius: 50%;
   font-weight: 700;
 }
+.account-controls { display: flex; align-items: center; gap: .75rem; margin-left: auto; }
+.logout-button { padding: .45rem .75rem; border: 1px solid var(--line); border-radius: .6rem; color: var(--muted); background: var(--surface); font: inherit; font-size: .9rem; cursor: pointer; }
+.logout-button:hover { color: var(--purple); border-color: var(--purple); }
+.notice-message { width: min(76rem, calc(100% - 3rem)); box-sizing: border-box; margin: 1rem auto; padding: .75rem 1rem; border: 1px solid #a9dfbd; border-radius: .7rem; background: #edfff3; color: #167a3d; }
+.login-page { display: grid; min-height: calc(100vh - 5rem); place-items: center; padding: 1.5rem; box-sizing: border-box; }
+.login-card { width: min(100%, 27rem); box-sizing: border-box; padding: 2.25rem; border: 1px solid var(--line); border-radius: 1.1rem; background: var(--surface); box-shadow: 0 12px 36px rgba(25, 35, 60, .07); }
+.login-brand { display: inline-flex; align-items: center; gap: .55rem; color: var(--ink); text-decoration: none; font-size: 1.25rem; font-weight: 750; }
+.login-card h1 { margin: 2rem 0 .4rem; color: var(--ink); font-size: 1.8rem; letter-spacing: -.03em; }
+.login-card > p { color: var(--muted); }
+.google-sign-in-button { display: flex; width: 100%; align-items: center; justify-content: center; gap: .75rem; margin-top: 1.5rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: .7rem; color: var(--ink); background: var(--surface); font: inherit; font-weight: 650; cursor: pointer; }
+.google-sign-in-button:hover { background: #f8f8fc; border-color: #c5b8ff; }
+.google-mark { color: #4285f4; font-family: Arial, sans-serif; font-size: 1.2rem; font-weight: 750; }
+.login-configuration-message { margin-top: 1.5rem; padding: .8rem; border-radius: .6rem; background: #f5f5f9; font-size: .9rem; overflow-wrap: anywhere; }
+.login-card .flash-message { margin-top: 1rem; }
+
+@media (max-width: 600px) {
+  .app-navigation { gap: .8rem; padding-inline: 1rem; }
+  .app-navigation nav { gap: .55rem; }
+  .app-navigation nav a { font-size: .9rem; }
+  .logout-button { padding: .4rem .55rem; }
+  .login-card { padding: 1.5rem; }
+}
 
 .movies-page {
   box-sizing: border-box;
