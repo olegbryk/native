@@ -55,9 +55,13 @@ class SubdlSubtitles
     response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 5, read_timeout: 10) do |http|
       http.get(uri.request_uri, "Authorization" => "Bearer #{@api_key}")
     end
+    log_api_response(uri, response)
 
     case response
     when Net::HTTPSuccess
+      if uri.host == "dl.subdl.com"
+        Rails.logger.info("External API #{uri.host}#{uri.path} status=#{response.code} downloaded_bytes=#{response.body.bytesize}")
+      end
       response.body
     when Net::HTTPRedirection
       location = URI.join(uri, response["location"].to_s)
@@ -65,9 +69,21 @@ class SubdlSubtitles
 
       get(location, redirects_left - 1)
     else
-      raise ApiError, "SubDL returned HTTP #{response.code}"
+      raise ApiError, "SubDL returned HTTP #{response.code}: #{safe_body(response.body).truncate(500)}"
     end
   rescue SocketError, SystemCallError, Timeout::Error => error
     raise ApiError, "Could not reach SubDL: #{error.class}"
+  end
+
+  def log_api_response(uri, response)
+    return if uri.host == "dl.subdl.com" && response.is_a?(Net::HTTPSuccess)
+
+    Rails.logger.info("External API #{uri.host}#{uri.path} status=#{response.code} body=#{safe_body(response.body).truncate(1200).inspect}")
+  end
+
+  def safe_body(body)
+    body.to_s
+      .gsub(/([?&]api_key=)[^&"\s]+/i, "\\1[REDACTED]")
+      .gsub(/([\"']?(?:api_key|apikey)[\"']?\s*:\s*[\"'])[^\"']+/i, "\\1[REDACTED]")
   end
 end

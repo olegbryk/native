@@ -260,6 +260,7 @@ a { color: var(--purple); }
 }
 
 .movies-header { margin-bottom: 1.5rem; }
+.flash-message { padding: .75rem 1rem; border: 1px solid #f0d37a; border-radius: .7rem; background: #fff8dc; color: #705500; }
 .movies-header h1 { margin: .5rem 0; font-size: 2rem; }
 .movies-header p, .movies-page > p { color: var(--muted); }
 
@@ -308,6 +309,7 @@ a { color: var(--purple); }
 .movie-title::after { position: absolute; inset: 0; content: ""; }
 .movie-title:focus-visible::after { outline: 3px solid var(--purple); outline-offset: 3px; border-radius: .85rem; }
 .movie-title:hover { color: var(--purple); }
+.new-movie-badge { display: inline-block !important; width: fit-content; margin-left: .45rem; padding: .08rem .42rem; border-radius: 999px; background: #e8f8ed; color: #16833d !important; font-size: .68rem !important; font-weight: 700; vertical-align: .1rem; }
 .movie-card-main span:last-child { font-size: .78rem; }
 .movie-progress { display: flex; align-items: center; gap: .6rem; color: var(--ink); font-size: .82rem; }
 .progress-track { height: .55rem; overflow: hidden; background: #e9ebf1; border-radius: 99px; }

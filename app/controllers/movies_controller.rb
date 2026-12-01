@@ -1,5 +1,6 @@
 class MoviesController < ApplicationController
   rescue_from RandomMovies::ApiError, with: :api_unavailable
+  rescue_from SubdlSubtitles::ApiError, with: :api_unavailable
 
   def index
     priorities = MovieQueueEntry.distinct.order(priority: :desc).pluck(:priority)
@@ -58,16 +59,32 @@ class MoviesController < ApplicationController
   end
 
   def reroll
-    movies = RandomMovies.fetch
+    latest_priority = MovieQueueEntry.maximum(:priority)
+    current_priority_count = latest_priority ? MovieQueueEntry.where(priority: latest_priority).count : 0
+    if current_priority_count >= 10
+      latest_priority = latest_priority.to_i + 1
+      current_priority_count = 0
+    end
+    needed_count = 10 - current_priority_count
+    movies = needed_count.positive? ? movies_with_subtitles(count: needed_count) : []
+
+    if movies.empty?
+      Movie.update_all(is_new: false)
+      redirect_to root_path, alert: @reroll_error || "Нових фільмів не знайдено."
+      return
+    end
 
     Movie.transaction do
-      priority = MovieQueueEntry.maximum(:priority).to_i + 1
+      Movie.where(is_new: true).update_all(is_new: false)
+      priority = latest_priority || 1
+      starting_position = current_priority_count
 
-      movies.each_with_index do |movie_data, position|
+      movies.each_with_index do |movie_data, index|
         movie = Movie.find_or_initialize_by(imdb_id: movie_data.fetch(:imdb_id))
-        movie.assign_attributes(movie_data.slice(:title, :year, :imdb_rating))
+        movie.assign_attributes(movie_data.slice(:title, :year, :imdb_rating, :subtitles))
+        movie.is_new = true
         movie.save!
-        MovieQueueEntry.create!(movie: movie, priority: priority, position: position)
+        MovieQueueEntry.create!(movie: movie, priority: priority, position: starting_position + index)
       end
     end
 
@@ -75,6 +92,38 @@ class MoviesController < ApplicationController
   end
 
   private
+
+  def movies_with_subtitles(count:)
+    selected = []
+    seen_ids = MovieQueueEntry.joins(:movie).pluck("movies.imdb_id").to_set
+
+    10.times do
+      break if selected.size >= count
+
+      candidates = RandomMovies.fetch(count: 10)
+      candidates.each do |data|
+        imdb_id = data.fetch(:imdb_id)
+        next unless seen_ids.add?(imdb_id)
+
+        existing_movie = Movie.find_by(imdb_id: imdb_id)
+        subtitles = existing_movie&.subtitles.presence || SubdlSubtitles.fetch(imdb_id)
+        next if subtitles.blank?
+
+        selected << data.merge(subtitles: subtitles)
+        break if selected.size >= count
+      end
+    end
+
+    selected
+  rescue RandomMovies::ApiError, SubdlSubtitles::ApiError => error
+    Rails.logger.warn("Random movie lookup stopped after finding #{selected.size} films: #{error.message}")
+    @reroll_error = if error.message.match?(/api_download_limit_exceeded|HTTP 429/i)
+      "Не вдалося завантажити субтитри: SubDL вичерпав безкоштовний денний ліміт у 50 завантажень. Спробуйте пізніше."
+    else
+      "Нових фільмів не знайдено: #{error.message}"
+    end
+    selected
+  end
 
   def load_word_counts
     @word_counts = { total: @movie.movie_words.count, known: 0, unknown: 0, learning: 0 }

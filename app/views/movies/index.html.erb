@@ -1,9 +1,11 @@
 <% content_for :title, "Фільми для вивчення англійської" %>
 
 <main class="movies-page">
+  <% if flash[:alert].present? %>
+    <p class="flash-message" role="status"><%= flash[:alert] %></p>
+  <% end %>
   <header class="movies-header">
     <h1>Фільми для вивчення англійської</h1>
-    <p>Англомовні фільми після 1980 року з рейтингом IMDb понад 7.</p>
     <nav class="movie-queue-navigation" aria-label="Сторінки добірок">
       <%= button_to "Випадкові фільми", reroll_movies_path, class: "reroll-button", data: { turbo_submits_with: "Завантаження..." } %>
       <% if @previous_priority %>
@@ -25,6 +27,7 @@
           <div class="movie-card-number"><%= entry.position + 1 %>.</div>
           <div class="movie-card-main">
             <%= link_to movie.title, movie_path(movie.imdb_id), class: "movie-title" %>
+            <% if movie.is_new? %><span class="new-movie-badge">Нове</span><% end %>
             <span><%= movie.year %> · IMDb <%= number_with_precision(movie.imdb_rating, precision: 1) %></span>
           <% total = @movie_word_totals.fetch(movie.id, 0) %>
           <% statuses = @movie_word_status_counts %>
@@ -32,7 +35,7 @@
           <% unknown = statuses.fetch([ movie.id, "unknown" ], 0) %>
           <% learning = statuses.fetch([ movie.id, "learning" ], 0) %>
           <% unseen = total - known - unknown - learning %>
-            <span><%= total %> слів · Знаю <%= known %> · Не знаю <%= unknown %> · Вчу <%= learning %> · Невідомо <%= unseen %></span>
+            <span><%= total %> слів · Знаю <%= known %> · Не знаю <%= unknown %> · Вивчаю <%= learning %> · Невідомо <%= unseen %></span>
           </div>
           <div class="movie-progress" aria-label="Знаю <%= known %> з <%= total %> слів">
             <div class="progress-track progress-map" aria-label="Розподіл слів за статусами">

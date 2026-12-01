@@ -88,12 +88,23 @@ class RandomMovies
     response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 5, read_timeout: 10) do |http|
       http.get(uri.request_uri, headers)
     end
-    raise ApiError, "#{uri.host} returned HTTP #{response.code}" unless response.is_a?(Net::HTTPSuccess)
+    log_api_response(uri, response)
+    raise ApiError, "#{uri.host} returned HTTP #{response.code}: #{safe_body(response.body).truncate(500)}" unless response.is_a?(Net::HTTPSuccess)
 
     JSON.parse(response.body)
   rescue JSON::ParserError => error
     raise ApiError, "Invalid JSON from #{uri.host}: #{error.message}"
   rescue SocketError, SystemCallError, Timeout::Error => error
     raise ApiError, "Could not reach #{uri.host}: #{error.class}"
+  end
+
+  def log_api_response(uri, response)
+    Rails.logger.info("External API #{uri.host}#{uri.path} status=#{response.code} body=#{safe_body(response.body).truncate(1200).inspect}")
+  end
+
+  def safe_body(body)
+    body.to_s
+      .gsub(/([?&]api_key=)[^&"\s]+/i, "\\1[REDACTED]")
+      .gsub(/([\"']?(?:api_key|apikey)[\"']?\s*:\s*[\"'])[^\"']+/i, "\\1[REDACTED]")
   end
 end

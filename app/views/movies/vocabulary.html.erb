@@ -6,7 +6,7 @@
   <p>Позначайте слова, щоб оновити прогрес.</p>
 
   <nav class="vocabulary-status-navigation" aria-label="Фільтр за статусом слова">
-    <% [["unseen", "Невідомо"], ["known", "Знаю"], ["unknown", "Не знаю"], ["learning", "Вчу"]].each do |status, label| %>
+    <% [["unseen", "Невідомо"], ["known", "Знаю"], ["unknown", "Не знаю"], ["learning", "Вивчаю"]].each do |status, label| %>
       <%= link_to "#{label} (#{@word_counts[status]})", vocabulary_movie_path(@movie.imdb_id, status: status), class: ["vocabulary-status-link", ("active" if @status_filter == status)].compact.join(" ") %>
     <% end %>
   </nav>
@@ -23,7 +23,7 @@
         <div class="word-actions">
           <%= button_to "Знаю", movie_vocabulary_word_path(@movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "known", return_status: @status_filter }, class: "word-button", disabled: status == "known" %>
           <%= button_to "Не знаю", movie_vocabulary_word_path(@movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "unknown", return_status: @status_filter }, class: "word-button", disabled: status == "unknown" %>
-          <%= button_to "Вчу", movie_vocabulary_word_path(@movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "learning", return_status: @status_filter }, class: "word-button", disabled: status == "learning" %>
+          <%= button_to "Вивчаю", movie_vocabulary_word_path(@movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "learning", return_status: @status_filter }, class: "word-button", disabled: status == "learning" %>
         </div>
       </li>
     <% end %>

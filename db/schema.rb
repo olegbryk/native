@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
   create_table "movie_queue_entries", force: :cascade do |t|
     t.integer "movie_id", null: false
     t.bigint "priority", null: false
@@ -42,6 +42,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_190000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.text "subtitles"
+    t.boolean "is_new", default: false, null: false
     t.index ["imdb_id"], name: "index_movies_on_imdb_id", unique: true
   end
 
