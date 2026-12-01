@@ -364,6 +364,26 @@ a { color: var(--purple); }
 .word-occurrences li { margin: .5rem 0; }
 .word-occurrences time { display: block; color: var(--muted); font-size: .78rem; }
 
+.lemma-summary-card { margin: 1rem 0; padding: 1.1rem; border: 1px solid var(--line); border-radius: .9rem; background: white; }
+.lemma-summary-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.lemma-summary-heading h2 { margin: 0; font-size: 1.1rem; }
+.lemma-summary-heading > span { color: var(--muted); }
+.lemma-summary-heading strong { color: #199447; }
+.lemma-summary-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .8rem; margin: 1rem 0; }
+.lemma-summary-stats div { padding: .65rem; border-radius: .6rem; background: var(--soft); }
+.lemma-summary-stats dt { color: var(--muted); font-size: .82rem; }
+.lemma-summary-stats dd { margin: .2rem 0 0; font-size: 1.15rem; font-weight: 700; }
+.lemma-analyze-button { width: 100%; border: 0; font: inherit; cursor: pointer; }
+.secondary-action { display: inline-block; padding: .65rem .9rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--soft); text-decoration: none; font-weight: 700; }
+.lemma-list { padding: 0; list-style: none; }
+.lemma-item { padding: .85rem .25rem; border-bottom: 1px solid var(--line); }
+.lemma-main { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+.lemma-text { font-size: 1.08rem; }
+.lemma-frequency { color: var(--muted); white-space: nowrap; }
+.lemma-forms { margin: .35rem 0 0; color: var(--muted); overflow-wrap: anywhere; }
+.lemma-forms span { color: var(--ink); font-weight: 650; }
+.flash-message { padding: .7rem .9rem; border-radius: .6rem; background: #f2edff; }
+
 @media (max-width: 760px) {
   .app-navigation { gap: 1rem; padding: 0 1rem; }
   .app-brand { font-size: 1rem; }

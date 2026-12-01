@@ -1,6 +1,9 @@
 <% content_for :title, @movie.title %>
 
 <main class="movies-page">
+  <% if flash[:notice].present? || flash[:alert].present? %>
+    <p class="flash-message" role="status"><%= flash[:notice] || flash[:alert] %></p>
+  <% end %>
   <%= link_to "← До списку", root_path, class: "back-link" %>
   <section class="movie-detail-card">
   <h1><%= @movie.title %></h1>
@@ -28,6 +31,30 @@
     </div>
     <%= link_to "Визначити слова", vocabulary_movie_path(@movie.imdb_id), class: "vocabulary-link primary-action" %>
   </section>
+
+  <% if @movie.subtitles.present? %>
+    <section class="lemma-summary-card" aria-labelledby="lemma-summary-heading">
+      <div class="lemma-summary-heading">
+        <h2 id="lemma-summary-heading">Нормалізація слів</h2>
+        <% if @lemma_analysis_current %>
+          <span>Скорочення списку: <strong><%= number_with_precision(@lemma_reduction_percent, precision: 1) %>%</strong></span>
+        <% else %>
+          <span>Порівняйте форми слів із їхніми лемами</span>
+        <% end %>
+      </div>
+      <% if @lemma_analysis_current %>
+        <dl class="lemma-summary-stats">
+          <div><dt>Унікальних форм</dt><dd><%= @word_counts[:total] %></dd></div>
+          <div><dt>Унікальних лем</dt><dd><%= @lemma_count %></dd></div>
+          <div><dt>Менше позицій у списку</dt><dd><%= @lemma_reduction_count %></dd></div>
+        </dl>
+        <%= link_to "Переглянути леми", lemmas_movie_path(@movie.imdb_id), class: "secondary-action" %>
+      <% else %>
+        <p>Окремий розбір субтитрів. Початкові слова та їхні статуси залишаються незмінними.</p>
+        <%= button_to "Визначити леми", analyze_lemmas_movie_path(@movie.imdb_id), method: :post, class: "primary-action lemma-analyze-button", data: { turbo_submits_with: "Аналізуємо субтитри…" } %>
+      <% end %>
+    </section>
+  <% end %>
 
   <section aria-labelledby="subtitles-heading">
     <h2 id="subtitles-heading">Англійські субтитри</h2>

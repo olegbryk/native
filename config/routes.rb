@@ -13,6 +13,8 @@ Rails.application.routes.draw do
   resources :movies, only: %i[index show] do
     post :reroll, on: :collection
     get :vocabulary, on: :member
+    get :lemmas, on: :member
+    post :analyze_lemmas, on: :member
     get "vocabulary/:word_id/occurrences", to: "movie_words#occurrences", as: :word_occurrences
     patch "vocabulary/:word_id", to: "movie_words#update", as: :vocabulary_word
   end

@@ -10,7 +10,29 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_130000) do
+  create_table "lemmas", force: :cascade do |t|
+    t.string "text", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["text"], name: "index_lemmas_on_text", unique: true
+  end
+
+  create_table "movie_lemma_words", force: :cascade do |t|
+    t.integer "movie_id", null: false
+    t.integer "word_id", null: false
+    t.integer "lemma_id", null: false
+    t.integer "frequency", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["lemma_id"], name: "index_movie_lemma_words_on_lemma_id"
+    t.index ["movie_id", "lemma_id"], name: "index_movie_lemma_words_on_movie_id_and_lemma_id"
+    t.index ["movie_id", "word_id", "lemma_id"], name: "index_movie_lemma_words_on_movie_word_lemma", unique: true
+    t.index ["movie_id"], name: "index_movie_lemma_words_on_movie_id"
+    t.index ["word_id"], name: "index_movie_lemma_words_on_word_id"
+    t.check_constraint "frequency > 0", name: "movie_lemma_words_positive_frequency"
+  end
+
   create_table "movie_queue_entries", force: :cascade do |t|
     t.integer "movie_id", null: false
     t.bigint "priority", null: false
@@ -43,6 +65,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
     t.datetime "updated_at", null: false
     t.text "subtitles"
     t.boolean "is_new", default: false, null: false
+    t.string "lemma_analysis_digest"
     t.index ["imdb_id"], name: "index_movies_on_imdb_id", unique: true
   end
 
@@ -64,6 +87,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "word_lemmas", force: :cascade do |t|
+    t.integer "word_id", null: false
+    t.integer "lemma_id", null: false
+    t.string "part_of_speech", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["lemma_id"], name: "index_word_lemmas_on_lemma_id"
+    t.index ["word_id", "lemma_id", "part_of_speech"], name: "index_word_lemmas_on_word_id_and_lemma_id_and_part_of_speech", unique: true
+    t.index ["word_id"], name: "index_word_lemmas_on_word_id"
+  end
+
   create_table "words", force: :cascade do |t|
     t.string "text", null: false
     t.datetime "created_at", null: false
@@ -71,9 +105,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
     t.index ["text"], name: "index_words_on_text", unique: true
   end
 
+  add_foreign_key "movie_lemma_words", "lemmas"
+  add_foreign_key "movie_lemma_words", "movies"
+  add_foreign_key "movie_lemma_words", "words"
   add_foreign_key "movie_queue_entries", "movies"
   add_foreign_key "movie_words", "movies"
   add_foreign_key "movie_words", "words"
   add_foreign_key "user_words", "users"
   add_foreign_key "user_words", "words"
+  add_foreign_key "word_lemmas", "lemmas"
+  add_foreign_key "word_lemmas", "words"
 end

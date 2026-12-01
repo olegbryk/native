@@ -1,3 +1,5 @@
+require "digest"
+
 class MoviesController < ApplicationController
   rescue_from RandomMovies::ApiError, with: :api_unavailable
   rescue_from SubdlSubtitles::ApiError, with: :api_unavailable
@@ -40,13 +42,16 @@ class MoviesController < ApplicationController
       @movie.update!(subtitles: subtitles) if subtitles
     end
     load_word_counts
+    load_lemma_summary
   rescue SubdlSubtitles::MissingApiKey
     @subtitle_key_missing = true
     load_word_counts
+    load_lemma_summary
   rescue SubdlSubtitles::ApiError => error
     Rails.logger.warn("Subtitle download failed for movie #{@movie.id}: #{error.message}")
     @subtitle_error = true
     load_word_counts
+    load_lemma_summary
   end
 
   def vocabulary
@@ -67,6 +72,36 @@ class MoviesController < ApplicationController
       @words = @words.where(user_words: { status: @status_filter })
     end
     @statuses = UserWord.where(user_id: 1, word_id: @movie.movie_words.select(:word_id)).pluck(:word_id, :status).to_h
+  end
+
+  def lemmas
+    @movie = Movie.find_by!(imdb_id: params[:id])
+    @lemma_groups = @movie.movie_lemma_words.includes(:lemma, :word).to_a
+      .group_by(&:lemma_id)
+      .map { |_lemma_id, rows| { lemma: rows.first.lemma, rows: rows, frequency: rows.sum(&:frequency) } }
+      .sort_by { |group| [ -group[:frequency], group[:lemma].text ] }
+    @exact_word_count = @movie.movie_words.count
+    @lemma_count = @lemma_groups.length
+    @reduction_count = [ @exact_word_count - @lemma_count, 0 ].max
+    @reduction_percent = @exact_word_count.zero? ? 0 : (@reduction_count * 100.0 / @exact_word_count).round(1)
+    total_occurrences = @movie.movie_words.sum(:frequency)
+    analyzed_occurrences = @movie.movie_lemma_words.sum(:frequency)
+    @coverage_percent = total_occurrences.zero? ? 0 : (analyzed_occurrences * 100.0 / total_occurrences).round(1)
+    @analysis_current = @movie.lemma_analysis_digest == Digest::SHA256.hexdigest(@movie.subtitles.to_s)
+  end
+
+  def analyze_lemmas
+    @movie = Movie.find_by!(imdb_id: params[:id])
+    if @movie.subtitles.blank?
+      redirect_to movie_path(@movie.imdb_id), alert: "Для цього фільму немає субтитрів для розбору."
+      return
+    end
+
+    result = MovieLemmaAnalyzer.new(@movie).call
+    redirect_to lemmas_movie_path(@movie.imdb_id), notice: "Розбір завершено: #{result[:lemma_count]} лем, #{result[:analyzed_occurrences]} появ слів."
+  rescue StandardError => error
+    Rails.logger.error("Lemma analysis failed for movie #{@movie&.id}: #{error.class}: #{error.message}")
+    redirect_to movie_path(params[:id]), alert: "Не вдалося розібрати леми: #{error.message}"
   end
 
   def reroll
@@ -141,6 +176,14 @@ class MoviesController < ApplicationController
     statuses = UserWord.where(user_id: 1, word_id: @movie.movie_words.select(:word_id)).group(:status).count
     %w[known unknown learning].each { |status| @word_counts[status.to_sym] = statuses.fetch(status, 0) }
     @word_counts[:unseen] = @word_counts[:total] - @word_counts.values_at(:known, :unknown, :learning).sum
+  end
+
+  def load_lemma_summary
+    @lemma_analysis_current = @movie.lemma_analysis_digest == Digest::SHA256.hexdigest(@movie.subtitles.to_s)
+    @lemma_count = @movie.movie_lemma_words.distinct.count(:lemma_id) if @lemma_analysis_current
+    @lemma_count ||= 0
+    @lemma_reduction_count = [ @word_counts[:total] - @lemma_count, 0 ].max
+    @lemma_reduction_percent = @word_counts[:total].zero? ? 0 : (@lemma_reduction_count * 100.0 / @word_counts[:total]).round(1)
   end
 
   def api_unavailable

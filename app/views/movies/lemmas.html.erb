@@ -1,0 +1,47 @@
+<% content_for :title, "Леми — #{@movie.title}" %>
+
+<main class="movies-page">
+  <% if flash[:notice].present? || flash[:alert].present? %>
+    <p class="flash-message" role="status"><%= flash[:notice] || flash[:alert] %></p>
+  <% end %>
+  <%= link_to "← До фільму", movie_path(@movie.imdb_id), class: "back-link" %>
+  <h1>Леми у фільмі «<%= @movie.title %>»</h1>
+
+  <% unless @analysis_current %>
+    <section class="lemma-summary-card">
+      <p>Леми ще не розраховані або субтитри змінилися. Запустіть окремий розбір, щоб оновити цей список.</p>
+      <% if @movie.subtitles.present? %>
+        <%= button_to "Визначити леми", analyze_lemmas_movie_path(@movie.imdb_id), method: :post, class: "primary-action lemma-analyze-button", data: { turbo_submits_with: "Аналізуємо субтитри…" } %>
+      <% else %>
+        <p>Для фільму ще немає субтитрів.</p>
+      <% end %>
+    </section>
+  <% else %>
+    <p>Початкові слова згруповані за словниковою формою. Статуси знання не змінюються.</p>
+    <section class="lemma-summary-card" aria-label="Підсумок лематизації">
+      <dl class="lemma-summary-stats">
+        <div><dt>Унікальних форм</dt><dd><%= @exact_word_count %></dd></div>
+        <div><dt>Унікальних лем</dt><dd><%= @lemma_count %></dd></div>
+        <div><dt>Скорочення списку</dt><dd><%= number_with_precision(@reduction_percent, precision: 1) %>%</dd></div>
+        <div><dt>Появи слів, зіставлені з лемами</dt><dd><%= number_with_precision(@coverage_percent, precision: 1) %>%</dd></div>
+      </dl>
+    </section>
+
+    <% if @lemma_groups.any? %>
+      <ol class="lemma-list">
+        <% @lemma_groups.each do |group| %>
+          <% forms = group[:rows].group_by(&:word_id).map { |_id, rows| [rows.first.word.text, rows.sum(&:frequency)] }.sort_by { |text, frequency| [-frequency, text] } %>
+          <li class="lemma-item">
+            <div class="lemma-main">
+              <strong class="lemma-text"><%= group[:lemma].text %></strong>
+              <span class="lemma-frequency">У фільмі: <%= group[:frequency] %></span>
+            </div>
+            <p class="lemma-forms"><span>Форми:</span> <%= forms.map { |text, frequency| "#{text} (#{frequency})" }.join(", ") %></p>
+          </li>
+        <% end %>
+      </ol>
+    <% else %>
+      <p>Для цих субтитрів лем не знайдено.</p>
+    <% end %>
+  <% end %>
+</main>
