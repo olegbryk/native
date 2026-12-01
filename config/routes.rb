@@ -10,6 +10,9 @@ Rails.application.routes.draw do
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   root "movies#index"
+  resources :youtube_videos, only: %i[index show create] do
+    post :fetch_subtitles, on: :member
+  end
   resources :movies, only: %i[index show] do
     get :search, on: :collection
     post :import_search_result, on: :collection

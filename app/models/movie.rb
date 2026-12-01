@@ -4,6 +4,7 @@ class Movie < ApplicationRecord
   has_many :movie_lemma_words, dependent: :destroy
   has_many :words, through: :movie_words
   has_many :lemmas, through: :movie_lemma_words
+  belongs_to :youtube_video, optional: true
 
   around_save :without_subtitle_logging, if: :will_save_change_to_subtitles?
   after_save :sync_words!, if: :saved_change_to_subtitles?

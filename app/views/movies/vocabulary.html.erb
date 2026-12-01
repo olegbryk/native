@@ -2,7 +2,7 @@
 
 <main class="movies-page">
   <%= link_to "← До фільму", movie_path(@movie.imdb_id), class: "back-link" %>
-  <h1>Слова у фільмі «<%= @presenter.movie.title %>»</h1>
+  <h1>Слова <%= @movie.youtube_video.present? ? "у відео" : "у фільмі" %> «<%= @presenter.movie.title %>»</h1>
   <p>Зміна статусу слова також оновлює статус його пов’язаних лем.</p>
 
   <nav class="vocabulary-status-navigation" aria-label="Фільтр за статусом слова">
@@ -18,7 +18,7 @@
         <div class="word-occurrences" data-controller="word-occurrences" data-word-occurrences-url-value="<%= movie_word_occurrences_path(@presenter.movie.imdb_id, movie_word.word_id) %>" data-word-occurrences-open-value="<%= index.zero? %>">
           <button type="button" class="vocabulary-row-toggle" data-action="word-occurrences#toggle" data-word-occurrences-target="button" aria-expanded="false">
             <span class="vocabulary-word"><%= movie_word.word.text %> <span aria-hidden="true">▸</span></span>
-            <span class="word-frequency">У фільмі: <%= movie_word.frequency %></span>
+            <span class="word-frequency">У <%= @movie.youtube_video.present? ? "відео" : "фільмі" %>: <%= movie_word.frequency %></span>
           </button>
           <div data-word-occurrences-target="examples" hidden></div>
         </div>

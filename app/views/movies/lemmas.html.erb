@@ -5,7 +5,7 @@
     <p class="flash-message" role="status"><%= flash[:notice] || flash[:alert] %></p>
   <% end %>
   <%= link_to "← До фільму", movie_path(@movie.imdb_id), class: "back-link" %>
-  <h1>Леми у фільмі «<%= @presenter.movie.title %>»</h1>
+  <h1>Леми <%= @movie.youtube_video.present? ? "у відео" : "у фільмі" %> «<%= @presenter.movie.title %>»</h1>
 
   <% unless @presenter.analysis_current? %>
     <section class="lemma-summary-card">
@@ -13,7 +13,7 @@
       <% if @presenter.movie.subtitles.present? %>
         <%= button_to "Визначити леми", analyze_lemmas_movie_path(@presenter.movie.imdb_id), method: :post, class: "primary-action lemma-analyze-button", data: { turbo_submits_with: "Аналізуємо субтитри…" } %>
       <% else %>
-        <p>Для фільму ще немає субтитрів.</p>
+        <p>Для <%= @movie.youtube_video.present? ? "відео" : "фільму" %> ще немає субтитрів.</p>
       <% end %>
     </section>
   <% else %>

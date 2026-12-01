@@ -15,6 +15,12 @@ FileUtils.chdir APP_ROOT do
   puts "== Installing dependencies =="
   system("bundle check") || system!("bundle install")
 
+  unless File.executable?(".venv/bin/python")
+    system! "python3", "-m", "venv", ".venv"
+  end
+  system(".venv/bin/python", "-c", "import youtube_transcript_api") ||
+    system!(".venv/bin/pip", "install", "-r", "requirements.txt")
+
   # puts "\n== Copying sample files =="
   # unless File.exist?("config/database.yml")
   #   FileUtils.cp "config/database.yml.sample", "config/database.yml"

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_194000) do
   create_table "lemmas", force: :cascade do |t|
     t.string "text", null: false
     t.datetime "created_at", null: false
@@ -67,7 +67,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_170000) do
     t.boolean "is_new", default: false, null: false
     t.string "lemma_analysis_digest"
     t.text "description"
+    t.integer "youtube_video_id"
     t.index ["imdb_id"], name: "index_movies_on_imdb_id", unique: true
+    t.index ["youtube_video_id"], name: "index_movies_on_youtube_video_id", unique: true
   end
 
   create_table "user_lemmas", force: :cascade do |t|
@@ -118,12 +120,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_170000) do
     t.index ["text"], name: "index_words_on_text", unique: true
   end
 
+  create_table "youtube_videos", force: :cascade do |t|
+    t.string "video_id", null: false
+    t.string "title", null: false
+    t.string "original_url", null: false
+    t.string "thumbnail_url"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.text "description"
+    t.index ["video_id"], name: "index_youtube_videos_on_video_id", unique: true
+  end
+
   add_foreign_key "movie_lemma_words", "lemmas"
   add_foreign_key "movie_lemma_words", "movies"
   add_foreign_key "movie_lemma_words", "words"
   add_foreign_key "movie_queue_entries", "movies"
   add_foreign_key "movie_words", "movies"
   add_foreign_key "movie_words", "words"
+  add_foreign_key "movies", "youtube_videos"
   add_foreign_key "user_lemmas", "lemmas"
   add_foreign_key "user_lemmas", "users"
   add_foreign_key "user_words", "users"

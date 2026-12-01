@@ -1,0 +1,44 @@
+<% content_for :title, "YouTube" %>
+
+<main class="movies-page youtube-page">
+  <header class="youtube-header">
+    <div>
+      <h1>YouTube</h1>
+      <p>Додавай відео за посиланням і переглядай їх тут.</p>
+    </div>
+  </header>
+
+  <% if flash[:alert].present? || flash[:notice].present? %>
+    <p class="flash-message" role="status"><%= flash[:alert] || flash[:notice] %></p>
+  <% end %>
+
+  <%= form_with url: youtube_videos_path, method: :post, class: "youtube-add-form" do |form| %>
+    <%= form.label :url, "Посилання на відео" %>
+    <div>
+      <%= form.url_field :url, placeholder: "https://www.youtube.com/watch?v=...", required: true, autocomplete: "url" %>
+      <%= form.submit "Додати відео" %>
+    </div>
+  <% end %>
+
+  <% if @presenter.items.any? %>
+    <ol class="movie-list youtube-movie-list">
+      <% @presenter.items.each_with_index do |item, index| %>
+        <% video = item.video %>
+        <li class="movie-card youtube-movie-card">
+          <div class="movie-card-number"><%= index + 1 %>.</div>
+          <div class="movie-card-title-block">
+            <%= link_to video.title, youtube_video_path(video), class: "movie-title youtube-movie-title" %>
+            <p class="movie-card-meta">YouTube <span>·</span> Додано <%= l(video.created_at.to_date, format: :long) %></p>
+          </div>
+          <p class="movie-description youtube-movie-status"><%= video.description.presence || (video.analysis_movie.present? ? "Субтитри отримано · слова готові до перегляду" : "Опис відео недоступний · субтитри ще не отримані") %></p>
+          <%= link_to youtube_video_path(video), class: "movie-card-arrow", aria: { label: "Відкрити #{video.title}" } do %>
+            <svg class="interface-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" /></svg>
+          <% end %>
+          <%= render "movies/card_progress", word_counts: item.word_counts, lemma_counts: item.lemma_counts, lemma_analyzed: item.lemma_analyzed %>
+        </li>
+      <% end %>
+    </ol>
+  <% else %>
+    <p class="youtube-empty-state">Тут з’являться додані відео.</p>
+  <% end %>
+</main>

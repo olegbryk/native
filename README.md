@@ -5,6 +5,17 @@ Ruby 3.4.8 and Rails 8.1.4.1.
 Run `bin/setup` to install dependencies and prepare the database, then
 `bin/rails server` to start the app.
 
+YouTube subtitle retrieval uses `youtube-transcript-api`. `bin/setup` creates a
+local Python virtual environment and installs this dependency. To install it
+manually instead:
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+
+The production Docker image installs the same pinned dependency automatically.
+
 Open `http://127.0.0.1:3000/` to see the most recently saved list. On a fresh
 database, the list is empty until you press "Інші фільми". That button fetches
 10 new movies and saves them locally. Reloading the page reads the saved list

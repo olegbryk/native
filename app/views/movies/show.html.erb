@@ -4,10 +4,10 @@
   <% if flash[:notice].present? || flash[:alert].present? %>
     <p class="flash-message" role="status"><%= flash[:notice] || flash[:alert] %></p>
   <% end %>
-  <%= link_to "← До списку", root_path, class: "back-link" %>
+  <%= link_to(@movie.youtube_video.present? ? "← До відео" : "← До списку", @movie.youtube_video.present? ? youtube_video_path(@movie.youtube_video) : root_path, class: "back-link") %>
   <section class="movie-detail-card">
   <h1><%= @movie.title %></h1>
-  <p class="movie-meta"><%= @movie.year %> · IMDb <%= number_with_precision(@movie.imdb_rating, precision: 1) %> · ID: <%= @movie.imdb_id %></p>
+  <p class="movie-meta"><% if @movie.youtube_video.present? %>YouTube · ID: <%= @movie.youtube_video.video_id %><% else %><%= @movie.year %> · IMDb <%= number_with_precision(@movie.imdb_rating, precision: 1) %> · ID: <%= @movie.imdb_id %><% end %></p>
   <% if @movie.description.present? %>
     <p class="movie-detail-description"><%= @movie.description %></p>
   <% end %>

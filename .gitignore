@@ -6,6 +6,9 @@
 
 # Ignore bundler config.
 /.bundle
+/.venv
+__pycache__/
+*.py[cod]
 
 # Ignore all environment files.
 /.env*

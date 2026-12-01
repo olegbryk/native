@@ -1,0 +1,52 @@
+<% word_total = word_counts.values.sum %>
+<% word_known = word_counts.fetch("known") %>
+<% word_unknown = word_counts.fetch("unknown") %>
+<% word_learning = word_counts.fetch("learning") %>
+<% word_unseen = word_counts.fetch("unseen") %>
+
+<div class="movie-card-progress">
+  <div class="movie-progress">
+    <div class="movie-progress-line" aria-label="Слова: знаю <%= word_known %> з <%= word_total %>">
+      <span class="movie-progress-label"><svg class="interface-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H20v17H7.5A3.5 3.5 0 0 0 4 22V5.5Z" /><path d="M4 6v16M8 6h8" /></svg>Слова</span>
+      <span class="movie-progress-total"><%= number_with_delimiter(word_total) %></span>
+      <div class="progress-track progress-map" aria-label="Розподіл слів за статусами">
+        <% if word_total.positive? %>
+          <span class="known" style="width: <%= word_known * 100.0 / word_total %>%"></span>
+          <span class="unknown" style="width: <%= word_unknown * 100.0 / word_total %>%"></span>
+          <span class="learning" style="width: <%= word_learning * 100.0 / word_total %>%"></span>
+          <span class="unseen" style="width: <%= word_unseen * 100.0 / word_total %>%"></span>
+        <% end %>
+      </div>
+      <strong><%= word_total.zero? ? "0" : (word_known * 100.0 / word_total).round(1) %>%</strong>
+    </div>
+    <div class="movie-card-statuses" aria-label="Статуси слів">
+      Знаю <%= word_known %> · Не знаю <%= word_unknown %> · Вивчаю <%= word_learning %> · Невідомо <%= word_unseen %>
+    </div>
+  </div>
+
+  <% if lemma_analyzed %>
+    <% lemma_total = lemma_counts.values.sum %>
+    <% lemma_known = lemma_counts.fetch("known") %>
+    <% lemma_unknown = lemma_counts.fetch("unknown") %>
+    <% lemma_learning = lemma_counts.fetch("learning") %>
+    <% lemma_unseen = lemma_counts.fetch("unseen") %>
+    <div class="movie-progress">
+      <div class="movie-progress-line" aria-label="Леми: знаю <%= lemma_known %> з <%= lemma_total %>">
+        <span class="movie-progress-label"><svg class="interface-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z" /><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5" /></svg>Леми</span>
+        <span class="movie-progress-total"><%= number_with_delimiter(lemma_total) %></span>
+        <div class="progress-track progress-map" aria-label="Розподіл лем за статусами">
+          <% if lemma_total.positive? %>
+            <span class="known" style="width: <%= lemma_known * 100.0 / lemma_total %>%"></span>
+            <span class="unknown" style="width: <%= lemma_unknown * 100.0 / lemma_total %>%"></span>
+            <span class="learning" style="width: <%= lemma_learning * 100.0 / lemma_total %>%"></span>
+            <span class="unseen" style="width: <%= lemma_unseen * 100.0 / lemma_total %>%"></span>
+          <% end %>
+        </div>
+        <strong><%= lemma_total.zero? ? "0" : (lemma_known * 100.0 / lemma_total).round(1) %>%</strong>
+      </div>
+      <div class="movie-card-statuses" aria-label="Статуси лем">
+        Знаю <%= lemma_known %> · Не знаю <%= lemma_unknown %> · Вивчаю <%= lemma_learning %> · Невідомо <%= lemma_unseen %>
+      </div>
+    </div>
+  <% end %>
+</div>
