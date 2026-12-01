@@ -286,6 +286,7 @@ a { color: var(--purple); }
 }
 .movie-queue-navigation button:hover,
 .queue-navigation-button:hover { filter: brightness(.97); }
+.queue-navigation-button.active { border-color: var(--purple); background: #efeaff; color: var(--purple); }
 
 .movie-list { display: grid; gap: .6rem; padding: 0; list-style: none; counter-reset: none; }
 .movie-card {

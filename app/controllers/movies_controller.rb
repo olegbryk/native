@@ -3,23 +3,34 @@ class MoviesController < ApplicationController
   rescue_from SubdlSubtitles::ApiError, with: :api_unavailable
 
   def index
-    priorities = MovieQueueEntry.distinct.order(priority: :desc).pluck(:priority)
-    latest_priority = priorities.first
-    requested_priority = params[:priority].presence&.to_i
-    priority = requested_priority && priorities.include?(requested_priority) ? requested_priority : latest_priority
-    @current_priority = priority
-    @previous_priority = priorities.find { |candidate| candidate < priority } if priority
-    @next_priority = priorities.find { |candidate| candidate > priority } if priority
-    @queue_entries = if priority
-      MovieQueueEntry.includes(:movie).where(priority: priority).order(:position)
-    else
-      []
-    end
+    @queue_entries = MovieQueueEntry.includes(:movie).order(priority: :desc, position: :asc).to_a
+    @new_only = params[:filter] == "new"
+    @queue_entries.select! { |entry| entry.movie.is_new? } if @new_only
     movie_ids = @queue_entries.map(&:movie_id)
     @movie_word_totals = MovieWord.where(movie_id: movie_ids).group(:movie_id).count
     @movie_word_status_counts = UserWord.joins(word: :movie_words)
       .where(user_id: 1, movie_words: { movie_id: movie_ids })
       .group("movie_words.movie_id", :status).count
+    @movie_unknown_counts = @queue_entries.each_with_object({}) do |entry, counts|
+      statuses = @movie_word_status_counts
+      total = @movie_word_totals.fetch(entry.movie_id, 0)
+      known = statuses.fetch([entry.movie_id, "known"], 0)
+      marked_unknown = statuses.fetch([entry.movie_id, "unknown"], 0)
+      learning = statuses.fetch([entry.movie_id, "learning"], 0)
+      counts[entry.movie_id] = total - known - marked_unknown - learning
+    end
+    case params[:sort]
+    when "unknown_count"
+      @queue_entries.sort_by! { |entry| [@movie_word_totals.fetch(entry.movie_id, 0).zero? ? 1 : 0, @movie_unknown_counts.fetch(entry.movie_id), entry.priority * -1, entry.position] }
+    when "unknown_percentage"
+      @queue_entries.sort_by! do |entry|
+        total = @movie_word_totals.fetch(entry.movie_id, 0)
+        [total.zero? ? 1 : 0, total.zero? ? 0 : @movie_unknown_counts.fetch(entry.movie_id).to_f / total, entry.priority * -1, entry.position]
+      end
+    else
+      @queue_entries.sort_by! { |entry| [entry.movie.is_new? ? 0 : 1, entry.priority * -1, entry.position] }
+    end
+    @sort = params[:sort].presence_in(%w[unknown_count unknown_percentage])
   end
 
   def show
