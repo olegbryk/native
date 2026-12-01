@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_143000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_170000) do
   create_table "lemmas", force: :cascade do |t|
     t.string "text", null: false
     t.datetime "created_at", null: false
@@ -66,6 +66,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_143000) do
     t.text "subtitles"
     t.boolean "is_new", default: false, null: false
     t.string "lemma_analysis_digest"
+    t.text "description"
     t.index ["imdb_id"], name: "index_movies_on_imdb_id", unique: true
   end
 

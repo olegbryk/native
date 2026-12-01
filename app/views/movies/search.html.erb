@@ -22,14 +22,32 @@
     <p>Результати пошуку TMDB. Фільм додасться до списку, якщо для нього знайдуться англійські субтитри.</p>
     <ol class="movie-search-results">
       <% @search_results.each do |result| %>
-        <li class="movie-search-result">
-          <div>
-            <h2><%= result[:title] %></h2>
-            <p><%= result[:year].presence || "Рік невідомий" %> · Рейтинг TMDB <%= result[:rating].present? ? number_with_precision(result[:rating], precision: 1) : "—" %></p>
-            <% if result[:overview].present? %><p><%= result[:overview] %></p><% end %>
-          </div>
-          <%= button_to "Додати до Native", import_search_result_movies_path, method: :post, params: { tmdb_id: result[:tmdb_id], query: @query }, class: "primary-action" %>
-        </li>
+        <% if result[:movie].present? %>
+          <% movie = result[:movie] %>
+          <% movie_presenter = result[:presenter] %>
+          <% words = movie_presenter.word_counts %>
+          <li class="movie-search-result movie-search-existing">
+            <div>
+              <h2><%= link_to movie.title, movie_path(movie.imdb_id) %> <span class="new-movie-badge">Вже в Native</span></h2>
+              <p><%= movie.year %> · IMDb <%= number_with_precision(movie.imdb_rating, precision: 1) %></p>
+              <p><%= words[:total] %> слів · Знаю <%= words[:known] %> · Не знаю <%= words[:unknown] %> · Вивчаю <%= words[:learning] %> · Невідомо <%= words[:unseen] %></p>
+              <% if movie_presenter.lemma_analysis_current? %>
+                <% lemmas = movie_presenter.lemma_counts %>
+                <p><%= movie_presenter.lemma_count %> лем · Знаю <%= lemmas["known"] %> · Не знаю <%= lemmas["unknown"] %> · Вивчаю <%= lemmas["learning"] %> · Невідомо <%= lemmas["unseen"] %></p>
+              <% end %>
+            </div>
+            <%= link_to "Відкрити", movie_path(movie.imdb_id), class: "primary-action" %>
+          </li>
+        <% else %>
+          <li class="movie-search-result">
+            <div>
+              <h2><%= result[:title] %></h2>
+              <p><%= result[:year].presence || "Рік невідомий" %> · Рейтинг TMDB <%= result[:rating].present? ? number_with_precision(result[:rating], precision: 1) : "—" %></p>
+              <% if result[:overview].present? %><p><%= result[:overview] %></p><% end %>
+            </div>
+            <%= button_to "Додати до Native", import_search_result_movies_path, method: :post, params: { tmdb_id: result[:tmdb_id], query: @query }, class: "primary-action" %>
+          </li>
+        <% end %>
       <% end %>
     </ol>
   <% end %>

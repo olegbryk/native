@@ -25,6 +25,21 @@ class MovieTitleSearch
     end
   end
 
+  def imdb_id_for(tmdb_id)
+    tmdb_get("/movie/#{Integer(tmdb_id)}/external_ids")["imdb_id"]
+  rescue ArgumentError, TypeError
+    raise ApiError, "Некоректний ідентифікатор фільму."
+  end
+
+  def description_for_imdb(imdb_id)
+    raise ApiError, "Set TMDB_API_TOKEN" if @tmdb_token.to_s.empty?
+
+    result = tmdb_get("/find/#{URI.encode_www_form_component(imdb_id)}",
+      external_source: "imdb_id", language: "en-US")
+    movie = Array(result["movie_results"]).find { |candidate| candidate["original_language"] == "en" }
+    movie&.dig("overview").to_s.strip.presence
+  end
+
   def movie_data(tmdb_id)
     raise ApiError, "Set TMDB_API_TOKEN and OMDB_API_KEY" if @tmdb_token.to_s.empty? || @omdb_key.to_s.empty?
 
@@ -46,7 +61,13 @@ class MovieTitleSearch
     raise ApiError, "Для цього фільму немає рейтингу IMDb." unless rating
     raise ApiError, "Не вдалося визначити рік фільму." unless year
 
-    { imdb_id: imdb_id, title: movie.fetch("Title"), year: year, imdb_rating: rating }
+    {
+      imdb_id: imdb_id,
+      title: movie.fetch("Title"),
+      year: year,
+      imdb_rating: rating,
+      description: details["overview"].to_s.strip.presence
+    }
   rescue ArgumentError, TypeError
     raise ApiError, "Некоректний ідентифікатор фільму."
   end

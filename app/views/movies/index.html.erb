@@ -44,6 +44,7 @@
             <%= link_to movie.title, movie_path(movie.imdb_id), class: "movie-title" %>
             <% if movie.is_new? %><span class="new-movie-badge">Нове</span><% end %>
             <span><%= movie.year %> · IMDb <%= number_with_precision(movie.imdb_rating, precision: 1) %></span>
+            <% if movie.description.present? %><span class="movie-description"><%= movie.description %></span><% end %>
             <span><%= total %> слів · Знаю <%= known %> · Не знаю <%= unknown %> · Вивчаю <%= learning %> · Невідомо <%= unseen %></span>
             <% if item.lemma_analyzed %>
               <span><%= lemma_total %> лем · Знаю <%= lemma_known %> · Не знаю <%= lemma_unknown %> · Вивчаю <%= lemma_learning %> · Невідомо <%= lemma_unseen %></span>

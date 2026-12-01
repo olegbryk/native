@@ -34,6 +34,8 @@ body {
 .movie-search-results { display: grid; gap: .75rem; padding: 0; list-style: none; }
 .movie-search-result { display: flex; justify-content: space-between; align-items: center; gap: 1.25rem; padding: 1rem; border: 1px solid var(--line); border-radius: .8rem; }
 .movie-search-result h2 { margin: 0; font-size: 1.1rem; }
+.movie-search-existing h2 a { color: var(--ink); text-decoration: none; }
+.movie-search-existing h2 a:hover { color: var(--purple); }
 .movie-search-result p { margin: .3rem 0 0; color: var(--muted); }
 .movie-search-result form { flex: 0 0 auto; }
 .movie-search-result .primary-action { border: 0; font: inherit; cursor: pointer; }
@@ -293,6 +295,7 @@ a { color: var(--purple); }
 .movie-card-main { min-width: 0; }
 .movie-card-main .movie-title { display: inline-block; margin-bottom: .12rem; font-size: 1.05rem; }
 .movie-card-main span { display: block; color: var(--muted); font-size: .87rem; }
+.movie-card-main .movie-description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .82rem; line-height: 1.3; }
 .movie-title { color: var(--ink); text-decoration: none; font-weight: 750; }
 .movie-title::after { position: absolute; inset: 0; content: ""; }
 .movie-title:focus-visible::after { outline: 3px solid var(--purple); outline-offset: 3px; border-radius: .85rem; }

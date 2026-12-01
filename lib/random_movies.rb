@@ -47,7 +47,7 @@ class RandomMovies
         year = movie["Year"].to_s[/\A\d{4}/].to_i
         next unless year > 1980
 
-        movies << movie_data(movie, imdb_id)
+        movies << movie_data(movie, imdb_id).merge(description: candidate["overview"].to_s.strip.presence)
         return movies if movies.size == count
       end
     end

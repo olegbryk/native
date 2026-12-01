@@ -8,6 +8,7 @@ class MoviesController < ApplicationController
   def search
     @query = params[:query].to_s.strip
     @search_results = @query.present? ? MovieTitleSearch.new.search(@query) : []
+    annotate_existing_search_results
   rescue MovieTitleSearch::ApiError => error
     @search_results = []
     @search_error = error.message
@@ -76,6 +77,31 @@ class MoviesController < ApplicationController
   end
 
   private
+
+  def annotate_existing_search_results
+    return if @search_results.empty?
+
+    local_movies = Movie.pluck(:id, :imdb_id, :title, :year).index_by do |_id, _imdb_id, title, year|
+      [ title.to_s.strip.downcase, year.to_s[/\A\d{4}/] ]
+    end
+    search = MovieTitleSearch.new
+
+    @search_results.each do |result|
+      key = [ result[:title].to_s.strip.downcase, result[:year] ]
+      local = local_movies[key]
+      next unless local
+
+      begin
+        next unless search.imdb_id_for(result[:tmdb_id]) == local[1]
+
+        movie = Movie.find(local[0])
+        result[:movie] = movie
+        result[:presenter] = MovieShowPresenter.new(movie)
+      rescue MovieTitleSearch::ApiError => error
+        Rails.logger.warn("Could not match TMDB result #{result[:tmdb_id]} to a local movie: #{error.message}")
+      end
+    end
+  end
 
   def add_to_movie_queue!(movie)
     priority = MovieQueueEntry.maximum(:priority)
