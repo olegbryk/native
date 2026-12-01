@@ -3,8 +3,8 @@ require "digest"
 class YoutubeVideosIndexPresenter
   Item = Struct.new(:video, :word_counts, :lemma_counts, :lemma_analyzed, keyword_init: true)
   STATUSES = %w[known unknown learning].freeze
-  SORTS = %w[recent unknown_count unknown_lemma_count].freeze
-  PER_PAGE = 10
+  SORTS = %w[recent unknown_count].freeze
+  PER_PAGE = 50
 
   attr_reader :items, :sort, :query, :pagination
 
@@ -74,8 +74,6 @@ class YoutubeVideosIndexPresenter
       case sort
       when "unknown_count"
         [ words_total.zero? ? 1 : 0, item.word_counts.fetch("unseen"), recent ]
-      when "unknown_lemma_count"
-        [ item.lemma_analyzed ? 0 : 1, item.lemma_counts.fetch("unseen"), recent ]
       else
         [ recent ]
       end

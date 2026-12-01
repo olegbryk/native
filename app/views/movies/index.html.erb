@@ -8,7 +8,7 @@
     <%= render "list_heading", title: "Movies", subtitle: "Learn English through your favorite movies and TV shows" %>
     <%= render "list_toolbar",
       sort: @presenter.sort,
-      sort_urls: { "recent" => root_path(sort: "recent"), "unknown_count" => root_path(sort: "unknown_count"), "unknown_lemma_count" => root_path(sort: "unknown_lemma_count") },
+      sort_urls: { "recent" => root_path(sort: "recent"), "unknown_count" => root_path(sort: "unknown_count") },
       search_url: search_movies_path,
       add_url: nil,
       search_placeholder: "Search movies...",
