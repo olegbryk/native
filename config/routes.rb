@@ -15,7 +15,9 @@ Rails.application.routes.draw do
     get :vocabulary, on: :member
     get :lemmas, on: :member
     post :analyze_lemmas, on: :member
+    get "lemmas/:lemma_id/occurrences", to: "movie_lemmas#occurrences", as: :lemma_occurrences
     get "vocabulary/:word_id/occurrences", to: "movie_words#occurrences", as: :word_occurrences
     patch "vocabulary/:word_id", to: "movie_words#update", as: :vocabulary_word
+    patch "lemmas/:lemma_id", to: "movie_lemmas#update", as: :lemma_status
   end
 end

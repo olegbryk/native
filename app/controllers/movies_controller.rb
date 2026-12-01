@@ -21,6 +21,20 @@ class MoviesController < ApplicationController
       learning = statuses.fetch([entry.movie_id, "learning"], 0)
       counts[entry.movie_id] = total - known - marked_unknown - learning
     end
+    @lemma_analyzed_movie_ids = @queue_entries.filter_map do |entry|
+      movie = entry.movie
+      movie.id if movie.lemma_analysis_digest == Digest::SHA256.hexdigest(movie.subtitles.to_s)
+    end
+    @movie_lemma_totals = MovieLemmaWord.where(movie_id: @lemma_analyzed_movie_ids)
+      .group(:movie_id).distinct.count(:lemma_id)
+    @movie_lemma_status_counts = UserLemma.joins("INNER JOIN movie_lemma_words ON movie_lemma_words.lemma_id = user_lemmas.lemma_id")
+      .where(user_id: 1, movie_lemma_words: { movie_id: @lemma_analyzed_movie_ids })
+      .group("movie_lemma_words.movie_id", :status).distinct.count("user_lemmas.lemma_id")
+    @movie_lemma_unseen_counts = @lemma_analyzed_movie_ids.index_with do |movie_id|
+      total = @movie_lemma_totals.fetch(movie_id, 0)
+      statuses = @movie_lemma_status_counts
+      total - statuses.fetch([ movie_id, "known" ], 0) - statuses.fetch([ movie_id, "unknown" ], 0) - statuses.fetch([ movie_id, "learning" ], 0)
+    end
     case params[:sort]
     when "unknown_count"
       @queue_entries.sort_by! { |entry| [@movie_word_totals.fetch(entry.movie_id, 0).zero? ? 1 : 0, @movie_unknown_counts.fetch(entry.movie_id), entry.priority * -1, entry.position] }
@@ -29,10 +43,15 @@ class MoviesController < ApplicationController
         total = @movie_word_totals.fetch(entry.movie_id, 0)
         [total.zero? ? 1 : 0, total.zero? ? 0 : @movie_unknown_counts.fetch(entry.movie_id).to_f / total, entry.priority * -1, entry.position]
       end
+    when "unknown_lemma_count"
+      @queue_entries.sort_by! do |entry|
+        analyzed = @lemma_analyzed_movie_ids.include?(entry.movie_id)
+        [analyzed ? 0 : 1, @movie_lemma_unseen_counts.fetch(entry.movie_id, 0), entry.priority * -1, entry.position]
+      end
     else
       @queue_entries.sort_by! { |entry| [entry.movie.is_new? ? 0 : 1, entry.priority * -1, entry.position] }
     end
-    @sort = params[:sort].presence_in(%w[unknown_count unknown_percentage])
+    @sort = params[:sort].presence_in(%w[unknown_count unknown_percentage unknown_lemma_count])
   end
 
   def show
@@ -88,6 +107,10 @@ class MoviesController < ApplicationController
     analyzed_occurrences = @movie.movie_lemma_words.sum(:frequency)
     @coverage_percent = total_occurrences.zero? ? 0 : (analyzed_occurrences * 100.0 / total_occurrences).round(1)
     @analysis_current = @movie.lemma_analysis_digest == Digest::SHA256.hexdigest(@movie.subtitles.to_s)
+    @lemma_statuses = UserLemma.where(user_id: 1, lemma_id: @lemma_groups.map { |group| group[:lemma].id }).pluck(:lemma_id, :status).to_h
+    @lemma_counts = lemma_status_counts(@lemma_groups.map { |group| group[:lemma].id }, @lemma_statuses)
+    @status_filter = params[:status].presence_in(UserLemmaStatusSync::STATUSES) || "unseen"
+    @visible_lemma_groups = @lemma_groups.select { |group| (@lemma_statuses[group[:lemma].id] || "unseen") == @status_filter }
   end
 
   def analyze_lemmas
@@ -180,10 +203,23 @@ class MoviesController < ApplicationController
 
   def load_lemma_summary
     @lemma_analysis_current = @movie.lemma_analysis_digest == Digest::SHA256.hexdigest(@movie.subtitles.to_s)
-    @lemma_count = @movie.movie_lemma_words.distinct.count(:lemma_id) if @lemma_analysis_current
+    if @lemma_analysis_current
+      lemma_ids = @movie.movie_lemma_words.select(:lemma_id)
+      @lemma_count = @movie.movie_lemma_words.distinct.count(:lemma_id)
+      @lemma_statuses = UserLemma.where(user_id: 1, lemma_id: lemma_ids).pluck(:lemma_id, :status).to_h
+      @lemma_counts = lemma_status_counts(@movie.movie_lemma_words.distinct.pluck(:lemma_id), @lemma_statuses)
+    end
     @lemma_count ||= 0
     @lemma_reduction_count = [ @word_counts[:total] - @lemma_count, 0 ].max
     @lemma_reduction_percent = @word_counts[:total].zero? ? 0 : (@lemma_reduction_count * 100.0 / @word_counts[:total]).round(1)
+  end
+
+  def lemma_status_counts(lemma_ids, statuses)
+    total = lemma_ids.uniq.size
+    counts = { "unseen" => 0, "known" => 0, "unknown" => 0, "learning" => 0 }
+    statuses.each_value { |status| counts[status] += 1 }
+    counts["unseen"] = total - counts.values_at("known", "unknown", "learning").sum
+    counts
   end
 
   def api_unavailable

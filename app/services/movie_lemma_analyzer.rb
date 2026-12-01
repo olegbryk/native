@@ -28,10 +28,25 @@ class MovieLemmaAnalyzer
     skipped = 0
     cursor = 0
 
-    source_words.each do |source_word|
+    source_index = 0
+    while source_index < source_words.length
+      source_word = source_words[source_index]
+      start_cursor = cursor
       pairs, cursor = consume_tagged_word(tagged_words, cursor, source_word)
       if pairs.empty?
+        merged_source_count, tag_index = source_sequence_for_tagged_word(source_words, source_index, tagged_words, start_cursor)
+        if merged_source_count > 1
+          merged_source_count.times do |offset|
+            form = source_words[source_index + offset]
+            counts[[ form, form, "other" ]] += 1
+          end
+          cursor = tag_index + 1
+          source_index += merged_source_count
+          next
+        end
+
         skipped += 1
+        source_index += 1
         next
       end
 
@@ -40,6 +55,7 @@ class MovieLemmaAnalyzer
       lemma_text = tag ? normalize(@lemmatizer.lemma(source_word, tag)) : source_word
       lemma_text = source_word if lemma_text.blank?
       counts[[ source_word, lemma_text, part_of_speech ]] += 1
+      source_index += 1
     end
 
     persist_counts(counts)
@@ -78,6 +94,28 @@ class MovieLemmaAnalyzer
     [ collected, cursor ]
   end
 
+  def source_sequence_for_tagged_word(source_words, source_index, tagged_words, tag_cursor)
+    tag_index = tag_cursor
+    tag_text = ""
+    while tag_index < tagged_words.length
+      tag_text = letters(tagged_words[tag_index][0].to_s)
+      break unless tag_text.empty?
+
+      tag_index += 1
+    end
+    return [ 0, tag_cursor ] if tag_text.empty?
+
+    combined = +""
+    count = 0
+    while source_index + count < source_words.length && count < 5 && combined.length <= tag_text.length
+      combined << letters(source_words[source_index + count])
+      count += 1
+      return [ count, tag_index ] if combined == tag_text
+    end
+
+    [ 0, tag_cursor ]
+  end
+
   def persist_counts(counts)
     return if counts.empty?
 
@@ -108,6 +146,7 @@ class MovieLemmaAnalyzer
         rows.first.merge(frequency: rows.sum { |row| row[:frequency] })
       end)
     end
+    UserLemmaStatusSync.sync_lemmas_for_words!(word_ids: word_ids.values)
   end
 
   def normalize(text)

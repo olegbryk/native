@@ -312,7 +312,10 @@ a { color: var(--purple); }
 .movie-title:hover { color: var(--purple); }
 .new-movie-badge { display: inline-block !important; width: fit-content; margin-left: .45rem; padding: .08rem .42rem; border-radius: 999px; background: #e8f8ed; color: #16833d !important; font-size: .68rem !important; font-weight: 700; vertical-align: .1rem; }
 .movie-card-main span:last-child { font-size: .78rem; }
-.movie-progress { display: flex; align-items: center; gap: .6rem; color: var(--ink); font-size: .82rem; }
+.movie-progress { display: grid; align-content: center; gap: .4rem; min-width: 0; color: var(--ink); font-size: .82rem; }
+.movie-progress-line { display: flex; align-items: center; gap: .55rem; }
+.movie-progress-label { width: 2.7rem; color: var(--muted); font-size: .72rem; }
+.movie-progress-line strong { min-width: 3.2rem; text-align: right; }
 .progress-track { height: .55rem; overflow: hidden; background: #e9ebf1; border-radius: 99px; }
 .movie-progress .progress-track { flex: 1; }
 .progress-track > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #22ae5a, #35c66c); }
@@ -379,9 +382,12 @@ a { color: var(--purple); }
 .lemma-item { padding: .85rem .25rem; border-bottom: 1px solid var(--line); }
 .lemma-main { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
 .lemma-text { font-size: 1.08rem; }
+.lemma-occurrences { flex: 1; min-width: 0; }
+.lemma-occurrences [data-word-occurrences-target="examples"] { margin-top: .5rem; }
 .lemma-frequency { color: var(--muted); white-space: nowrap; }
 .lemma-forms { margin: .35rem 0 0; color: var(--muted); overflow-wrap: anywhere; }
 .lemma-forms span { color: var(--ink); font-weight: 650; }
+.lemma-actions { margin-top: .55rem; }
 .flash-message { padding: .7rem .9rem; border-radius: .6rem; background: #f2edff; }
 
 @media (max-width: 760px) {

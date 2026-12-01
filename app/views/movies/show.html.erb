@@ -48,7 +48,21 @@
           <div><dt>Унікальних лем</dt><dd><%= @lemma_count %></dd></div>
           <div><dt>Менше позицій у списку</dt><dd><%= @lemma_reduction_count %></dd></div>
         </dl>
-        <%= link_to "Переглянути леми", lemmas_movie_path(@movie.imdb_id), class: "secondary-action" %>
+        <div class="progress-track progress-map" aria-label="Розподіл лем за статусами">
+          <% if @lemma_count.positive? %>
+            <span class="known" style="width: <%= @lemma_counts["known"] * 100.0 / @lemma_count %>%"></span>
+            <span class="unknown" style="width: <%= @lemma_counts["unknown"] * 100.0 / @lemma_count %>%"></span>
+            <span class="learning" style="width: <%= @lemma_counts["learning"] * 100.0 / @lemma_count %>%"></span>
+            <span class="unseen" style="width: <%= @lemma_counts["unseen"] * 100.0 / @lemma_count %>%"></span>
+          <% end %>
+        </div>
+        <ul class="progress-breakdown lemma-progress-breakdown">
+          <li><i class="progress-dot known"></i>Знаю <strong><%= @lemma_counts["known"] %></strong></li>
+          <li><i class="progress-dot unknown"></i>Не знаю <strong><%= @lemma_counts["unknown"] %></strong></li>
+          <li><i class="progress-dot learning"></i>Вивчаю <strong><%= @lemma_counts["learning"] %></strong></li>
+          <li><i class="progress-dot unseen"></i>Невідомо <strong><%= @lemma_counts["unseen"] %></strong></li>
+        </ul>
+        <%= link_to "Переглянути леми", lemmas_movie_path(@movie.imdb_id), class: "primary-action" %>
       <% else %>
         <p>Окремий розбір субтитрів. Початкові слова та їхні статуси залишаються незмінними.</p>
         <%= button_to "Визначити леми", analyze_lemmas_movie_path(@movie.imdb_id), method: :post, class: "primary-action lemma-analyze-button", data: { turbo_submits_with: "Аналізуємо субтитри…" } %>
