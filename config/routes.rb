@@ -11,7 +11,8 @@ Rails.application.routes.draw do
 
   root "movies#index"
   resources :movies, only: %i[index show] do
-    post :reroll, on: :collection
+    get :search, on: :collection
+    post :import_search_result, on: :collection
     get :vocabulary, on: :member
     get :lemmas, on: :member
     post :analyze_lemmas, on: :member

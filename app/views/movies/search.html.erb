@@ -1,0 +1,36 @@
+<% content_for :title, "Пошук фільмів" %>
+
+<main class="movies-page">
+  <%= link_to "← До списку", root_path, class: "back-link" %>
+  <h1>Пошук фільмів</h1>
+
+  <% if flash[:alert].present? || @search_error.present? %>
+    <p class="flash-message" role="status"><%= flash[:alert] || @search_error %></p>
+  <% end %>
+
+  <%= form_with url: search_movies_path, method: :get, class: "movie-search-form" do |form| %>
+    <%= form.label :query, "Назва фільму" %>
+    <div>
+      <%= form.search_field :query, value: @query, placeholder: "Наприклад, The Godfather", required: true, autofocus: true %>
+      <%= form.submit "Шукати" %>
+    </div>
+  <% end %>
+
+  <% if @query.present? && @search_results.empty? && @search_error.blank? %>
+    <p>Англомовних фільмів за цією назвою не знайдено.</p>
+  <% elsif @search_results.any? %>
+    <p>Результати пошуку TMDB. Фільм додасться до списку, якщо для нього знайдуться англійські субтитри.</p>
+    <ol class="movie-search-results">
+      <% @search_results.each do |result| %>
+        <li class="movie-search-result">
+          <div>
+            <h2><%= result[:title] %></h2>
+            <p><%= result[:year].presence || "Рік невідомий" %> · Рейтинг TMDB <%= result[:rating].present? ? number_with_precision(result[:rating], precision: 1) : "—" %></p>
+            <% if result[:overview].present? %><p><%= result[:overview] %></p><% end %>
+          </div>
+          <%= button_to "Додати до Native", import_search_result_movies_path, method: :post, params: { tmdb_id: result[:tmdb_id], query: @query }, class: "primary-action" %>
+        </li>
+      <% end %>
+    </ol>
+  <% end %>
+</main>

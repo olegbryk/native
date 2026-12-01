@@ -6,8 +6,14 @@
   <% end %>
   <header class="movies-header">
     <h1>Фільми для вивчення англійської</h1>
+    <%= form_with url: search_movies_path, method: :get, class: "movie-search-form" do |form| %>
+      <%= form.label :query, "Знайти фільм за назвою" %>
+      <div>
+        <%= form.search_field :query, placeholder: "Наприклад, The Godfather", required: true %>
+        <%= form.submit "Шукати" %>
+      </div>
+    <% end %>
     <nav class="movie-queue-navigation" aria-label="Сторінки добірок">
-      <%= button_to "Випадкові фільми", reroll_movies_path, class: "reroll-button", data: { turbo_submits_with: "Завантаження..." } %>
       <%= link_to "Нові", root_path(filter: "new"), class: ["queue-navigation-button", ("active" if @presenter.new_only)].compact.join(" ") %>
       <%= link_to "Найменше невідомих слів", root_path(sort: "unknown_count"), class: ["queue-navigation-button", ("active" if @presenter.sort == "unknown_count")].compact.join(" ") %>
       <%= link_to "Найменше невідомих лем", root_path(sort: "unknown_lemma_count"), class: ["queue-navigation-button", ("active" if @presenter.sort == "unknown_lemma_count")].compact.join(" ") %>
@@ -15,7 +21,7 @@
   </header>
 
   <% if @presenter.items.empty? %>
-    <p>Список ще порожній. Натисніть «Випадкові фільми», щоб отримати першу добірку.</p>
+    <p>Список ще порожній. Знайдіть фільм за назвою, щоб додати його.</p>
   <% else %>
     <ol class="movie-list">
       <% @presenter.items.each_with_index do |item, index| %>

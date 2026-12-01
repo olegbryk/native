@@ -26,6 +26,18 @@ body {
   margin-bottom: 2rem;
 }
 
+.movie-search-form { margin: 1rem 0 1.5rem; }
+.movie-search-form label { display: block; margin-bottom: .4rem; color: var(--muted); font-weight: 650; }
+.movie-search-form > div { display: flex; gap: .6rem; }
+.movie-search-form input[type="search"] { flex: 1; min-width: 0; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: .65rem; font: inherit; }
+.movie-search-form input[type="submit"] { padding: .7rem 1rem; border: 0; border-radius: .65rem; background: var(--purple); color: white; font: inherit; font-weight: 700; cursor: pointer; }
+.movie-search-results { display: grid; gap: .75rem; padding: 0; list-style: none; }
+.movie-search-result { display: flex; justify-content: space-between; align-items: center; gap: 1.25rem; padding: 1rem; border: 1px solid var(--line); border-radius: .8rem; }
+.movie-search-result h2 { margin: 0; font-size: 1.1rem; }
+.movie-search-result p { margin: .3rem 0 0; color: var(--muted); }
+.movie-search-result form { flex: 0 0 auto; }
+.movie-search-result .primary-action { border: 0; font: inherit; cursor: pointer; }
+
 .movie-list {
   padding-left: 1.5rem;
 }
@@ -45,12 +57,6 @@ body {
   margin-top: 0.5rem;
 }
 
-.reroll-button {
-  margin-top: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  cursor: pointer;
-}
-
 .movie-queue-navigation {
   display: flex;
   flex-wrap: wrap;
@@ -59,11 +65,6 @@ body {
   margin-top: 0.5rem;
 }
 
-.movie-queue-navigation form {
-  margin: 0;
-}
-
-.movie-queue-navigation button,
 .queue-navigation-button {
   box-sizing: border-box;
   min-height: 2.75rem;
@@ -71,12 +72,6 @@ body {
   font-family: inherit;
   font-size: 1rem;
   line-height: 1.5;
-}
-
-.movie-queue-navigation button {
-  margin: 0;
-  border: 1px solid #888;
-  border-radius: 3px;
 }
 
 .queue-navigation-button {
@@ -265,7 +260,6 @@ a { color: var(--purple); }
 .movies-header p, .movies-page > p { color: var(--muted); }
 
 .movie-queue-navigation { gap: .6rem; margin-top: 1.2rem; }
-.movie-queue-navigation button,
 .queue-navigation-button {
   min-height: 2.65rem;
   padding: .55rem 1rem;
@@ -278,13 +272,6 @@ a { color: var(--purple); }
   font-weight: 650;
   text-decoration: none;
 }
-.movie-queue-navigation .reroll-button,
-.movie-queue-navigation button.reroll-button {
-  background: var(--purple);
-  border-color: var(--purple);
-  color: white;
-}
-.movie-queue-navigation button:hover,
 .queue-navigation-button:hover { filter: brightness(.97); }
 .queue-navigation-button.active { border-color: var(--purple); background: #efeaff; color: var(--purple); }
 
@@ -407,4 +394,6 @@ a { color: var(--purple); }
   .lemma-occurrences, .lemma-actions, .lemma-forms { grid-column: 1; }
   .lemma-actions { grid-row: 2; }
   .lemma-forms { grid-row: 3; }
+  .movie-search-result { align-items: stretch; flex-direction: column; }
+  .movie-search-result form, .movie-search-result .primary-action { width: 100%; }
 }

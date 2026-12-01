@@ -1,9 +1,38 @@
 class MoviesController < ApplicationController
-  rescue_from RandomMovies::ApiError, with: :api_unavailable
   rescue_from SubdlSubtitles::ApiError, with: :api_unavailable
 
   def index
     @presenter = MoviesIndexPresenter.new(params: params)
+  end
+
+  def search
+    @query = params[:query].to_s.strip
+    @search_results = @query.present? ? MovieTitleSearch.new.search(@query) : []
+  rescue MovieTitleSearch::ApiError => error
+    @search_results = []
+    @search_error = error.message
+  end
+
+  def import_search_result
+    query = params[:query].to_s
+    attributes = MovieTitleSearch.new.movie_data(params[:tmdb_id])
+    movie = Movie.find_by(imdb_id: attributes.fetch(:imdb_id))
+    return redirect_to movie_path(movie.imdb_id) if movie
+
+    subtitles = SubdlSubtitles.fetch(attributes.fetch(:imdb_id))
+    if subtitles.blank?
+      return redirect_to search_movies_path(query: query), alert: "Для цього фільму не знайдено англійських субтитрів."
+    end
+
+    Movie.transaction do
+      Movie.where(is_new: true).update_all(is_new: false)
+      movie = Movie.create!(attributes.merge(subtitles: subtitles, is_new: true))
+      add_to_movie_queue!(movie)
+    end
+
+    redirect_to movie_path(movie.imdb_id)
+  rescue MovieTitleSearch::ApiError, SubdlSubtitles::ApiError => error
+    redirect_to search_movies_path(query: query), alert: "Не вдалося додати фільм: #{error.message}"
   end
 
   def show
@@ -46,71 +75,20 @@ class MoviesController < ApplicationController
     redirect_to movie_path(params[:id]), alert: "Не вдалося розібрати леми: #{error.message}"
   end
 
-  def reroll
-    latest_priority = MovieQueueEntry.maximum(:priority)
-    current_priority_count = latest_priority ? MovieQueueEntry.where(priority: latest_priority).count : 0
-    if current_priority_count >= 10
-      latest_priority = latest_priority.to_i + 1
-      current_priority_count = 0
-    end
-    needed_count = 10 - current_priority_count
-    movies = needed_count.positive? ? movies_with_subtitles(count: needed_count) : []
-
-    if movies.empty?
-      Movie.update_all(is_new: false)
-      redirect_to root_path, alert: @reroll_error || "Нових фільмів не знайдено."
-      return
-    end
-
-    Movie.transaction do
-      Movie.where(is_new: true).update_all(is_new: false)
-      priority = latest_priority || 1
-      starting_position = current_priority_count
-
-      movies.each_with_index do |movie_data, index|
-        movie = Movie.find_or_initialize_by(imdb_id: movie_data.fetch(:imdb_id))
-        movie.assign_attributes(movie_data.slice(:title, :year, :imdb_rating, :subtitles))
-        movie.is_new = true
-        movie.save!
-        MovieQueueEntry.create!(movie: movie, priority: priority, position: starting_position + index)
-      end
-    end
-
-    redirect_to root_path
-  end
-
   private
 
-  def movies_with_subtitles(count:)
-    selected = []
-    seen_ids = MovieQueueEntry.joins(:movie).pluck("movies.imdb_id").to_set
-
-    10.times do
-      break if selected.size >= count
-
-      candidates = RandomMovies.fetch(count: 10)
-      candidates.each do |data|
-        imdb_id = data.fetch(:imdb_id)
-        next unless seen_ids.add?(imdb_id)
-
-        existing_movie = Movie.find_by(imdb_id: imdb_id)
-        subtitles = existing_movie&.subtitles.presence || SubdlSubtitles.fetch(imdb_id)
-        next if subtitles.blank?
-
-        selected << data.merge(subtitles: subtitles)
-        break if selected.size >= count
-      end
-    end
-
-    selected
-  rescue RandomMovies::ApiError, SubdlSubtitles::ApiError => error
-    Rails.logger.warn("Random movie lookup stopped after finding #{selected.size} films: #{error.message}")
-    @reroll_error = if error.message.match?(/api_download_limit_exceeded|HTTP 429/i)
-      "Не вдалося завантажити субтитри: SubDL вичерпав безкоштовний денний ліміт у 50 завантажень. Спробуйте пізніше."
+  def add_to_movie_queue!(movie)
+    priority = MovieQueueEntry.maximum(:priority)
+    count = priority ? MovieQueueEntry.where(priority: priority).count : 0
+    if count >= 10
+      priority = priority.to_i + 1
+      position = 0
     else
-      "Нових фільмів не знайдено: #{error.message}"
+      priority ||= 1
+      position = MovieQueueEntry.where(priority: priority).maximum(:position).to_i + 1
     end
-    selected
+
+    MovieQueueEntry.create!(movie: movie, priority: priority, position: position)
   end
 
   def api_unavailable
