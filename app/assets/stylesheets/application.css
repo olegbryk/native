@@ -357,6 +357,7 @@ a { color: var(--purple); }
 .vocabulary-status-link.active { background: var(--purple); border-color: var(--purple); color: white; }
 .vocabulary-list { padding: 0; list-style: none; }
 .vocabulary-item { grid-template-columns: minmax(8rem, 1fr) auto auto; gap: .6rem; padding: .7rem .35rem; border-color: var(--line); }
+.vocabulary-row-toggle { display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: .75rem; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .vocabulary-word { color: var(--ink); font-size: 1.02rem; text-align: left; }
 .word-frequency { white-space: nowrap; font-size: .86rem; }
 .word-actions { gap: .35rem; }
@@ -379,15 +380,16 @@ a { color: var(--purple); }
 .lemma-analyze-button { width: 100%; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 .secondary-action { display: inline-block; padding: .65rem .9rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--soft); text-decoration: none; font-weight: 700; }
 .lemma-list { padding: 0; list-style: none; }
-.lemma-item { padding: .85rem .25rem; border-bottom: 1px solid var(--line); }
+.lemma-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .35rem .75rem; padding: .7rem .35rem; border-bottom: 1px solid var(--line); }
 .lemma-main { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+.lemma-toggle { width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .lemma-text { font-size: 1.08rem; }
-.lemma-occurrences { flex: 1; min-width: 0; }
+.lemma-occurrences { grid-column: 1; grid-row: 1; min-width: 0; }
 .lemma-occurrences [data-word-occurrences-target="examples"] { margin-top: .5rem; }
 .lemma-frequency { color: var(--muted); white-space: nowrap; }
-.lemma-forms { margin: .35rem 0 0; color: var(--muted); overflow-wrap: anywhere; }
+.lemma-forms { grid-column: 1 / -1; grid-row: 2; margin: 0; color: var(--muted); overflow-wrap: anywhere; }
 .lemma-forms span { color: var(--ink); font-weight: 650; }
-.lemma-actions { margin-top: .55rem; }
+.lemma-actions { grid-column: 2; grid-row: 1; margin: 0; }
 .flash-message { padding: .7rem .9rem; border-radius: .6rem; background: #f2edff; }
 
 @media (max-width: 760px) {
@@ -401,4 +403,8 @@ a { color: var(--purple); }
   .vocabulary-item { grid-template-columns: minmax(0, 1fr) auto; }
   .word-frequency { grid-column: 1; }
   .word-actions { grid-column: 1 / -1; }
+  .lemma-item { grid-template-columns: minmax(0, 1fr); }
+  .lemma-occurrences, .lemma-actions, .lemma-forms { grid-column: 1; }
+  .lemma-actions { grid-row: 2; }
+  .lemma-forms { grid-row: 3; }
 }

@@ -27,16 +27,16 @@
 
     <% if @presenter.visible_lemma_groups.any? %>
       <ol class="lemma-list">
-        <% @presenter.visible_lemma_groups.each do |group| %>
+        <% @presenter.visible_lemma_groups.each_with_index do |group, index| %>
           <% status = @presenter.lemma_statuses[group[:lemma].id] || "unseen" %>
           <% forms = group[:rows].group_by(&:word_id).map { |_id, rows| [rows.first.word.text, rows.sum(&:frequency)] }.sort_by { |text, frequency| [-frequency, text] } %>
           <li class="lemma-item">
-            <div class="lemma-main">
-              <div class="word-occurrences lemma-occurrences" data-controller="word-occurrences" data-word-occurrences-url-value="<%= movie_lemma_occurrences_path(@presenter.movie.imdb_id, group[:lemma].id) %>">
-                <button type="button" class="vocabulary-word lemma-text" data-action="word-occurrences#toggle" data-word-occurrences-target="button" aria-expanded="false"><%= group[:lemma].text %> <span aria-hidden="true">▸</span></button>
-                <div data-word-occurrences-target="examples" hidden></div>
-              </div>
-              <span class="lemma-frequency">У фільмі: <%= group[:frequency] %></span>
+            <div class="word-occurrences lemma-occurrences" data-controller="word-occurrences" data-word-occurrences-url-value="<%= movie_lemma_occurrences_path(@presenter.movie.imdb_id, group[:lemma].id) %>" data-word-occurrences-open-value="<%= index.zero? %>">
+              <button type="button" class="lemma-main lemma-toggle" data-action="word-occurrences#toggle" data-word-occurrences-target="button" aria-expanded="false">
+                <span class="lemma-text"><%= group[:lemma].text %> <span aria-hidden="true">▸</span></span>
+                <span class="lemma-frequency">У фільмі: <%= group[:frequency] %></span>
+              </button>
+              <div data-word-occurrences-target="examples" hidden></div>
             </div>
             <p class="lemma-forms"><span>Форми:</span> <%= forms.map { |text, frequency| "#{text} (#{frequency})" }.join(", ") %></p>
             <div class="word-actions lemma-actions">

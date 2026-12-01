@@ -12,14 +12,16 @@
   </nav>
 
   <ol class="vocabulary-list">
-    <% @presenter.words.each do |movie_word| %>
+    <% @presenter.words.each_with_index do |movie_word, index| %>
       <% status = @presenter.statuses[movie_word.word_id] || "unseen" %>
       <li class="vocabulary-item">
-        <div class="word-occurrences" data-controller="word-occurrences" data-word-occurrences-url-value="<%= movie_word_occurrences_path(@presenter.movie.imdb_id, movie_word.word_id) %>">
-          <button type="button" class="vocabulary-word" data-action="word-occurrences#toggle" data-word-occurrences-target="button" aria-expanded="false"><%= movie_word.word.text %> <span aria-hidden="true">▸</span></button>
+        <div class="word-occurrences" data-controller="word-occurrences" data-word-occurrences-url-value="<%= movie_word_occurrences_path(@presenter.movie.imdb_id, movie_word.word_id) %>" data-word-occurrences-open-value="<%= index.zero? %>">
+          <button type="button" class="vocabulary-row-toggle" data-action="word-occurrences#toggle" data-word-occurrences-target="button" aria-expanded="false">
+            <span class="vocabulary-word"><%= movie_word.word.text %> <span aria-hidden="true">▸</span></span>
+            <span class="word-frequency">У фільмі: <%= movie_word.frequency %></span>
+          </button>
           <div data-word-occurrences-target="examples" hidden></div>
         </div>
-        <span class="word-frequency">У фільмі: <%= movie_word.frequency %></span>
         <div class="word-actions">
           <%= button_to "Знаю", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "known", return_status: @presenter.status_filter }, class: "word-button", disabled: status == "known" %>
           <%= button_to "Не знаю", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "unknown", return_status: @presenter.status_filter }, class: "word-button", disabled: status == "unknown" %>

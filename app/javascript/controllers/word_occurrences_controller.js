@@ -2,13 +2,17 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["button", "examples"]
-  static values = { url: String }
+  static values = { url: String, open: Boolean }
+
+  connect() {
+    if (this.openValue && this.examplesTarget.hidden) this.toggle()
+  }
 
   async toggle() {
     const opening = this.examplesTarget.hidden
     this.examplesTarget.hidden = !opening
     this.buttonTarget.setAttribute("aria-expanded", opening)
-    this.buttonTarget.querySelector("span").textContent = opening ? "▾" : "▸"
+    this.buttonTarget.querySelector("[aria-hidden='true']").textContent = opening ? "▾" : "▸"
     if (!opening || this.examplesTarget.dataset.loaded) return
 
     this.examplesTarget.textContent = "Завантаження…"
