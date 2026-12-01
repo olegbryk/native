@@ -8,24 +8,13 @@ class MovieLemmasController < ApplicationController
 
     lemma = movie_lemma.first.lemma
     forms = movie_lemma.map { |row| row.word.text }.uniq
-    patterns = forms.to_h do |form|
-      [ form, Regexp.new("(?<![\\p{L}])#{Regexp.escape(form)}(?![\\p{L}])", Regexp::IGNORECASE) ]
-    end
-    examples_by_form = {}
-
-    movie.subtitles.to_s.split(/\r?\n\s*\r?\n/).each do |block|
-      lines = block.lines.map(&:strip).reject(&:empty?)
-      timestamp_index = lines.index { |line| line.include?("-->") }
-      next unless timestamp_index && examples_by_form.length < forms.length
-
-      text = CGI.unescapeHTML(lines.drop(timestamp_index + 1).join(" ").gsub(/<[^>]*>/, " "))
-      example = { time: lines[timestamp_index], text: text }
-      patterns.each do |form, pattern|
-        examples_by_form[form] ||= example if text.match?(pattern)
-      end
-    end
-
+    examples_by_form, matching_examples = subtitle_examples_by_form(movie, forms)
     examples = forms.filter_map { |form| examples_by_form[form] }.uniq
+    matching_examples.each do |example|
+      break if examples.length >= 3
+
+      examples << example unless examples.include?(example)
+    end
 
     render json: { word: lemma.text, terms: forms, examples: examples }
   end
@@ -43,5 +32,31 @@ class MovieLemmasController < ApplicationController
     return_status = "unseen" unless UserLemmaStatusSync::STATUSES.include?(return_status)
 
     redirect_to lemmas_movie_path(movie.imdb_id, status: return_status), notice: "Статус леми й пов’язаних форм збережено."
+  end
+
+  private
+
+  def subtitle_examples_by_form(movie, forms)
+    patterns = forms.to_h do |form|
+      [ form, Regexp.new("(?<![\\p{L}])#{Regexp.escape(form)}(?![\\p{L}])", Regexp::IGNORECASE) ]
+    end
+    examples_by_form = {}
+    matching_examples = []
+
+    movie.subtitles.to_s.split(/\r?\n\s*\r?\n/).each do |block|
+      lines = block.lines.map(&:strip).reject(&:empty?)
+      timestamp_index = lines.index { |line| line.include?("-->") }
+      next unless timestamp_index
+
+      text = CGI.unescapeHTML(lines.drop(timestamp_index + 1).join(" ").gsub(/<[^>]*>/, " "))
+      example = { time: lines[timestamp_index], text: text }
+      matched_forms = patterns.select { |_form, pattern| text.match?(pattern) }.keys
+      next if matched_forms.empty?
+
+      matching_examples << example
+      matched_forms.each { |form| examples_by_form[form] ||= example }
+    end
+
+    [ examples_by_form, matching_examples ]
   end
 end

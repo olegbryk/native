@@ -41,7 +41,7 @@ export default class extends Controller {
     const escaped = terms
       .sort((left, right) => right.length - left.length)
       .map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-    const pattern = new RegExp(escaped.join("|"), "giu")
+    const pattern = new RegExp(`(?<![\\p{L}])(?:${escaped.join("|")})(?![\\p{L}])`, "giu")
     let cursor = 0
 
     for (const match of text.matchAll(pattern)) {
