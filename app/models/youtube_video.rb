@@ -6,6 +6,8 @@ class YoutubeVideo < ApplicationRecord
 
   has_one :analysis_movie, class_name: "Movie", dependent: :destroy
 
+  before_validation :normalize_text_encoding
+
   def embed_url
     "https://www.youtube-nocookie.com/embed/#{video_id}"
   end
@@ -20,5 +22,16 @@ class YoutubeVideo < ApplicationRecord
     movie.assign_attributes(title: title, subtitles: subtitles)
     movie.save!
     movie
+  end
+
+  private
+
+  def normalize_text_encoding
+    %i[video_id title original_url thumbnail_url description].each do |attribute|
+      value = public_send(attribute)
+      next if value.nil?
+
+      public_send("#{attribute}=", value.dup.force_encoding(Encoding::UTF_8).scrub)
+    end
   end
 end

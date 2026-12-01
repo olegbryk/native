@@ -3,12 +3,17 @@ require "digest"
 class YoutubeVideosIndexPresenter
   Item = Struct.new(:video, :word_counts, :lemma_counts, :lemma_analyzed, keyword_init: true)
   STATUSES = %w[known unknown learning].freeze
+  SORTS = %w[recent unknown_count unknown_lemma_count].freeze
 
-  attr_reader :items
+  attr_reader :items, :sort, :query
 
-  def initialize(videos:, user_id: 1)
+  def initialize(videos:, params: {}, user_id: 1)
     @user_id = user_id
+    @sort = params[:sort].presence_in(SORTS)
+    @query = params[:query].to_s.strip
     @items = build_items(videos)
+    filter_items!
+    sort_items!
   end
 
   private
@@ -50,5 +55,27 @@ class YoutubeVideosIndexPresenter
 
   def empty_counts
     { "known" => 0, "unknown" => 0, "learning" => 0, "unseen" => 0 }
+  end
+
+  def filter_items!
+    return if query.blank?
+
+    @items.select! { |item| item.video.title.downcase.include?(query.downcase) }
+  end
+
+  def sort_items!
+    @items.sort_by! do |item|
+      words_total = item.word_counts.values.sum
+      recent = -item.video.created_at.to_f
+
+      case sort
+      when "unknown_count"
+        [ words_total.zero? ? 1 : 0, item.word_counts.fetch("unseen"), recent ]
+      when "unknown_lemma_count"
+        [ item.lemma_analyzed ? 0 : 1, item.lemma_counts.fetch("unseen"), recent ]
+      else
+        [ recent ]
+      end
+    end
   end
 end

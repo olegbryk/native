@@ -5,30 +5,17 @@
     <p class="flash-message" role="status"><%= flash[:alert] %></p>
   <% end %>
   <header class="movies-header">
-    <div class="movies-heading-row">
-      <div>
-        <h1>Фільми</h1>
-        <p>Вивчай англійську через улюблені фільми та серіали</p>
-      </div>
-      <%= link_to search_movies_path, class: "movies-add-button" do %>
-        <svg class="interface-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
-        Додати фільм
-      <% end %>
-    </div>
-    <div class="movies-list-toolbar">
-      <nav class="movie-queue-navigation" aria-label="Сторінки добірок">
-        <%= link_to "Нові", root_path(sort: "recent"), class: ["queue-navigation-button", ("active" if @presenter.sort == "recent")].compact.join(" ") %>
-        <%= link_to "Найменше невідомих слів", root_path(sort: "unknown_count"), class: ["queue-navigation-button", ("active" if @presenter.sort == "unknown_count")].compact.join(" ") %>
-        <%= link_to "Найменше невідомих лем", root_path(sort: "unknown_lemma_count"), class: ["queue-navigation-button", ("active" if @presenter.sort == "unknown_lemma_count")].compact.join(" ") %>
-      </nav>
-      <%= form_with url: search_movies_path, method: :get, class: "movie-search-form movie-list-search" do |form| %>
-        <div class="movie-list-search-field">
-          <svg class="interface-icon search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg>
-          <%= form.search_field :query, placeholder: "Пошук фільму...", required: true, "aria-label": "Знайти фільм за назвою" %>
-        </div>
-        <%= form.submit "Шукати" %>
-      <% end %>
-    </div>
+    <%= render "list_heading", title: "Фільми", subtitle: "Вивчай англійську через улюблені фільми та серіали" %>
+    <%= render "list_toolbar",
+      sort: @presenter.sort,
+      sort_urls: { "recent" => root_path(sort: "recent"), "unknown_count" => root_path(sort: "unknown_count"), "unknown_lemma_count" => root_path(sort: "unknown_lemma_count") },
+      search_url: search_movies_path,
+      add_url: nil,
+      search_placeholder: "Пошук фільму...",
+      search_label: "Знайти фільм за назвою",
+      search_required: true,
+      add_field_id: nil,
+      query: nil %>
   </header>
 
   <% if @presenter.items.empty? %>

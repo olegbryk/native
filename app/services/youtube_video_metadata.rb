@@ -63,7 +63,7 @@ class YoutubeVideoMetadata
     raise Unavailable, "YouTube не повернув інформацію про це відео." unless response.is_a?(Net::HTTPSuccess)
     raise Unavailable, "Відповідь YouTube завелика." if response.body.bytesize > 1_000_000
 
-    JSON.parse(response.body)
+    JSON.parse(response.body.dup.force_encoding(Encoding::UTF_8).scrub)
   end
 
   def request_description(video_id)
@@ -73,11 +73,12 @@ class YoutubeVideoMetadata
     end
     return unless response.is_a?(Net::HTTPSuccess) && response.body.bytesize <= 5_000_000
 
-    description_meta = response.body.scan(/<meta\b[^>]*>/i).find do |tag|
+    html = response.body.dup.force_encoding(Encoding::UTF_8).scrub
+    description_meta = html.scan(/<meta\b[^>]*>/i).find do |tag|
       tag.match?(/\bname=["']description["']/i)
     end
     content = description_meta&.match(/\bcontent=["']([^"']*)["']/i)&.[](1)
-    CGI.unescapeHTML(content.to_s).strip.presence
+    CGI.unescapeHTML(content.to_s).encode(Encoding::UTF_8, invalid: :replace, undef: :replace).strip.presence
   rescue SocketError, Timeout::Error, SystemCallError, IOError, OpenSSL::SSL::SSLError => error
     Rails.logger.warn("Could not fetch YouTube description for #{video_id}: #{error.message}")
     nil

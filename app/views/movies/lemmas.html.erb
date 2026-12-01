@@ -4,7 +4,7 @@
   <% if flash[:notice].present? || flash[:alert].present? %>
     <p class="flash-message" role="status"><%= flash[:notice] || flash[:alert] %></p>
   <% end %>
-  <%= link_to "← До фільму", movie_path(@movie.imdb_id), class: "back-link" %>
+  <%= link_to "← До #{@movie.youtube_video.present? ? 'відео' : 'фільму'}", (@movie.youtube_video.present? ? youtube_video_path(@movie.youtube_video) : movie_path(@movie.imdb_id)), class: "back-link" %>
   <h1>Леми <%= @movie.youtube_video.present? ? "у відео" : "у фільмі" %> «<%= @presenter.movie.title %>»</h1>
 
   <% unless @presenter.analysis_current? %>
@@ -34,7 +34,7 @@
             <div class="word-occurrences lemma-occurrences" data-controller="word-occurrences" data-word-occurrences-url-value="<%= movie_lemma_occurrences_path(@presenter.movie.imdb_id, group[:lemma].id) %>" data-word-occurrences-open-value="<%= index.zero? %>">
               <button type="button" class="lemma-main lemma-toggle" data-action="word-occurrences#toggle" data-word-occurrences-target="button" aria-expanded="false">
                 <span class="lemma-text"><%= group[:lemma].text %> <span aria-hidden="true">▸</span></span>
-                <span class="lemma-frequency">У фільмі: <%= group[:frequency] %></span>
+                <span class="lemma-frequency">У <%= @movie.youtube_video.present? ? "відео" : "фільмі" %>: <%= group[:frequency] %></span>
               </button>
               <div data-word-occurrences-target="examples" hidden></div>
             </div>

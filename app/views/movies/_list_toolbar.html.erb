@@ -1,0 +1,23 @@
+<div class="movies-list-toolbar">
+  <nav class="movie-queue-navigation" aria-label="Сортування списку">
+    <%= link_to "Нові", sort_urls.fetch("recent"), class: ["queue-navigation-button", ("active" if sort == "recent")].compact.join(" ") %>
+    <%= link_to "Найменше невідомих слів", sort_urls.fetch("unknown_count"), class: ["queue-navigation-button", ("active" if sort == "unknown_count")].compact.join(" ") %>
+    <%= link_to "Найменше невідомих лем", sort_urls.fetch("unknown_lemma_count"), class: ["queue-navigation-button", ("active" if sort == "unknown_lemma_count")].compact.join(" ") %>
+  </nav>
+  <% if add_url.present? %>
+    <%= form_with url: add_url, method: :post, class: "movie-search-form movie-list-search youtube-add-form" do |form| %>
+      <div class="movie-list-search-field">
+        <%= form.url_field :url, id: add_field_id, placeholder: "Посилання на відео...", required: true, autocomplete: "url", "aria-label": "Посилання на відео" %>
+      </div>
+      <%= form.submit "Додати відео", data: { turbo_submits_with: "Отримуємо субтитри й розбираємо…" } %>
+    <% end %>
+  <% elsif search_url.present? %>
+    <%= form_with url: search_url, method: :get, class: "movie-search-form movie-list-search" do |form| %>
+      <div class="movie-list-search-field">
+        <svg class="interface-icon search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg>
+        <%= form.search_field :query, value: query, placeholder: search_placeholder, required: search_required, "aria-label": search_label %>
+      </div>
+      <%= form.submit "Шукати" %>
+    <% end %>
+  <% end %>
+</div>

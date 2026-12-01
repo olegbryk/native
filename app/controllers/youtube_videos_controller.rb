@@ -3,7 +3,7 @@ require "digest"
 class YoutubeVideosController < ApplicationController
   def index
     videos = YoutubeVideo.includes(:analysis_movie).order(created_at: :desc).to_a
-    @presenter = YoutubeVideosIndexPresenter.new(videos: videos)
+    @presenter = YoutubeVideosIndexPresenter.new(videos: videos, params: params)
   end
 
   def show
@@ -29,8 +29,11 @@ class YoutubeVideosController < ApplicationController
     attributes[:description] ||= @youtube_video.description
     @youtube_video.assign_attributes(attributes)
 
+    subtitles = @youtube_video.analysis_movie&.subtitles
+    subtitles = YoutubeVideoSubtitles.new(@youtube_video.video_id).fetch if subtitles.blank?
+
     if @youtube_video.save
-      movie, result = analyze_video!(@youtube_video)
+      movie, result = analyze_video!(@youtube_video, subtitles: subtitles)
       redirect_to youtube_video_path(@youtube_video), notice: analysis_notice(result)
     else
       redirect_to youtube_videos_path, alert: @youtube_video.errors.full_messages.to_sentence
@@ -40,18 +43,23 @@ class YoutubeVideosController < ApplicationController
   rescue YoutubeVideoMetadata::Unavailable => error
     redirect_to youtube_videos_path, alert: error.message
   rescue YoutubeVideoSubtitles::Error => error
-    redirect_to youtube_video_path(@youtube_video), alert: "Відео додано, але #{error.message}"
+    redirect_to youtube_videos_path, alert: "Відео не додано: #{error.message}"
   rescue StandardError => error
     log_analysis_error(error)
-    redirect_to youtube_video_path(@youtube_video), alert: "Відео збережено, але не вдалося завершити розбір слів і лем. Спробуй ще раз."
+    if @youtube_video&.persisted?
+      redirect_to youtube_video_path(@youtube_video), alert: "Відео збережено, але не вдалося завершити розбір слів і лем. Спробуй ще раз."
+    else
+      redirect_to youtube_videos_path, alert: "Відео не додано: не вдалося підготувати субтитри для розбору."
+    end
   end
 
   private
 
-  def analyze_video!(video)
+  def analyze_video!(video, subtitles: nil)
     movie = video.analysis_movie
     if movie.nil? || movie.subtitles.blank?
-      movie = video.create_analysis_movie!(YoutubeVideoSubtitles.new(video.video_id).fetch)
+      subtitles ||= YoutubeVideoSubtitles.new(video.video_id).fetch
+      movie = video.create_analysis_movie!(subtitles)
     end
 
     current_digest = Digest::SHA256.hexdigest(movie.subtitles.to_s)

@@ -263,8 +263,6 @@ a { color: var(--purple); }
 .movies-heading-row { margin-bottom: 1.4rem; }
 .movies-heading-row h1 { margin: 0; font-size: 2rem; letter-spacing: -.035em; }
 .movies-heading-row p { margin: .1rem 0 0; color: var(--muted); font-size: .95rem; }
-.movies-add-button { display: inline-flex; align-items: center; gap: .45rem; flex: 0 0 auto; padding: .65rem 1rem; border-radius: .7rem; background: var(--purple); color: white; text-decoration: none; font-weight: 700; }
-.movies-add-button:hover { filter: brightness(1.06); }
 .interface-icon { display: block; width: 1.1rem; height: 1.1rem; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .rating-icon { display: inline-block; width: .78rem; height: .78rem; vertical-align: -.05rem; fill: #e9ad16; stroke: #e9ad16; stroke-width: 1.1; }
 .movies-list-toolbar { align-items: center; margin-bottom: 1.2rem; }
@@ -292,8 +290,11 @@ a { color: var(--purple); }
 .movie-list-search-field { display: flex; align-items: center; gap: .5rem; flex: 1; min-width: 0; padding: 0 .75rem; border: 1px solid var(--line); border-radius: 999px; background: white; }
 .movie-list-search-field:focus-within { border-color: var(--purple); box-shadow: 0 0 0 2px #6a40dc1c; }
 .movie-list-search-field .search-icon { width: .95rem; height: .95rem; color: var(--muted); }
-.movie-list-search input[type="search"] { width: 100%; min-width: 0; padding: .55rem 0; border: 0; outline: 0; background: transparent; font-size: .82rem; }
+.movie-list-search input[type="search"], .movie-list-search input[type="url"] { width: 100%; min-width: 0; padding: .55rem 0; border: 0; outline: 0; background: transparent; font-size: .82rem; }
 .movie-list-search input[type="submit"] { padding: .5rem .8rem; border-radius: 999px; font-size: .82rem; }
+.movies-list-toolbar .youtube-add-form { width: min(25rem, 42%); flex: 0 1 25rem; margin: 0; }
+.movies-list-toolbar .youtube-add-form input[type="url"] { box-sizing: border-box; flex: 1; width: 100%; min-width: 0; padding: .55rem 0; border: 0; border-radius: 0; outline: 0; background: transparent; font: inherit; font-size: .82rem; }
+.movies-list-toolbar .youtube-add-form input[type="submit"] { padding: .5rem .8rem; border-radius: 999px; font-size: .82rem; }
 
 .movie-list { display: grid; gap: .75rem; padding: 0; list-style: none; counter-reset: none; }
 .movie-card {
@@ -455,7 +456,6 @@ a { color: var(--purple); }
   .movies-page { width: calc(100% - 1rem); margin: .5rem auto; padding: .85rem; }
   .movies-heading-row, .movies-list-toolbar { align-items: stretch; flex-direction: column; }
   .movies-heading-row { gap: .75rem; }
-  .movies-add-button { align-self: flex-start; }
   .movie-list-search { width: 100%; }
   .movie-card { grid-template-columns: 2rem minmax(0, 1fr) 1rem; grid-template-areas: "number heading arrow" ". description ." ". progress progress"; gap: .45rem .55rem; padding: .75rem; }
   .movie-list > li.movie-card { padding: .75rem .9rem; }

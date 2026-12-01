@@ -1,7 +1,7 @@
 <% content_for :title, "Слова — #{@movie.title}" %>
 
 <main class="movies-page">
-  <%= link_to "← До фільму", movie_path(@movie.imdb_id), class: "back-link" %>
+  <%= link_to "← До #{@movie.youtube_video.present? ? 'відео' : 'фільму'}", (@movie.youtube_video.present? ? youtube_video_path(@movie.youtube_video) : movie_path(@movie.imdb_id)), class: "back-link" %>
   <h1>Слова <%= @movie.youtube_video.present? ? "у відео" : "у фільмі" %> «<%= @presenter.movie.title %>»</h1>
   <p>Зміна статусу слова також оновлює статус його пов’язаних лем.</p>
 

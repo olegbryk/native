@@ -1,24 +1,27 @@
 <% content_for :title, "YouTube" %>
 
 <main class="movies-page youtube-page">
-  <header class="youtube-header">
-    <div>
-      <h1>YouTube</h1>
-      <p>Додавай відео за посиланням і переглядай їх тут.</p>
-    </div>
-  </header>
-
   <% if flash[:alert].present? || flash[:notice].present? %>
     <p class="flash-message" role="status"><%= flash[:alert] || flash[:notice] %></p>
   <% end %>
 
-  <%= form_with url: youtube_videos_path, method: :post, class: "youtube-add-form" do |form| %>
-    <%= form.label :url, "Посилання на відео" %>
-    <div>
-      <%= form.url_field :url, placeholder: "https://www.youtube.com/watch?v=...", required: true, autocomplete: "url" %>
-      <%= form.submit "Додати відео", data: { turbo_submits_with: "Отримуємо субтитри й розбираємо…" } %>
-    </div>
-  <% end %>
+  <header class="movies-header">
+    <%= render "movies/list_heading", title: "YouTube", subtitle: "Додавай відео за посиланням і переглядай їх тут." %>
+    <%= render "movies/list_toolbar",
+      sort: @presenter.sort,
+      sort_urls: {
+        "recent" => youtube_videos_path(sort: "recent", query: @presenter.query.presence),
+        "unknown_count" => youtube_videos_path(sort: "unknown_count", query: @presenter.query.presence),
+        "unknown_lemma_count" => youtube_videos_path(sort: "unknown_lemma_count", query: @presenter.query.presence)
+      },
+      search_url: nil,
+      add_url: youtube_videos_path,
+      search_placeholder: nil,
+      search_label: nil,
+      search_required: false,
+      add_field_id: "youtube-video-url",
+      query: nil %>
+  </header>
 
   <% if @presenter.items.any? %>
     <ol class="movie-list youtube-movie-list">
@@ -39,6 +42,6 @@
       <% end %>
     </ol>
   <% else %>
-    <p class="youtube-empty-state">Тут з’являться додані відео.</p>
+    <p class="youtube-empty-state"><%= @presenter.query.present? ? "За цим запитом відео не знайдено." : "Тут з’являться додані відео." %></p>
   <% end %>
 </main>
