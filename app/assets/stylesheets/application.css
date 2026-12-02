@@ -556,7 +556,6 @@ a { color: var(--purple); }
 .about-how-it-works ol { display: grid; gap: .75rem; margin: 0; padding-left: 1.3rem; color: var(--muted); }
 .about-how-it-works strong { color: var(--ink); }
 .about-resources { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 1.25rem 2rem; margin-top: 1rem; padding: 1.5rem; border: 1px solid var(--line); border-radius: .9rem; background: white; }
-.about-support + .about-resources { margin-top: 2rem; }
 .about-resources h2 { margin: .25rem 0; font-size: 1.6rem; }
 .about-resources-intro { margin: .5rem 0 0; color: var(--muted); }
 .about-resource-list { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
@@ -564,10 +563,6 @@ a { color: var(--purple); }
 .about-resource-list a { font-weight: 750; }
 .about-resource-list span, .about-tmdb-attribution { color: var(--muted); font-size: .88rem; }
 .about-tmdb-attribution { grid-column: 1 / -1; margin: 0; padding-top: .8rem; border-top: 1px solid var(--line); }
-.about-support { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; padding: 1.4rem 1.5rem; border: 1px solid #d9ceff; border-radius: .9rem; background: #f7f4ff; }
-.about-support h2 { margin: .2rem 0; font-size: 1.35rem; }
-.about-support p:not(.profile-eyebrow) { margin: .3rem 0 0; color: var(--muted); }
-.about-support-badge { flex: 0 0 auto; padding: .45rem .75rem; border: 1px solid #d9ceff; border-radius: 999px; background: white; color: var(--purple); font-size: .86rem; font-weight: 700; }
 .about-footer { padding: 1.5rem .25rem .25rem; text-align: center; }
 
 @media (max-width: 760px) {
@@ -584,7 +579,6 @@ a { color: var(--purple); }
   .about-page { padding: 1rem; }
   .about-hero { padding: 1rem 0 1.5rem; }
   .about-features, .about-how-it-works, .about-resources { grid-template-columns: 1fr; }
-  .about-support { align-items: flex-start; flex-direction: column; padding: 1rem; }
   .about-how-it-works { gap: 1rem; padding: 1rem; }
   .about-actions { flex-wrap: wrap; }
   .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
