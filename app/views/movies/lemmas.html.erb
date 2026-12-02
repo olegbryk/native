@@ -18,6 +18,7 @@
     </section>
   <% else %>
     <p>A lemma’s status stays in sync with the status of its related word forms.</p>
+    <p class="keyboard-shortcut-hint">Keyboard shortcuts: <kbd>←</kbd> Known · <kbd>↑</kbd> Learn · <kbd>→</kbd> Don’t know</p>
 
     <nav class="vocabulary-status-navigation" aria-label="Filter lemmas by status">
       <% [["unseen", "Unseen"], ["known", "Known"], ["unknown", "Don't know"], ["learning", "Learning"]].each do |status, label| %>
@@ -41,8 +42,8 @@
             <p class="lemma-forms"><span>Forms:</span> <%= forms.map { |text, frequency| "#{text} (#{frequency})" }.join(", ") %></p>
             <div class="word-actions lemma-actions">
               <%= button_to "Known", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "known", return_status: @presenter.status_filter }, class: "word-button", title: ("Press ← to mark as Known" if index.zero?), disabled: status == "known" %>
+              <%= button_to "Learn", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "learning", return_status: @presenter.status_filter }, class: "word-button", title: ("Press ↑ to mark as Learn" if index.zero?), disabled: status == "learning" %>
               <%= button_to "Don't know", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "unknown", return_status: @presenter.status_filter }, class: "word-button", title: ("Press → to mark as Don't know" if index.zero?), disabled: status == "unknown" %>
-              <%= button_to "Learning", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "learning", return_status: @presenter.status_filter }, class: "word-button", title: ("Press ↑ to mark as Learning" if index.zero?), disabled: status == "learning" %>
             </div>
           </li>
         <% end %>

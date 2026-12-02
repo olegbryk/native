@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_212000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
   create_table "lemmas", force: :cascade do |t|
     t.string "text", null: false
     t.datetime "created_at", null: false
@@ -69,6 +69,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_212000) do
     t.text "description"
     t.integer "youtube_video_id"
     t.integer "user_id", null: false
+    t.string "poster_path"
     t.index ["imdb_id"], name: "index_movies_on_imdb_id", unique: true
     t.index ["user_id"], name: "index_movies_on_user_id"
     t.index ["youtube_video_id"], name: "index_movies_on_youtube_video_id", unique: true

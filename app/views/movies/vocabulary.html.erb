@@ -24,8 +24,8 @@
         </div>
         <div class="word-actions">
           <%= button_to "Known", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "known", return_status: @presenter.status_filter }, class: "word-button", title: ("Press ← to mark as Known" if index.zero?), disabled: status == "known" %>
+          <%= button_to "Learn", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "learning", return_status: @presenter.status_filter }, class: "word-button", title: ("Press ↑ to mark as Learn" if index.zero?), disabled: status == "learning" %>
           <%= button_to "Don't know", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "unknown", return_status: @presenter.status_filter }, class: "word-button", title: ("Press → to mark as Don't know" if index.zero?), disabled: status == "unknown" %>
-          <%= button_to "Learning", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "learning", return_status: @presenter.status_filter }, class: "word-button", title: ("Press ↑ to mark as Learning" if index.zero?), disabled: status == "learning" %>
         </div>
       </li>
     <% end %>

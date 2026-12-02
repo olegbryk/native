@@ -6,7 +6,10 @@
   <% end %>
 
   <header class="movies-header">
-    <%= render "movies/list_heading", title: "YouTube", subtitle: "Add videos by URL and study them here." %>
+    <div class="youtube-cinematic-banner">
+      <div class="youtube-cinematic-art" aria-hidden="true"><%= image_tag "youtube-frame-header.png", alt: "" %></div>
+      <%= render "movies/list_heading", title: "YouTube", subtitle: "Add videos by URL and study them here." %>
+    </div>
     <%= render "movies/list_toolbar",
       sort: @presenter.sort,
       sort_urls: {
@@ -24,10 +27,12 @@
 
   <% if @presenter.items.any? %>
     <ol class="movie-list youtube-movie-list">
-      <% @presenter.items.each_with_index do |item, index| %>
+      <% @presenter.items.each do |item| %>
         <% video = item.video %>
         <li class="movie-card youtube-movie-card">
-          <div class="movie-card-number"><%= @presenter.pagination.offset + index + 1 %>.</div>
+          <div class="youtube-thumbnail">
+            <%= image_tag(video.thumbnail_url.presence || asset_path("youtube-frame-header.png"), alt: "Preview for #{video.title}", loading: "lazy", decoding: "async") %>
+          </div>
           <div class="movie-card-title-block">
             <%= link_to video.title, youtube_video_path(video), class: "movie-title youtube-movie-title" %>
           <p class="movie-card-meta">YouTube <span>·</span> Added <%= l(video.created_at.to_date, format: :long) %></p>

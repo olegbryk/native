@@ -25,7 +25,7 @@ class RandomMovieQueueLoader
       batch_priority = priority || 1
       movies.each_with_index do |movie_data, index|
         movie = Movie.find_or_initialize_by(imdb_id: movie_data.fetch(:imdb_id))
-        movie.assign_attributes(movie_data.slice(:title, :year, :imdb_rating, :subtitles, :description).merge(user_id: movie.user_id || user_id))
+        movie.assign_attributes(movie_data.slice(:title, :year, :imdb_rating, :subtitles, :description, :poster_path).merge(user_id: movie.user_id || user_id))
         movie.is_new = true
         movie.save!
         MovieQueueEntry.create!(movie: movie, priority: batch_priority, position: current_batch_count + index)

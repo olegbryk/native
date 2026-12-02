@@ -13,8 +13,9 @@
       body { min-height: 100vh; margin: 0; padding: 24px; display: grid; place-items: center; background: #f7f8fc; color: var(--ink); font: 500 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
       main { width: min(100%, 760px); padding: clamp(28px, 7vw, 64px); border: 1px solid var(--line); border-radius: 28px; background: var(--surface); box-shadow: 0 18px 55px rgb(36 45 72 / 6%); text-align: center; }
       .brand { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 36px; color: var(--ink); font-size: 24px; font-weight: 800; letter-spacing: -.04em; text-decoration: none; }
-      .brand img { width: 34px; height: 34px; object-fit: cover; border-radius: 9px; }
-      .code { margin: 0; color: var(--purple); font-size: clamp(76px, 18vw, 132px); font-weight: 850; letter-spacing: -.08em; line-height: .95; }
+      .brand-logo-crop { display: block; width: 48px; height: 48px; flex: 0 0 auto; overflow: hidden; background: #fff; }
+      .brand-logo { display: block; width: 72px; height: 48px; max-width: none; margin-left: -12px; object-fit: cover; }
+      .code { width: 100%; max-width: none; margin: 0; color: var(--purple); font-size: clamp(76px, 18vw, 132px); font-weight: 850; letter-spacing: -.04em; line-height: .95; text-align: center; }
       h1 { margin: 22px 0 10px; font-size: clamp(26px, 5vw, 36px); line-height: 1.15; letter-spacing: -.04em; }
       p { max-width: 480px; margin: 0 auto; color: var(--muted); font-size: 18px; }
       a.home { display: inline-flex; min-height: 54px; align-items: center; justify-content: center; margin-top: 30px; padding: 0 24px; border-radius: 16px; background: var(--purple); color: #fff; font-weight: 750; text-decoration: none; transition: background .15s ease, transform .15s ease; }
@@ -25,7 +26,7 @@
   </head>
   <body>
     <main>
-      <a class="brand" href="/" aria-label="Native — home"><img src="/favicon-32.png" alt="">Native</a>
+      <a class="brand" href="/" aria-label="Native — home"><span class="brand-logo-crop"><img class="brand-logo" src="/native-logo.png" alt=""></span>Native</a>
       <p class="code" aria-label="Error 404">404</p>
       <h1>We couldn’t find that page</h1>
       <p>The link may be outdated or the address may contain a typo. Head back home and keep learning.</p>

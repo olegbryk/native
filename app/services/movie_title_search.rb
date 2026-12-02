@@ -20,7 +20,8 @@ class MovieTitleSearch
         title: movie["title"].presence || movie["original_title"],
         year: movie["release_date"].to_s[/\A\d{4}/],
         overview: movie["overview"],
-        rating: movie["vote_average"]
+        rating: movie["vote_average"],
+        poster_path: movie["poster_path"]
       }
     end
   end
@@ -38,6 +39,14 @@ class MovieTitleSearch
       external_source: "imdb_id", language: "en-US")
     movie = Array(result["movie_results"]).find { |candidate| candidate["original_language"] == "en" }
     movie&.dig("overview").to_s.strip.presence
+  end
+
+  def poster_path_for_imdb(imdb_id)
+    raise ApiError, "Set TMDB_API_TOKEN" if @tmdb_token.to_s.empty?
+
+    result = tmdb_get("/find/#{URI.encode_www_form_component(imdb_id)}", external_source: "imdb_id", language: "en-US")
+    movie = Array(result["movie_results"]).find { |candidate| candidate["original_language"] == "en" }
+    movie&.dig("poster_path").to_s.presence
   end
 
   def movie_data(tmdb_id)
@@ -66,7 +75,8 @@ class MovieTitleSearch
       title: movie.fetch("Title"),
       year: year,
       imdb_rating: rating,
-      description: details["overview"].to_s.strip.presence
+      description: details["overview"].to_s.strip.presence,
+      poster_path: details["poster_path"]
     }
   rescue ArgumentError, TypeError
     raise ApiError, "Invalid movie identifier."

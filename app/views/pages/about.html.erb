@@ -1,0 +1,72 @@
+<% content_for :title, "About Native — Learn English through stories" %>
+
+<main class="movies-page about-page">
+  <header class="about-hero">
+    <%= image_tag "native-logo.png", class: "about-logo", alt: "Native logo" %>
+    <p class="profile-eyebrow">About the project</p>
+    <h1>Learn English through stories you love.</h1>
+    <p class="about-lead">Native turns movies and YouTube videos into a personal English learning space, built around the words you actually hear.</p>
+    <div class="about-actions">
+      <%= link_to "Explore movies", root_path, class: "primary-action" %>
+      <%= link_to "Explore YouTube", youtube_videos_path, class: "secondary-action" %>
+    </div>
+  </header>
+
+  <section class="about-features" aria-label="How Native helps you learn">
+    <article class="about-feature-card">
+      <span class="about-feature-number">01</span>
+      <h2>Learn from real dialogue</h2>
+      <p>Study English through movie subtitles or subtitles from your favorite YouTube videos.</p>
+    </article>
+    <article class="about-feature-card">
+      <span class="about-feature-number">02</span>
+      <h2>Understand words and lemmas</h2>
+      <p>Explore the words you encounter and their lemmas, then review them in context.</p>
+    </article>
+    <article class="about-feature-card">
+      <span class="about-feature-number">03</span>
+      <h2>Keep track of your progress</h2>
+      <p>Mark vocabulary as known, unknown, or learning. Your personal profile brings your progress together.</p>
+    </article>
+  </section>
+
+  <section class="about-how-it-works">
+    <div>
+      <p class="profile-eyebrow">A simple learning loop</p>
+      <h2>Watch. Notice. Learn.</h2>
+    </div>
+    <ol>
+      <li><strong>Choose a story.</strong> Add a movie or a YouTube video with English subtitles.</li>
+      <li><strong>Explore its vocabulary.</strong> Review words and lemmas found in the subtitles.</li>
+      <li><strong>Make it yours.</strong> Update statuses as you learn and revisit your personal lists anytime.</li>
+    </ol>
+  </section>
+
+  <section class="about-support" aria-labelledby="about-support-heading">
+    <div>
+      <p class="profile-eyebrow">Help Native grow</p>
+      <h2 id="about-support-heading">Support us</h2>
+      <p>We’re working on a way for you to support the project. This space will have more soon.</p>
+    </div>
+    <span class="about-support-badge">Coming soon</span>
+  </section>
+
+  <section class="about-resources" aria-labelledby="about-resources-heading">
+    <div>
+      <p class="profile-eyebrow">Data and services</p>
+      <h2 id="about-resources-heading">Resources we use</h2>
+      <p class="about-resources-intro">Native brings together movie information and subtitles from these resources.</p>
+    </div>
+    <ul class="about-resource-list">
+      <li><strong><%= link_to "TMDB", "https://www.themoviedb.org/", target: "_blank", rel: "noopener" %></strong><span>Movie search, descriptions, and movie data.</span></li>
+      <li><strong><%= link_to "OMDb API", "https://www.omdbapi.com/", target: "_blank", rel: "noopener" %></strong><span>IMDb ratings and movie details.</span></li>
+      <li><strong><%= link_to "SubDL", "https://subdl.com/", target: "_blank", rel: "noopener" %></strong><span>English subtitles for movies.</span></li>
+      <li><strong><%= link_to "YouTube", "https://www.youtube.com/", target: "_blank", rel: "noopener" %></strong><span>Video metadata and videos added for study.</span></li>
+    </ul>
+    <p class="about-tmdb-attribution">Movie information is provided by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+  </section>
+
+  <footer class="about-footer">
+    <p>Built for curious learners who want English to feel a little more natural, one story at a time.</p>
+  </footer>
+</main>

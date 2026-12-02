@@ -5,7 +5,11 @@
     <p class="flash-message" role="status"><%= flash[:alert] %></p>
   <% end %>
   <header class="movies-header">
-    <%= render "list_heading", title: "Movies", subtitle: "Learn English through your favorite movies and TV shows" %>
+    <div class="movies-cinematic-banner">
+      <div class="movies-cinematic-art" aria-hidden="true"><%= image_tag "film-strip-header.png", alt: "" %></div>
+      <%= render "list_heading", title: "Movies", subtitle: "Learn English through your favorite movies and TV shows" %>
+      <%= link_to "＋ Add film", search_movies_path, class: "primary-action add-movie-button" %>
+    </div>
     <%= render "list_toolbar",
       sort: @presenter.sort,
       sort_urls: { "recent" => root_path(sort: "recent"), "unknown_count" => root_path(sort: "unknown_count") },
@@ -21,11 +25,17 @@
   <% if @presenter.items.empty? %>
     <p>Your list is empty. Search for a movie by title to add it.</p>
   <% else %>
-    <ol class="movie-list">
+    <ol class="movie-list poster-movie-list">
       <% @presenter.items.each_with_index do |item, index| %>
         <% movie = item.movie %>
         <li class="movie-card">
-          <div class="movie-card-number"><%= @presenter.pagination.offset + index + 1 %>.</div>
+          <div class="movie-poster">
+            <% if movie.poster_path.present? %>
+              <%= image_tag "https://image.tmdb.org/t/p/w342#{movie.poster_path}", alt: "#{movie.title} poster", loading: "lazy", decoding: "async" %>
+            <% else %>
+              <div class="movie-poster-placeholder" aria-label="Poster unavailable"><%= image_tag "native-logo.png", alt: "" %></div>
+            <% end %>
+          </div>
           <div class="movie-card-title-block">
             <div class="movie-card-heading">
               <%= link_to movie.title, movie_path(movie.imdb_id), class: "movie-title" %>

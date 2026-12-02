@@ -6,6 +6,10 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
   get "login", to: "sessions#new", as: :login
   delete "logout", to: "sessions#destroy", as: :logout
+  resource :profile, only: :show, controller: "profiles" do
+    patch "words/:word_id", action: :update_word, as: :word
+    patch "lemmas/:lemma_id", action: :update_lemma, as: :lemma
+  end
   get "/auth/:provider/callback", to: "sessions#create"
   match "/auth/failure", to: "sessions#failure", via: %i[get post]
 
@@ -14,6 +18,7 @@ Rails.application.routes.draw do
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   root "movies#index"
+  get "about", to: "pages#about", as: :about
   resources :youtube_videos, only: %i[index show create] do
     post :fetch_subtitles, on: :member
   end

@@ -1,0 +1,67 @@
+<% content_for :title, "Your profile — Native" %>
+
+<main class="movies-page profile-page">
+  <header class="profile-header">
+    <div class="profile-avatar-large" aria-hidden="true"><%= current_user.name.first.upcase %></div>
+    <div>
+      <p class="profile-eyebrow">Your account</p>
+      <h1><%= current_user.name %></h1>
+      <p class="profile-email"><%= current_user.email.presence || "Email not available" %> · Member since <%= l(current_user.created_at.to_date, format: :long) %></p>
+    </div>
+  </header>
+
+  <section class="profile-stats" aria-label="Learning statistics">
+    <article class="profile-stat profile-stat-total"><span>Words tracked</span><strong><%= @total_words %></strong><small>Across your vocabulary</small></article>
+    <article class="profile-stat"><span>Known</span><strong><%= @word_counts.fetch("known", 0) %></strong><small>Words you know</small></article>
+    <article class="profile-stat"><span>Don't know</span><strong><%= @word_counts.fetch("unknown", 0) %></strong><small>Words to revisit</small></article>
+    <article class="profile-stat"><span>Learning</span><strong><%= @word_counts.fetch("learning", 0) %></strong><small>In progress</small></article>
+  </section>
+
+  <section class="profile-progress" aria-label="Vocabulary progress">
+    <div class="profile-progress-heading"><h2>Vocabulary progress</h2><strong><%= @known_percent %>% known</strong></div>
+    <div class="progress-track progress-map profile-progress-track" role="img" aria-label="<%= @known_percent %>% known, <%= @total_words.zero? ? 0 : (@word_counts.fetch("unknown", 0) * 100.0 / @total_words).round %>% don't know, <%= @total_words.zero? ? 0 : (@word_counts.fetch("learning", 0) * 100.0 / @total_words).round %>% learning">
+      <% if @total_words.positive? %>
+        <span class="known" style="width: <%= @word_counts.fetch("known", 0) * 100.0 / @total_words %>%"></span>
+        <span class="unknown" style="width: <%= @word_counts.fetch("unknown", 0) * 100.0 / @total_words %>%"></span>
+        <span class="learning" style="width: <%= @word_counts.fetch("learning", 0) * 100.0 / @total_words %>%"></span>
+      <% else %>
+        <span class="unseen" style="width: 100%"></span>
+      <% end %>
+    </div>
+    <p><%= @word_counts.fetch("known", 0) %> known · <%= @word_counts.fetch("unknown", 0) %> don't know · <%= @word_counts.fetch("learning", 0) %> learning</p>
+    <p><%= @total_lemmas %> lemmas tracked · <%= current_user.movies.count %> movies · <%= current_user.youtube_videos.count %> videos</p>
+  </section>
+
+  <section class="profile-vocabulary">
+    <div class="profile-section-heading"><div><h2>Your vocabulary</h2><p>Update a word or lemma’s status here; related forms stay in sync.</p></div></div>
+    <nav class="profile-list-tabs" aria-label="Choose vocabulary type">
+      <%= link_to "Words", profile_path(list: "words", status: @status_filter), class: ("active" unless @list == "lemmas") %>
+      <%= link_to "Lemmas", profile_path(list: "lemmas", status: @status_filter), class: ("active" if @list == "lemmas") %>
+    </nav>
+    <nav class="vocabulary-status-navigation" aria-label="Filter your <%= @list %> by status">
+      <% [["known", "Known"], ["unknown", "Don't know"], ["learning", "Learning"]].each do |status, label| %>
+        <% counts = @list == "lemmas" ? @lemma_counts : @word_counts %>
+        <%= link_to "#{label} (#{counts.fetch(status, 0)})", profile_path(list: @list, status: status), class: ["vocabulary-status-link", ("active" if @status_filter == status)].compact.join(" ") %>
+      <% end %>
+    </nav>
+    <% if @entries.any? %>
+      <ol class="profile-word-list" data-controller="vocabulary-status-shortcuts" data-action="keydown@window->vocabulary-status-shortcuts#update">
+        <% @entries.each_with_index do |entry, index| %>
+          <% item = @list == "lemmas" ? entry.lemma : entry.word %>
+          <li class="profile-word-item">
+            <strong><%= item.text %></strong>
+            <div class="word-actions">
+              <% [["known", "Known"], ["learning", "Learn"], ["unknown", "Don't know"]].each do |status, label| %>
+                <% path = @list == "lemmas" ? lemma_profile_path(item) : word_profile_path(item) %>
+                <%= button_to label, path, method: :patch, params: { status: status, return_status: @status_filter }, class: "word-button", title: ("Press ← to mark as Known" if index.zero? && status == "known") || ("Press ↑ to mark as Learn" if index.zero? && status == "learning") || ("Press → to mark as Don't know" if index.zero? && status == "unknown"), disabled: status == @status_filter %>
+              <% end %>
+            </div>
+          </li>
+        <% end %>
+      </ol>
+    <% else %>
+      <p class="profile-empty-state">No <%= @list %> in this category yet. Mark them while studying a movie or video and they’ll appear here.</p>
+    <% end %>
+    <%= render "shared/pagination", pagination: @pagination %>
+  </section>
+</main>

@@ -27,6 +27,13 @@
           <% movie_presenter = result[:presenter] %>
           <% words = movie_presenter.word_counts %>
           <li class="movie-search-result movie-search-existing">
+            <div class="movie-search-poster">
+              <% if movie.poster_path.present? %>
+                <%= image_tag "https://image.tmdb.org/t/p/w185#{movie.poster_path}", alt: "#{movie.title} poster", loading: "lazy", decoding: "async" %>
+              <% else %>
+                <div class="movie-search-poster-placeholder" aria-label="Poster unavailable"><%= image_tag "native-logo.png", alt: "" %></div>
+              <% end %>
+            </div>
             <div>
               <h2><%= link_to movie.title, movie_path(movie.imdb_id) %> <span class="new-movie-badge">Already in Native</span></h2>
               <p><%= movie.year %> · IMDb <%= number_with_precision(movie.imdb_rating, precision: 1) %></p>
@@ -40,6 +47,13 @@
           </li>
         <% else %>
           <li class="movie-search-result">
+            <div class="movie-search-poster">
+              <% if result[:poster_path].present? %>
+                <%= image_tag "https://image.tmdb.org/t/p/w185#{result[:poster_path]}", alt: "#{result[:title]} poster", loading: "lazy", decoding: "async" %>
+              <% else %>
+                <div class="movie-search-poster-placeholder" aria-label="Poster unavailable"><%= image_tag "native-logo.png", alt: "" %></div>
+              <% end %>
+            </div>
             <div>
               <h2><%= result[:title] %></h2>
               <p><%= result[:year].presence || "Year unknown" %> · TMDB rating <%= result[:rating].present? ? number_with_precision(result[:rating], precision: 1) : "—" %></p>

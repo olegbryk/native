@@ -29,10 +29,11 @@
         <nav aria-label="Main navigation">
           <%= link_to "Movies", root_path, class: (controller_name == "movies" && action_name == "index" ? "active" : nil) %>
           <%= link_to "YouTube", youtube_videos_path, class: (controller_name == "youtube_videos" ? "active" : nil) %>
-          <%= link_to "Vocabulary", root_path, class: (controller_name == "movies" && action_name == "vocabulary" ? "active" : nil) %>
+          <%= link_to "Vocabulary", profile_path, class: ("active" if controller_name == "profiles" || (controller_name == "movies" && %w[vocabulary lemmas].include?(action_name))) %>
+          <%= link_to "About", about_path, class: ("active" if controller_name == "pages") %>
         </nav>
         <div class="account-controls">
-          <span class="profile-mark" title="<%= current_user.name %>" aria-label="Account: <%= current_user.name %>"><%= current_user.name.first.upcase %></span>
+          <%= link_to profile_path, class: "profile-mark", title: "Your profile", aria: { label: "Your profile" } do %><%= current_user.name.first.upcase %><% end %>
           <%= button_to "Sign out", logout_path, method: :delete, class: "logout-button" %>
         </div>
       <% end %>
