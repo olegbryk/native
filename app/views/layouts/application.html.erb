@@ -26,10 +26,11 @@
     <header class="app-navigation">
       <%= link_to root_path, class: "app-brand" do %><span class="brand-logo-crop"><%= image_tag "native-logo.png", class: "brand-logo", alt: "" %></span> Native<% end %>
       <% if current_user %>
+        <% youtube_study_page = controller_name == "movies" && %w[vocabulary lemmas].include?(action_name) && @movie&.youtube_video.present? %>
         <nav aria-label="Main navigation">
-          <%= link_to "Movies", root_path, class: (controller_name == "movies" && action_name == "index" ? "active" : nil) %>
-          <%= link_to "YouTube", youtube_videos_path, class: (controller_name == "youtube_videos" ? "active" : nil) %>
-          <%= link_to "Vocabulary", profile_path, class: ("active" if controller_name == "profiles" || (controller_name == "movies" && %w[vocabulary lemmas].include?(action_name))) %>
+          <%= link_to "Movies", root_path, class: ("active" if controller_name == "movies" && !youtube_study_page) %>
+          <%= link_to "YouTube", youtube_videos_path, class: ("active" if controller_name == "youtube_videos" || youtube_study_page) %>
+          <%= link_to "Vocabulary", profile_path, class: ("active" if controller_name == "profiles") %>
           <%= link_to "About", about_path, class: ("active" if controller_name == "pages") %>
         </nav>
         <div class="account-controls">
