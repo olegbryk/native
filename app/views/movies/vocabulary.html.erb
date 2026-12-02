@@ -4,6 +4,7 @@
   <%= link_to "← Back to #{@movie.youtube_video.present? ? 'video' : 'movie'}", (@movie.youtube_video.present? ? youtube_video_path(@movie.youtube_video) : movie_path(@movie.imdb_id)), class: "back-link" %>
   <h1>Words in <%= @movie.youtube_video.present? ? "video" : "movie" %> “<%= @presenter.movie.title %>”</h1>
   <p>Changing a word’s status also updates the status of its related lemmas.</p>
+  <p class="keyboard-shortcut-hint">Keyboard shortcuts: <kbd>←</kbd> Known · <kbd>↑</kbd> Learn · <kbd>→</kbd> Don’t know</p>
 
   <nav class="vocabulary-status-navigation" aria-label="Filter words by status">
     <% [["unseen", "Unseen"], ["known", "Known"], ["unknown", "Don't know"], ["learning", "Learning"]].each do |status, label| %>
