@@ -14,8 +14,8 @@ class YoutubeVideosController < ApplicationController
 
   def fetch_subtitles
     @youtube_video = YoutubeVideo.find(params[:id])
-    movie, result = analyze_video!(@youtube_video)
-    redirect_to youtube_video_path(@youtube_video), notice: analysis_notice(result)
+    analyze_video!(@youtube_video)
+    redirect_to youtube_video_path(@youtube_video)
   rescue YoutubeVideoSubtitles::Error => error
     redirect_to youtube_video_path(@youtube_video), alert: error.message
   rescue StandardError => error
@@ -34,8 +34,8 @@ class YoutubeVideosController < ApplicationController
     subtitles = YoutubeVideoSubtitles.new(@youtube_video.video_id).fetch if subtitles.blank?
 
     if @youtube_video.save
-      movie, result = analyze_video!(@youtube_video, subtitles: subtitles)
-      redirect_to youtube_video_path(@youtube_video), notice: analysis_notice(result)
+      analyze_video!(@youtube_video, subtitles: subtitles)
+      redirect_to youtube_video_path(@youtube_video)
     else
       redirect_to youtube_videos_path, alert: @youtube_video.errors.full_messages.to_sentence
     end
@@ -67,12 +67,6 @@ class YoutubeVideosController < ApplicationController
     return [ movie, nil ] if movie.lemma_analysis_digest == current_digest
 
     [ movie, MovieLemmaAnalyzer.new(movie).call ]
-  end
-
-  def analysis_notice(result)
-    return "Words and lemmas have already been analyzed." unless result
-
-    "Analysis complete: #{result[:lemma_count]} lemmas and #{result[:analyzed_occurrences]} word occurrences."
   end
 
   def log_analysis_error(error)
