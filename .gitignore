@@ -12,6 +12,7 @@ __pycache__/
 
 # Ignore all environment files.
 /.env*
+/shared/
 
 # Ignore all logfiles and tempfiles.
 /log/*
