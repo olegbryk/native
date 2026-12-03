@@ -35,6 +35,20 @@ python3 -m venv .venv
 
 The production Docker image installs the same pinned dependency automatically.
 
+## Deploy to Raspberry Pi
+
+After pushing changes to `main`, run the deploy script from the repository root
+on the Mac:
+
+```sh
+./bin/deploy
+```
+
+The script connects to `deployment-user@<server-host-or-ip>`, pulls `main`, builds the Docker
+image on the Pi, and recreates the `native-app` container. The app database and
+deployment secrets remain in the Pi's mounted `storage` and `shared`
+directories. The Pi must be reachable over SSH and have working internet/DNS.
+
 Open `http://127.0.0.1:3000/` to see the most recently saved list. On a fresh
 database, the list is empty until you press "Інші фільми". That button fetches
 10 new movies and saves them locally. Reloading the page reads the saved list
