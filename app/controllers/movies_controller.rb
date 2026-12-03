@@ -69,8 +69,8 @@ class MoviesController < ApplicationController
       return
     end
 
-    result = MovieLemmaAnalyzer.new(@movie).call
-    redirect_to lemmas_movie_path(@movie.imdb_id), notice: "Analysis complete: #{result[:lemma_count]} lemmas and #{result[:analyzed_occurrences]} word occurrences."
+    MovieLemmaAnalyzer.new(@movie).call
+    redirect_to lemmas_movie_path(@movie.imdb_id)
   rescue StandardError => error
     Rails.logger.error("Lemma analysis failed for movie #{@movie&.id}: #{error.class}: #{error.message}")
     redirect_to movie_path(params[:id]), alert: "Couldn't analyze lemmas: #{error.message}"
