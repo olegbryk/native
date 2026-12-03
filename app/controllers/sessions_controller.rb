@@ -10,7 +10,7 @@ class SessionsController < ApplicationController
     destination = session.delete(:return_to)
     reset_session
     session[:user_id] = user.id
-    redirect_to internal_path_or_root(destination), notice: "Welcome, #{user.name}!"
+    redirect_to internal_path_or_root(destination)
   rescue User::GoogleAuthenticationError, ActiveRecord::RecordInvalid => error
     redirect_to login_path, alert: error.message
   end
