@@ -17,7 +17,7 @@ class SessionsController < ApplicationController
 
   def destroy
     reset_session
-    redirect_to login_path, notice: "You have signed out."
+    redirect_to login_path
   end
 
   def failure
