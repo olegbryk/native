@@ -1,6 +1,6 @@
 <% content_for :title, "Words — #{@movie.title}" %>
 
-<main class="movies-page">
+<main class="movies-page" data-controller="vocabulary-status" data-action="submit->vocabulary-status#submit">
   <%= link_to "← Back to #{@movie.youtube_video.present? ? 'video' : 'movie'}", (@movie.youtube_video.present? ? youtube_video_path(@movie.youtube_video) : movie_path(@movie.imdb_id)), class: "back-link" %>
   <h1>Words in <%= @movie.youtube_video.present? ? "video" : "movie" %> “<%= @presenter.movie.title %>”</h1>
   <p>Changing a word’s status also updates the status of its related lemmas.</p>
@@ -8,11 +8,13 @@
 
   <nav class="vocabulary-status-navigation" aria-label="Filter words by status">
     <% [["unseen", "Unseen"], ["known", "Known"], ["unknown", "Don't know"], ["learning", "Learning"]].each do |status, label| %>
-      <%= link_to "#{label} (#{@presenter.word_counts[status]})", vocabulary_movie_path(@presenter.movie.imdb_id, status: status), class: ["vocabulary-status-link", ("active" if @presenter.status_filter == status)].compact.join(" ") %>
+      <%= link_to vocabulary_movie_path(@presenter.movie.imdb_id, status: status), class: ["vocabulary-status-link", ("active" if @presenter.status_filter == status)].compact.join(" "), data: { vocabulary_status_target: "filter", status: status } do %>
+        <%= label %> (<span data-vocabulary-status-target="count"><%= @presenter.word_counts[status] %></span>)
+      <% end %>
     <% end %>
   </nav>
 
-  <ol class="vocabulary-list" data-controller="vocabulary-status-shortcuts" data-action="keydown@window->vocabulary-status-shortcuts#update">
+  <ol class="vocabulary-list" data-vocabulary-status-target="list" data-controller="vocabulary-status-shortcuts" data-action="keydown@window->vocabulary-status-shortcuts#update">
     <% @presenter.words.each_with_index do |movie_word, index| %>
       <% status = @presenter.statuses[movie_word.word_id] || "unseen" %>
       <li class="vocabulary-item">
@@ -24,14 +26,13 @@
           <div data-word-occurrences-target="examples" hidden></div>
         </div>
         <div class="word-actions">
-          <%= button_to "Known", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "known", return_status: @presenter.status_filter }, class: "word-button", title: ("Press ← to mark as Known" if index.zero?), disabled: status == "known" %>
-          <%= button_to "Learn", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "learning", return_status: @presenter.status_filter }, class: "word-button", title: ("Press ↑ to mark as Learn" if index.zero?), disabled: status == "learning" %>
-          <%= button_to "Don't know", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "unknown", return_status: @presenter.status_filter }, class: "word-button", title: ("Press → to mark as Don't know" if index.zero?), disabled: status == "unknown" %>
+          <%= button_to "Known", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "known", return_status: @presenter.status_filter }, class: "word-button", title: ("Press ← to mark as Known" if index.zero?), disabled: status == "known", form: { data: { turbo: false } } %>
+          <%= button_to "Learn", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "learning", return_status: @presenter.status_filter }, class: "word-button", title: ("Press ↑ to mark as Learn" if index.zero?), disabled: status == "learning", form: { data: { turbo: false } } %>
+          <%= button_to "Don't know", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "unknown", return_status: @presenter.status_filter }, class: "word-button", title: ("Press → to mark as Don't know" if index.zero?), disabled: status == "unknown", form: { data: { turbo: false } } %>
         </div>
       </li>
     <% end %>
   </ol>
-  <% if @presenter.words.empty? %>
-    <p>There are no words in this category yet.</p>
-  <% end %>
+  <p data-vocabulary-status-target="emptyMessage" <%= "hidden" unless @presenter.words.empty? %>>There are no words in this category yet.</p>
+  <p class="visually-hidden" role="status" aria-live="polite" data-vocabulary-status-target="announcement"></p>
 </main>

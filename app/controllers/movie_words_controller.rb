@@ -29,6 +29,15 @@ class MovieWordsController < ApplicationController
     UserMovieActivity.record!(user_id: current_user.id, movie_id: movie.id)
     return_status = params[:return_status].presence
     return_status = "unseen" unless %w[unseen known unknown learning].include?(return_status)
-    redirect_to vocabulary_movie_path(movie.imdb_id, status: return_status)
+
+    if request.format.json?
+      counts = { "unseen" => movie.movie_words.count, "known" => 0, "unknown" => 0, "learning" => 0 }
+      UserWord.where(user_id: current_user.id, word_id: movie.movie_words.select(:word_id)).group(:status).count
+        .each { |word_status, count| counts[word_status] = count }
+      counts["unseen"] -= %w[known unknown learning].sum { |word_status| counts.fetch(word_status) }
+      render json: { counts: counts }
+    else
+      redirect_to vocabulary_movie_path(movie.imdb_id, status: return_status)
+    end
   end
 end

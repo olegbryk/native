@@ -32,7 +32,16 @@ class MovieLemmasController < ApplicationController
     return_status = params[:return_status].presence
     return_status = "unseen" unless UserLemmaStatusSync::STATUSES.include?(return_status)
 
-    redirect_to lemmas_movie_path(movie.imdb_id, status: return_status)
+    if request.format.json?
+      lemma_ids = movie.movie_lemma_words.select(:lemma_id).distinct
+      counts = UserLemmaStatusSync::STATUSES.index_with(0)
+      UserLemma.where(user_id: current_user.id, lemma_id: lemma_ids).group(:status).count
+        .each { |lemma_status, count| counts[lemma_status] = count }
+      counts["unseen"] = lemma_ids.count - %w[known unknown learning].sum { |lemma_status| counts.fetch(lemma_status) }
+      render json: { counts: counts }
+    else
+      redirect_to lemmas_movie_path(movie.imdb_id, status: return_status)
+    end
   end
 
   private
