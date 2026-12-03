@@ -14,5 +14,6 @@ if client_id && client_secret
     127.0.0.1
     nonterminally-thermotropic-janie.ngrok-free.dev
     babf-45-89-89-208.ngrok-free.app
+    photoelastic-extollingly-lorelai.ngrok-free.dev
   ]
 end
