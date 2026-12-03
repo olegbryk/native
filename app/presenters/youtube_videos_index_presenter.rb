@@ -1,9 +1,9 @@
 require "digest"
 
 class YoutubeVideosIndexPresenter
-  Item = Struct.new(:video, :word_counts, :lemma_counts, :lemma_analyzed, keyword_init: true)
+  Item = Struct.new(:video, :word_counts, :lemma_counts, :lemma_analyzed, :last_studied_at, keyword_init: true)
   STATUSES = %w[known unknown learning].freeze
-  SORTS = %w[recent unknown_count].freeze
+  SORTS = %w[recent recent_studied unknown_count].freeze
   PER_PAGE = 50
 
   attr_reader :items, :sort, :query, :pagination
@@ -24,6 +24,7 @@ class YoutubeVideosIndexPresenter
   def build_items(videos)
     movies = videos.filter_map(&:analysis_movie)
     movie_ids = movies.map(&:id)
+    activity_dates = UserMovieActivity.where(user_id: @user_id, movie_id: movie_ids).pluck(:movie_id, :last_studied_at).to_h
     word_totals = MovieWord.where(movie_id: movie_ids).group(:movie_id).count
     word_statuses = UserWord.joins(word: :movie_words)
       .where(user_id: @user_id, movie_words: { movie_id: movie_ids })
@@ -39,13 +40,14 @@ class YoutubeVideosIndexPresenter
 
     videos.map do |video|
       movie = video.analysis_movie
-      next Item.new(video: video, word_counts: empty_counts, lemma_counts: empty_counts, lemma_analyzed: false) unless movie
+      next Item.new(video: video, word_counts: empty_counts, lemma_counts: empty_counts, lemma_analyzed: false, last_studied_at: nil) unless movie
 
       Item.new(
         video: video,
         word_counts: status_counts(word_statuses, movie.id, word_totals.fetch(movie.id, 0)),
         lemma_counts: status_counts(lemma_statuses, movie.id, lemma_totals.fetch(movie.id, 0)),
-        lemma_analyzed: analyzed_movie_ids.include?(movie.id)
+        lemma_analyzed: analyzed_movie_ids.include?(movie.id),
+        last_studied_at: activity_dates[movie.id]
       )
     end
   end
@@ -61,6 +63,7 @@ class YoutubeVideosIndexPresenter
   end
 
   def filter_items!
+    @items.select! { |item| item.last_studied_at.present? } if sort == "recent_studied"
     return if query.blank?
 
     @items.select! { |item| item.video.title.downcase.include?(query.downcase) }
@@ -74,6 +77,8 @@ class YoutubeVideosIndexPresenter
       case sort
       when "unknown_count"
         [ words_total.zero? ? 1 : 0, item.word_counts.fetch("unseen"), recent ]
+      when "recent_studied"
+        [ -item.last_studied_at.to_f, recent ]
       else
         [ recent ]
       end

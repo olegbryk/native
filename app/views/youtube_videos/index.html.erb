@@ -14,6 +14,7 @@
       sort: @presenter.sort,
       sort_urls: {
         "recent" => youtube_videos_path(sort: "recent", query: @presenter.query.presence),
+        "recent_studied" => youtube_videos_path(sort: "recent_studied", query: @presenter.query.presence),
         "unknown_count" => youtube_videos_path(sort: "unknown_count", query: @presenter.query.presence),
       },
       search_url: nil,
@@ -35,7 +36,7 @@
           </div>
           <div class="movie-card-title-block">
             <%= link_to video.title, youtube_video_path(video), class: "movie-title youtube-movie-title" %>
-          <p class="movie-card-meta">YouTube <span>·</span> Added <%= l(video.created_at.to_date, format: :long) %></p>
+          <p class="movie-card-meta">YouTube <span>·</span> <% if item.last_studied_at %>Studied <%= l(item.last_studied_at.to_date, format: :short) %><% else %>Added <%= l(video.created_at.to_date, format: :long) %><% end %></p>
           </div>
           <p class="movie-description youtube-movie-status"><%= video.description.presence || (video.analysis_movie.present? ? "Subtitles fetched · words are ready to study" : "Video description unavailable · subtitles not fetched yet") %></p>
           <%= link_to youtube_video_path(video), class: "movie-card-arrow", aria: { label: "Open #{video.title}" } do %>

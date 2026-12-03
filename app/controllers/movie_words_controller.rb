@@ -26,6 +26,7 @@ class MovieWordsController < ApplicationController
     raise ActionController::BadRequest unless %w[known unknown learning].include?(status)
 
     UserLemmaStatusSync.update_word!(user_id: current_user.id, word_id: word_id, status: status)
+    UserMovieActivity.record!(user_id: current_user.id, movie_id: movie.id)
     return_status = params[:return_status].presence
     return_status = "unseen" unless %w[unseen known unknown learning].include?(return_status)
     redirect_to vocabulary_movie_path(movie.imdb_id, status: return_status)

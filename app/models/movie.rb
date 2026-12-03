@@ -3,6 +3,7 @@ class Movie < ApplicationRecord
   has_many :movie_queue_entries, dependent: :destroy
   has_many :movie_words, dependent: :destroy
   has_many :movie_lemma_words, dependent: :destroy
+  has_many :user_movie_activities, dependent: :destroy
   has_many :words, through: :movie_words
   has_many :lemmas, through: :movie_lemma_words
   belongs_to :youtube_video, optional: true

@@ -1,6 +1,7 @@
 <div class="movies-list-toolbar">
   <nav class="movie-queue-navigation" aria-label="Sort list">
     <%= link_to "Recently added", sort_urls.fetch("recent"), class: ["queue-navigation-button", ("active" if sort == "recent")].compact.join(" ") %>
+    <%= link_to "Recently studied", sort_urls.fetch("recent_studied"), class: ["queue-navigation-button", ("active" if sort == "recent_studied")].compact.join(" ") %>
     <%= link_to "Fewest unknown words", sort_urls.fetch("unknown_count"), class: ["queue-navigation-button", ("active" if sort == "unknown_count")].compact.join(" ") %>
   </nav>
   <% if add_url.present? %>

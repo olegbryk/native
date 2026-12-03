@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_130000) do
   create_table "lemmas", force: :cascade do |t|
     t.string "text", null: false
     t.datetime "created_at", null: false
@@ -87,6 +87,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
     t.check_constraint "status IN ('unseen', 'known', 'unknown', 'learning')", name: "user_lemmas_valid_status"
   end
 
+  create_table "user_movie_activities", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "movie_id", null: false
+    t.datetime "last_studied_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["movie_id"], name: "index_user_movie_activities_on_movie_id"
+    t.index ["user_id", "movie_id"], name: "index_user_movie_activities_on_user_id_and_movie_id", unique: true
+    t.index ["user_id"], name: "index_user_movie_activities_on_user_id"
+  end
+
   create_table "user_words", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "word_id", null: false
@@ -151,6 +162,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
   add_foreign_key "movies", "youtube_videos"
   add_foreign_key "user_lemmas", "lemmas"
   add_foreign_key "user_lemmas", "users"
+  add_foreign_key "user_movie_activities", "movies"
+  add_foreign_key "user_movie_activities", "users"
   add_foreign_key "user_words", "users"
   add_foreign_key "user_words", "words"
   add_foreign_key "word_lemmas", "lemmas"

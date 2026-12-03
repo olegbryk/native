@@ -12,7 +12,7 @@
     </div>
     <%= render "list_toolbar",
       sort: @presenter.sort,
-      sort_urls: { "recent" => root_path(sort: "recent"), "unknown_count" => root_path(sort: "unknown_count") },
+      sort_urls: { "recent" => root_path(sort: "recent"), "recent_studied" => root_path(sort: "recent_studied"), "unknown_count" => root_path(sort: "unknown_count") },
       search_url: search_movies_path,
       add_url: nil,
       search_placeholder: "Search movies...",
@@ -41,7 +41,7 @@
               <%= link_to movie.title, movie_path(movie.imdb_id), class: "movie-title" %>
               <% if movie.is_new? %><span class="new-movie-badge">New</span><% end %>
             </div>
-            <p class="movie-card-meta"><%= movie.year %> <span>·</span> IMDb <svg class="interface-icon rating-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9L12 3Z" /></svg> <%= number_with_precision(movie.imdb_rating, precision: 1) %></p>
+            <p class="movie-card-meta"><%= movie.year %> <span>·</span> IMDb <svg class="interface-icon rating-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9L12 3Z" /></svg> <%= number_with_precision(movie.imdb_rating, precision: 1) %><% if item.last_studied_at %> <span>·</span> Studied <%= l(item.last_studied_at.to_date, format: :short) %><% end %></p>
           </div>
           <% if movie.description.present? %><p class="movie-description"><%= movie.description %></p><% end %>
           <%= link_to movie_path(movie.imdb_id), class: "movie-card-arrow", aria: { label: "Open #{movie.title}" } do %>
