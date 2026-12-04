@@ -1,4 +1,5 @@
-<% content_for :title, "Movies for learning English" %>
+<% content_for :title, "Learn English with Movies and TV Shows | Native" %>
+<% content_for :meta_description, "Study English words from movie subtitles before you watch. Browse films, explore descriptions, and build vocabulary with Native." %>
 
 <main class="movies-page">
   <% if flash[:alert].present? %>
@@ -8,7 +9,7 @@
     <div class="movies-cinematic-banner">
       <div class="movies-cinematic-art" aria-hidden="true"><%= image_tag "film-strip-header.png", alt: "" %></div>
       <%= render "list_heading", title: "Movies", subtitle: "Learn English through your favorite movies and TV shows" %>
-      <%= link_to "＋ Add film", search_movies_path, class: "primary-action add-movie-button" %>
+      <%= link_to(current_user ? "＋ Add film" : "Sign in to add a film", search_movies_path, class: "primary-action add-movie-button") %>
     </div>
     <%= render "list_toolbar",
       sort: @presenter.sort,

@@ -1,4 +1,6 @@
-<% content_for :title, @youtube_video.title %>
+<% content_for :title, "#{@youtube_video.title} | Learn English with Native" %>
+<% video_seo_description = @youtube_video.description.presence || "Study English vocabulary from the captions of #{@youtube_video.title} before you watch." %>
+<% content_for :meta_description, truncate(video_seo_description, length: 155) %>
 
 <main class="movies-page youtube-page">
   <% if flash[:notice].present? || flash[:alert].present? %>
@@ -10,7 +12,9 @@
   <section class="movie-detail-card youtube-detail-card">
     <h1><%= @youtube_video.title %></h1>
     <p class="movie-meta">YouTube · Added <%= l(@youtube_video.created_at.to_date, format: :long) %> · ID: <%= @youtube_video.video_id %></p>
+    <% if @youtube_video.description.present? %><p class="movie-detail-description"><%= @youtube_video.description %></p><% end %>
 
+    <% if current_user %>
     <% if @analysis_presenter %>
       <% word_counts = @analysis_presenter.word_counts %>
       <% word_progress = word_counts[:total].zero? ? 0 : (word_counts[:known] * 100.0 / word_counts[:total]).round(1) %>
@@ -54,6 +58,13 @@
       <section class="youtube-analysis-actions" aria-label="Video analysis">
         <p>Fetch English subtitles to study words and lemmas just like you do with movies.</p>
         <%= button_to "Fetch subtitles and analyze", fetch_subtitles_youtube_video_path(@youtube_video), method: :post, class: "primary-action", data: { turbo_submits_with: "Fetching subtitles…" } %>
+      </section>
+    <% end %>
+    <% else %>
+      <section class="youtube-analysis-actions" aria-label="Study this video">
+        <h2>Learn the words before you watch</h2>
+        <p>Sign in to study vocabulary from this video's captions and track your progress.</p>
+        <%= link_to "Sign in to study vocabulary", login_path(return_to: youtube_video_path(@youtube_video)), class: "primary-action" %>
       </section>
     <% end %>
 

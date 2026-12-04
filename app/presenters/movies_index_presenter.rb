@@ -13,7 +13,7 @@ class MoviesIndexPresenter
 
   def initialize(params:, user_id:)
     @user_id = user_id
-    @sort = params[:sort].presence_in(SORTS)
+    @sort = @user_id ? params[:sort].presence_in(SORTS) : "recent"
     entries = MovieQueueEntry.includes(:movie).order(priority: :desc, position: :asc).to_a
 
     @items = build_items(entries)
@@ -25,6 +25,8 @@ class MoviesIndexPresenter
   private
 
   def build_items(entries)
+    return entries.map { |entry| Item.new(entry: entry, word_counts: nil, lemma_counts: nil, lemma_analyzed: false, last_studied_at: nil) } unless @user_id
+
     movie_ids = entries.map(&:movie_id)
     activity_dates = UserMovieActivity.where(user_id: @user_id, movie_id: movie_ids).pluck(:movie_id, :last_studied_at).to_h
     word_totals = MovieWord.where(movie_id: movie_ids).group(:movie_id).count

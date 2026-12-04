@@ -2,7 +2,11 @@ class SessionsController < ApplicationController
   skip_before_action :authenticate_user!, only: %i[new create failure]
 
   def new
-    redirect_to root_path if current_user
+    if current_user
+      redirect_to root_path
+    elsif params[:return_to].present?
+      session[:return_to] = internal_path_or_root(params[:return_to])
+    end
   end
 
   def create

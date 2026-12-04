@@ -1,8 +1,9 @@
 class MoviesController < ApplicationController
+  skip_before_action :authenticate_user!, only: %i[index show]
   rescue_from SubdlSubtitles::ApiError, with: :api_unavailable
 
   def index
-    @presenter = MoviesIndexPresenter.new(params: params, user_id: current_user.id)
+    @presenter = MoviesIndexPresenter.new(params: params, user_id: current_user&.id)
   end
 
   def search
@@ -39,7 +40,7 @@ class MoviesController < ApplicationController
   def show
     @movie = Movie.find_by!(imdb_id: params[:id])
     begin
-      unless @movie.subtitles.present?
+      if current_user && @movie.subtitles.blank?
         subtitles = SubdlSubtitles.fetch(@movie.imdb_id)
         @movie.update!(subtitles: subtitles) if subtitles
       end
@@ -49,7 +50,7 @@ class MoviesController < ApplicationController
       Rails.logger.warn("Subtitle download failed for movie #{@movie.id}: #{error.message}")
       @subtitle_error = true
     end
-    @presenter = MovieShowPresenter.new(@movie, user_id: current_user.id)
+    @presenter = MovieShowPresenter.new(@movie, user_id: current_user.id) if current_user
   end
 
   def vocabulary

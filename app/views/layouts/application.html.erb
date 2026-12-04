@@ -46,6 +46,11 @@
           <%= button_to "Sign out", logout_path, method: :delete, class: "logout-button" %>
         </div>
       <% else %>
+        <nav aria-label="Main navigation">
+          <%= link_to "Movies", root_path, class: ("active" if controller_name == "movies" && %w[index show].include?(action_name)) %>
+          <%= link_to "YouTube", youtube_videos_path, class: ("active" if controller_name == "youtube_videos" && %w[index show].include?(action_name)) %>
+          <%= link_to "About", about_path, class: ("active" if controller_name == "pages" && action_name == "about") %>
+        </nav>
         <%= link_to "Sign in", login_path, class: "login-navigation-link" %>
       <% end %>
     </header>

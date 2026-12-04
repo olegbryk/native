@@ -10,7 +10,7 @@ class YoutubeVideosIndexPresenter
 
   def initialize(videos:, params: {}, user_id:)
     @user_id = user_id
-    @sort = params[:sort].presence_in(SORTS)
+    @sort = @user_id ? params[:sort].presence_in(SORTS) : "recent"
     @query = params[:query].to_s.strip
     @items = build_items(videos)
     filter_items!
@@ -22,6 +22,8 @@ class YoutubeVideosIndexPresenter
   private
 
   def build_items(videos)
+    return videos.map { |video| Item.new(video: video, word_counts: nil, lemma_counts: nil, lemma_analyzed: false, last_studied_at: nil) } unless @user_id
+
     movies = videos.filter_map(&:analysis_movie)
     movie_ids = movies.map(&:id)
     activity_dates = UserMovieActivity.where(user_id: @user_id, movie_id: movie_ids).pluck(:movie_id, :last_studied_at).to_h
@@ -73,9 +75,11 @@ class YoutubeVideosIndexPresenter
 
   def sort_items!
     @items.sort_by! do |item|
-      words_total = item.word_counts.values.sum
       recent = -item.video.created_at.to_f
 
+      next recent unless @user_id
+
+      words_total = item.word_counts.values.sum
       case sort
       when "unknown_count"
         [ words_total.zero? ? 1 : 0, words_total - item.word_counts.fetch("known"), recent ]

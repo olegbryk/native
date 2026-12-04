@@ -1,15 +1,17 @@
 require "digest"
 
 class YoutubeVideosController < ApplicationController
+  skip_before_action :authenticate_user!, only: %i[index show]
+
   def index
     videos = YoutubeVideo.includes(:analysis_movie).order(created_at: :desc).to_a
-    @presenter = YoutubeVideosIndexPresenter.new(videos: videos, params: params, user_id: current_user.id)
+    @presenter = YoutubeVideosIndexPresenter.new(videos: videos, params: params, user_id: current_user&.id)
   end
 
   def show
     @youtube_video = YoutubeVideo.find(params[:id])
     @analysis_movie = @youtube_video.analysis_movie
-    @analysis_presenter = MovieShowPresenter.new(@analysis_movie, user_id: current_user.id) if @analysis_movie
+    @analysis_presenter = MovieShowPresenter.new(@analysis_movie, user_id: current_user.id) if current_user && @analysis_movie
   end
 
   def fetch_subtitles
