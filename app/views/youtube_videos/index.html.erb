@@ -30,20 +30,20 @@
     <ol class="movie-list youtube-movie-list">
       <% @presenter.items.each do |item| %>
         <% video = item.video %>
-        <li class="movie-card youtube-movie-card">
-          <div class="youtube-thumbnail">
-            <%= image_tag(video.thumbnail_url.presence || asset_path("youtube-frame-header.png"), alt: "Preview for #{video.title}", loading: "lazy", decoding: "async") %>
-          </div>
-          <div class="movie-card-title-block">
-            <%= link_to video.title, youtube_video_path(video), class: "movie-title youtube-movie-title" %>
-          <p class="movie-card-meta">YouTube <span>·</span> <% if item.last_studied_at %>Studied <%= l(item.last_studied_at.to_date, format: :short) %><% else %>Added <%= l(video.created_at.to_date, format: :long) %><% end %></p>
-          </div>
-          <p class="movie-description youtube-movie-status"><%= video.description.presence || (video.analysis_movie.present? ? "Subtitles fetched · words are ready to study" : "Video description unavailable · subtitles not fetched yet") %></p>
-          <%= link_to youtube_video_path(video), class: "movie-card-arrow", aria: { label: "Open #{video.title}" } do %>
-            <svg class="interface-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" /></svg>
-          <% end %>
-          <%= render "movies/card_progress", word_counts: item.word_counts, lemma_counts: item.lemma_counts, lemma_analyzed: item.lemma_analyzed %>
-        </li>
+        <% description = video.description.presence || (video.analysis_movie.present? ? "Subtitles fetched · words are ready to study" : "Video description unavailable · subtitles not fetched yet") %>
+        <% meta_note = item.last_studied_at ? "Studied #{l(item.last_studied_at.to_date, format: :short)}" : "Added #{l(video.created_at.to_date, format: :long)}" %>
+        <%= render "shared/media_card",
+          title: video.title,
+          title_path: youtube_video_path(video),
+          poster_url: (video.thumbnail_url.presence || asset_path("youtube-frame-header.png")),
+          poster_alt: "Preview for #{video.title}",
+          meta_source: "YouTube",
+          meta_note: meta_note,
+          description: description,
+          word_counts: item.word_counts,
+          card_class: "movie-listing-card",
+          action_path: youtube_video_path(video),
+          action_label: "Open #{video.title}" %>
       <% end %>
     </ol>
     <%= render "shared/pagination", pagination: @presenter.pagination %>

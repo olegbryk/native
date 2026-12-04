@@ -26,29 +26,22 @@
     <p>Your list is empty. Search for a movie by title to add it.</p>
   <% else %>
     <ol class="movie-list poster-movie-list">
-      <% @presenter.items.each_with_index do |item, index| %>
+      <% @presenter.items.each do |item| %>
         <% movie = item.movie %>
-        <li class="movie-card">
-          <div class="movie-poster">
-            <% if movie.poster_path.present? %>
-              <%= image_tag "https://image.tmdb.org/t/p/w342#{movie.poster_path}", alt: "#{movie.title} poster", loading: "lazy", decoding: "async" %>
-            <% else %>
-              <div class="movie-poster-placeholder" aria-label="Poster unavailable"><%= image_tag "native-logo.png", alt: "" %></div>
-            <% end %>
-          </div>
-          <div class="movie-card-title-block">
-            <div class="movie-card-heading">
-              <%= link_to movie.title, movie_path(movie.imdb_id), class: "movie-title" %>
-              <% if movie.is_new? %><span class="new-movie-badge">New</span><% end %>
-            </div>
-            <p class="movie-card-meta"><%= movie.year %> <span>·</span> IMDb <svg class="interface-icon rating-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9L12 3Z" /></svg> <%= number_with_precision(movie.imdb_rating, precision: 1) %><% if item.last_studied_at %> <span>·</span> Studied <%= l(item.last_studied_at.to_date, format: :short) %><% end %></p>
-          </div>
-          <% if movie.description.present? %><p class="movie-description"><%= movie.description %></p><% end %>
-          <%= link_to movie_path(movie.imdb_id), class: "movie-card-arrow", aria: { label: "Open #{movie.title}" } do %>
-            <svg class="interface-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" /></svg>
-          <% end %>
-          <%= render "card_progress", word_counts: item.word_counts, lemma_counts: item.lemma_counts, lemma_analyzed: item.lemma_analyzed %>
-        </li>
+        <%= render "shared/media_card",
+          title: movie.title,
+          title_path: movie_path(movie.imdb_id),
+          poster_url: ("https://image.tmdb.org/t/p/w342#{movie.poster_path}" if movie.poster_path.present?),
+          year: movie.year,
+          meta_source: ("IMDb" if movie.imdb_rating.present?),
+          rating: movie.imdb_rating,
+          meta_note: ("Studied #{l(item.last_studied_at.to_date, format: :short)}" if item.last_studied_at),
+          badge: ("New" if movie.is_new?),
+          description: movie.description,
+          word_counts: item.word_counts,
+          card_class: "movie-listing-card",
+          action_path: movie_path(movie.imdb_id),
+          action_label: "Open #{movie.title}" %>
       <% end %>
     </ol>
     <%= render "shared/pagination", pagination: @presenter.pagination %>

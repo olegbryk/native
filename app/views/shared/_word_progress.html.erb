@@ -1,0 +1,21 @@
+<% total = word_counts[:total] || word_counts.values.sum %>
+<% known = word_counts[:known] || word_counts.fetch("known", 0) %>
+<% unknown = word_counts[:unknown] || word_counts.fetch("unknown", 0) %>
+<% learning = word_counts[:learning] || word_counts.fetch("learning", 0) %>
+<% unseen = word_counts[:unseen] || word_counts.fetch("unseen", 0) %>
+<div class="movie-search-progress-group">
+  <div class="movie-search-word-progress" role="img" aria-label="Words: <%= known %> of <%= total %> known">
+    <span class="movie-progress-label"><svg class="interface-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H20v17H7.5A3.5 3.5 0 0 0 4 22V5.5Z" /><path d="M4 6v16M8 6h8" /></svg>Words</span>
+    <span class="movie-progress-total"><%= number_with_delimiter(total) %></span>
+    <div class="progress-track progress-map" aria-hidden="true">
+      <% if total.positive? %>
+        <span class="known" style="width: <%= known * 100.0 / total %>%"></span>
+        <span class="unknown" style="width: <%= unknown * 100.0 / total %>%"></span>
+        <span class="learning" style="width: <%= learning * 100.0 / total %>%"></span>
+        <span class="unseen" style="width: <%= unseen * 100.0 / total %>%"></span>
+      <% end %>
+    </div>
+    <strong><%= total.zero? ? "0" : (known * 100.0 / total).round(1) %>%</strong>
+  </div>
+  <p class="movie-search-word-statuses">Known <%= known %> · Don't know <%= unknown %> · Learning <%= learning %> · Unseen <%= unseen %></p>
+</div>

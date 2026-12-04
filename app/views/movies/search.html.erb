@@ -30,70 +30,32 @@
       <% @search_results.each do |result| %>
         <% if result[:movie].present? %>
           <% movie = result[:movie] %>
-          <% movie_presenter = result[:presenter] %>
-          <% words = movie_presenter.word_counts %>
-          <li class="movie-search-result movie-search-existing">
-            <div class="movie-search-poster">
-              <% if movie.poster_path.present? %>
-                <%= image_tag "https://image.tmdb.org/t/p/w185#{movie.poster_path}", alt: "#{movie.title} poster", loading: "lazy", decoding: "async" %>
-              <% else %>
-                <div class="movie-search-poster-placeholder" aria-label="Poster unavailable"><%= image_tag "native-logo.png", alt: "" %></div>
-              <% end %>
-            </div>
-            <div class="movie-search-content">
-              <div class="movie-search-heading">
-                <h2><%= link_to movie.title, movie_path(movie.imdb_id), class: "movie-title" %></h2>
-                <span class="new-movie-badge">Already in Native</span>
-              </div>
-              <% if movie.year.present? || movie.imdb_rating.present? %>
-                <p class="movie-card-meta"><%= movie.year if movie.year.present? %><% if movie.year.present? && movie.imdb_rating.present? %> <span>·</span> <% end %><% if movie.imdb_rating.present? %>IMDb <svg class="interface-icon rating-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9L12 3Z" /></svg> <%= number_with_precision(movie.imdb_rating, precision: 1) %><% end %></p>
-              <% end %>
-              <% word_total = words[:total] %>
-              <% word_known = words[:known] %>
-              <div class="movie-search-progress-group">
-                <div class="movie-search-word-progress" role="img" aria-label="Words: <%= word_known %> of <%= word_total %> known">
-                  <span class="movie-progress-label"><svg class="interface-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H20v17H7.5A3.5 3.5 0 0 0 4 22V5.5Z" /><path d="M4 6v16M8 6h8" /></svg>Words</span>
-                  <span class="movie-progress-total"><%= number_with_delimiter(word_total) %></span>
-                  <div class="progress-track progress-map" aria-hidden="true">
-                    <% if word_total.positive? %>
-                      <span class="known" style="width: <%= word_known * 100.0 / word_total %>%"></span>
-                      <span class="unknown" style="width: <%= words[:unknown] * 100.0 / word_total %>%"></span>
-                      <span class="learning" style="width: <%= words[:learning] * 100.0 / word_total %>%"></span>
-                      <span class="unseen" style="width: <%= words[:unseen] * 100.0 / word_total %>%"></span>
-                    <% end %>
-                  </div>
-                  <strong><%= word_total.zero? ? "0" : (word_known * 100.0 / word_total).round(1) %>%</strong>
-                </div>
-                <p class="movie-search-word-statuses">Known <%= words[:known] %> · Don't know <%= words[:unknown] %> · Learning <%= words[:learning] %> · Unseen <%= words[:unseen] %></p>
-              </div>
-              <% if movie.description.present? %><p class="movie-search-description"><%= movie.description %></p><% end %>
-            </div>
-            <%= link_to movie_path(movie.imdb_id), class: "movie-card-arrow movie-search-action", aria: { label: "Open #{movie.title}" } do %>
-              <svg class="interface-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" /></svg>
-            <% end %>
-          </li>
+          <% words = result[:presenter].word_counts %>
+          <%= render "shared/media_card",
+            title: movie.title,
+            title_path: movie_path(movie.imdb_id),
+            poster_url: ("https://image.tmdb.org/t/p/w185#{movie.poster_path}" if movie.poster_path.present?),
+            year: movie.year,
+            meta_source: ("IMDb" if movie.imdb_rating.present?),
+            rating: movie.imdb_rating,
+            badge: "Already in Native",
+            description: movie.description,
+            word_counts: words,
+            card_class: "movie-search-existing",
+            action_path: movie_path(movie.imdb_id),
+            action_label: "Open #{movie.title}" %>
         <% else %>
-          <% has_description = result[:overview].present? %>
-          <% has_meta = result[:year].present? || result[:rating].to_f.positive? %>
-          <li class="movie-search-result">
-            <div class="movie-search-poster">
-              <% if result[:poster_path].present? %>
-                <%= image_tag "https://image.tmdb.org/t/p/w185#{result[:poster_path]}", alt: "#{result[:title]} poster", loading: "lazy", decoding: "async" %>
-              <% else %>
-                <div class="movie-search-poster-placeholder" aria-label="Poster unavailable"><%= image_tag "native-logo.png", alt: "" %></div>
-              <% end %>
-            </div>
-            <div class="movie-search-content">
-              <div class="movie-search-heading"><h2 class="movie-title"><%= result[:title] %></h2></div>
-              <% if has_meta %>
-                <p class="movie-card-meta"><%= result[:year] if result[:year].present? %><% if result[:year].present? && result[:rating].to_f.positive? %> <span>·</span> <% end %><% if result[:rating].to_f.positive? %>TMDB <svg class="interface-icon rating-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9L12 3Z" /></svg> <%= number_with_precision(result[:rating], precision: 1) %><% end %></p>
-              <% end %>
-              <% if has_description %><p class="movie-search-description"><%= result[:overview] %></p><% end %>
-            </div>
-            <%= button_to import_search_result_movies_path, method: :post, params: { tmdb_id: result[:tmdb_id], query: @query }, class: "movie-search-action", aria: { label: "Add #{result[:title]} to Native" }, form: { class: "movie-search-action-form" } do %>
-              <svg class="interface-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" /></svg>
-            <% end %>
-          </li>
+          <%= render "shared/media_card",
+            title: result[:title],
+            poster_url: ("https://image.tmdb.org/t/p/w185#{result[:poster_path]}" if result[:poster_path].present?),
+            year: result[:year],
+            meta_source: ("TMDB" if result[:rating].to_f.positive?),
+            rating: result[:rating],
+            description: result[:overview],
+            action_path: import_search_result_movies_path,
+            action_method: :post,
+            action_params: { tmdb_id: result[:tmdb_id], query: @query },
+            action_label: "Add #{result[:title]} to Native" %>
         <% end %>
       <% end %>
     </ol>

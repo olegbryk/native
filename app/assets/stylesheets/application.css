@@ -68,6 +68,10 @@ body {
 .movie-search-page .movie-search-form input[type="submit"] { min-height: 3.1rem; padding: .65rem 1.2rem; border-radius: .75rem; font-size: .95rem; }
 .movie-search-results { gap: .75rem; }
 .movie-search-result { grid-template-columns: 6.5rem minmax(0, 1fr) 1.25rem; gap: .65rem 1rem; padding: .75rem 1rem; }
+.movie-listing-card { position: relative; }
+.movie-listing-card .movie-search-heading .movie-title::after { content: ""; }
+.movie-listing-card .movie-search-heading .movie-title:focus-visible::after { outline: 0; }
+.movie-listing-card .new-movie-badge { display: inline-block; color: #16833d; font-size: .78rem; }
 .movie-search-heading h2 { font-size: 1.25rem; }
 .movie-search-content .movie-card-meta { font-size: .9rem; }
 .movie-search-description { -webkit-line-clamp: unset; overflow: visible; font-size: .9rem; line-height: 1.4; }
@@ -378,6 +382,8 @@ a { color: var(--purple); }
 .movies-list-toolbar .youtube-add-form input[type="submit"] { padding: .5rem .8rem; border-radius: 999px; font-size: .82rem; }
 
 .movie-list { display: grid; gap: .75rem; padding: 0; list-style: none; counter-reset: none; }
+.movie-list > .movie-search-result { padding: .6rem 1rem; border-bottom: 1px solid var(--line); }
+.movie-list > .movie-search-result:hover, .movie-list > .movie-search-result:focus-within { border-bottom-color: #c9baff; }
 .movie-card {
   position: relative;
   display: grid;
