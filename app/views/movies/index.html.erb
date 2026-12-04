@@ -1,5 +1,6 @@
 <% content_for :title, "Learn English with Movies and TV Shows | Native" %>
 <% content_for :meta_description, "Study English words from movie subtitles before you watch. Browse films, explore descriptions, and build vocabulary with Native." %>
+<% content_for :canonical_url, "#{request.base_url}#{root_path}" %>
 
 <main class="movies-page">
   <% if flash[:alert].present? %>

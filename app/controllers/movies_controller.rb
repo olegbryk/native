@@ -3,6 +3,8 @@ class MoviesController < ApplicationController
   rescue_from SubdlSubtitles::ApiError, with: :api_unavailable
 
   def index
+    return redirect_to root_path(request.query_parameters), status: :moved_permanently if request.path == movies_path
+
     @presenter = MoviesIndexPresenter.new(params: params, user_id: current_user&.id)
   end
 
