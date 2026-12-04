@@ -16,7 +16,7 @@ sudo docker run -d \
   -e SOLID_QUEUE_IN_PUMA=true \
   -e PORT=80 \
   -e RAILS_MAX_THREADS=2 \
-  -e APP_URL=http://<server-host-or-ip>:3000 \
+  -e APP_URL=https://nativedu.com \
   -v /home/deployment-user/apps/native/storage:/rails/storage \
   -v /home/deployment-user/apps/native/shared/local_env.rb:/rails/config/local_env.rb:ro \
   -v /home/deployment-user/apps/native/shared/master.key:/rails/config/master.key:ro \
