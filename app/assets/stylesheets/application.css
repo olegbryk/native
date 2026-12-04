@@ -660,19 +660,28 @@ a { color: var(--purple); }
   .lemma-occurrences, .lemma-actions, .lemma-forms { grid-column: 1; }
   .lemma-actions { grid-row: 2; }
   .lemma-forms { grid-row: 3; }
-  .movie-search-result { grid-template-columns: 4.15rem minmax(0, 1fr); grid-template-areas: "poster heading" "poster meta" "progress progress" "description description"; align-items: start; gap: .45rem .7rem; padding: .7rem; }
+  .movie-search-result { grid-template-columns: 4.15rem minmax(0, 1fr); grid-template-areas: "poster content" "progress progress" "description description"; align-items: start; gap: .35rem .6rem; padding: .55rem .6rem; }
   .movie-search-poster { width: 4.15rem; }
+  .movie-search-poster { align-self: start; }
   .movie-search-content { display: contents; }
-  .movie-search-heading { grid-area: heading; padding-right: 2.2rem; }
-  .movie-search-content .movie-card-meta { grid-area: meta; margin-top: -.25rem; }
-  .movie-search-progress-group { grid-area: progress; }
+  .movie-search-heading-meta { grid-area: content; min-width: 0; }
+  .movie-search-heading { padding-right: 2.2rem; gap: .35rem; }
+  .movie-search-heading h2 { font-size: 1rem; line-height: 1.25; }
+  .movie-search-content .movie-card-meta { margin-top: .15rem; font-size: .82rem; }
+  .movie-search-result .new-movie-badge { padding: .12rem .45rem; font-size: .65rem; line-height: 1.35; }
+  .movie-search-progress-group { grid-area: progress; width: 100%; margin-top: .1rem; }
+  .movie-search-word-progress { grid-template-columns: auto auto minmax(2rem, 1fr) 2.7rem; gap: .35rem; font-size: .78rem; }
+  .movie-search-word-progress .movie-progress-total { display: inline-block; grid-column: 2; }
+  .movie-search-word-progress .progress-track { grid-column: 3; }
+  .movie-search-word-progress > strong { grid-column: 4; }
+  .movie-search-word-progress strong { font-size: .78rem; }
+  .movie-search-word-progress .progress-track { display: flex; width: 100%; min-width: 0; height: .55rem; }
+  .movie-search-word-statuses { font-size: .68rem; }
   .movie-search-description { grid-area: description; margin-top: 0; }
   .movie-search-result > .movie-search-action { position: absolute; top: .55rem; right: .55rem; grid-area: auto; z-index: 2; }
   .youtube-media-card { grid-template-columns: 5.2rem minmax(0, 1fr); }
   .youtube-media-card .movie-search-poster { width: 5.2rem; }
-  .movie-search-progress-group { width: 100%; }
   .movie-search-heading { align-items: flex-start; flex-wrap: wrap; }
-  .movie-search-heading h2 { font-size: 1.05rem; }
   .youtube-add-form > div { flex-direction: column; }
   .youtube-movie-card { grid-template-columns: 6.2rem minmax(0, 1fr) 1rem; grid-template-areas: "thumbnail heading arrow" "thumbnail description arrow" "progress progress progress"; grid-template-rows: auto auto auto; gap: .45rem .6rem; padding: .7rem; }
   .youtube-thumbnail { align-self: center; min-height: 0; }

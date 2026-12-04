@@ -23,27 +23,29 @@
   </div>
 
   <div class="movie-search-content">
-    <div class="movie-search-heading">
-      <h2>
-        <% if title_path.present? %>
-          <%= link_to title, title_path, class: "movie-title" %>
-        <% else %>
-          <span class="movie-title"><%= title %></span>
-        <% end %>
-      </h2>
-      <% if badge.present? %><span class="new-movie-badge"><%= badge %></span><% end %>
-    </div>
+    <div class="movie-search-heading-meta">
+      <div class="movie-search-heading">
+        <h2>
+          <% if title_path.present? %>
+            <%= link_to title, title_path, class: "movie-title" %>
+          <% else %>
+            <span class="movie-title"><%= title %></span>
+          <% end %>
+        </h2>
+        <% if badge.present? %><span class="new-movie-badge"><%= badge %></span><% end %>
+      </div>
 
-    <% if has_meta %>
-      <p class="movie-card-meta">
-        <% if year.present? %><%= year %><% end %>
-        <% if year.present? && (meta_source.present? || rating_value.present? || meta_note.present?) %> <span>·</span> <% end %>
-        <% if meta_source.present? %><%= meta_source %><% end %>
-        <% if meta_source.present? && rating_value.present? %> <% end %>
-        <% if rating_value.present? %><svg class="interface-icon rating-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9L12 3Z" /></svg> <%= number_with_precision(rating_value, precision: 1) %><% end %>
-        <% if meta_note.present? %><% if year.present? || meta_source.present? || rating_value.present? %> <span>·</span> <% end %><%= meta_note %><% end %>
-      </p>
-    <% end %>
+      <% if has_meta %>
+        <p class="movie-card-meta">
+          <% if year.present? %><%= year %><% end %>
+          <% if year.present? && (meta_source.present? || rating_value.present? || meta_note.present?) %> <span>·</span> <% end %>
+          <% if meta_source.present? %><%= meta_source %><% end %>
+          <% if meta_source.present? && rating_value.present? %> <% end %>
+          <% if rating_value.present? %><svg class="interface-icon rating-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9L12 3Z" /></svg> <%= number_with_precision(rating_value, precision: 1) %><% end %>
+          <% if meta_note.present? %><% if year.present? || meta_source.present? || rating_value.present? %> <span>·</span> <% end %><%= meta_note %><% end %>
+        </p>
+      <% end %>
+    </div>
 
     <% if word_counts.present? %>
       <%= render "shared/word_progress", word_counts: word_counts %>
