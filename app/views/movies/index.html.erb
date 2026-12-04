@@ -36,7 +36,7 @@
           meta_source: ("IMDb" if movie.imdb_rating.present?),
           rating: movie.imdb_rating,
           meta_note: ("Studied #{l(item.last_studied_at.to_date, format: :short)}" if item.last_studied_at),
-          badge: ("New" if movie.is_new?),
+          badge: ("New" if movie.newly_added?),
           description: movie.description,
           word_counts: item.word_counts,
           card_class: "movie-listing-card",

@@ -14,6 +14,10 @@ class Movie < ApplicationRecord
   validates :imdb_id, presence: true, uniqueness: true
   validates :title, :year, :imdb_rating, presence: true
 
+  def newly_added?
+    created_at.present? && created_at >= 24.hours.ago
+  end
+
   def sync_words!
     counts = SubtitleWordParser.call(subtitles)
     movie_words.delete_all
