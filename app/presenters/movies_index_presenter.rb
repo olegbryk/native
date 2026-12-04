@@ -6,7 +6,7 @@ class MoviesIndexPresenter
   end
 
   STATUSES = %w[known unknown learning].freeze
-  SORTS = %w[recent recent_studied known_percentage].freeze
+  SORTS = %w[recent recent_studied known_percentage unknown_count].freeze
   PER_PAGE = 50
 
   attr_reader :items, :sort, :pagination
@@ -78,6 +78,9 @@ class MoviesIndexPresenter
         [ -item.last_studied_at.to_f, -item.movie.created_at.to_f ]
       when "known_percentage"
         [ item.known_word_ratio.nil? ? 1 : 0, -(item.known_word_ratio || 0), *tie_breakers ]
+      when "unknown_count"
+        total_words = item.word_counts.values.sum
+        [ total_words.zero? ? 1 : 0, total_words - item.word_counts.fetch("known"), *tie_breakers ]
       else
         tie_breakers
       end

@@ -12,7 +12,7 @@
     </div>
     <%= render "list_toolbar",
       sort: @presenter.sort,
-      sort_urls: { "recent" => root_path(sort: "recent"), "recent_studied" => root_path(sort: "recent_studied"), "known_percentage" => root_path(sort: "known_percentage") },
+      sort_urls: { "recent" => root_path(sort: "recent"), "recent_studied" => root_path(sort: "recent_studied"), "known_percentage" => root_path(sort: "known_percentage"), "unknown_count" => root_path(sort: "unknown_count") },
       search_url: search_movies_path,
       add_url: nil,
       search_placeholder: "Search movies...",
