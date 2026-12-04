@@ -53,6 +53,7 @@ if [ "$slot" = daily ]; then
   sudo docker exec "$container" sqlite3 /rails/storage/production.sqlite3 ".backup '$tmp_in_container'" || fail "SQLite backup command failed"
   sudo docker exec "$container" sqlite3 "$tmp_in_container" "PRAGMA integrity_check;" | grep -Fxq ok || fail "SQLite integrity check failed"
   sudo docker cp "$container:$tmp_in_container" "$tmp_host" >/dev/null || fail "could not copy snapshot from container"
+  sudo chown "$(id -u):$(id -g)" "$tmp_host" || fail "could not take ownership of the SQLite snapshot"
   chmod 600 "$tmp_host"
   mv -f "$tmp_host" "$daily_file"
   publish_file "$daily_file" "$daily_remote" "$tmp_remote"
