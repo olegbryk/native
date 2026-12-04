@@ -615,6 +615,22 @@ a { color: var(--purple); }
 .about-resource-list span, .about-tmdb-attribution { color: var(--muted); font-size: .88rem; }
 .about-tmdb-attribution { grid-column: 1 / -1; margin: 0; padding-top: .8rem; border-top: 1px solid var(--line); }
 .about-footer { padding: 1.5rem .25rem .25rem; text-align: center; }
+.legal-page { max-width: 60rem; }
+.legal-header { padding: 1rem 0 1.75rem; }
+.legal-header h1 { margin: .45rem 0 0; color: var(--ink); font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.08; letter-spacing: -.05em; }
+.legal-updated { margin: .55rem 0 0; color: var(--muted); font-size: .9rem; }
+.legal-header .about-lead { max-width: 44rem; margin: .9rem 0 0; }
+.legal-content { display: grid; gap: .85rem; }
+.legal-content section { padding: 1.2rem 1.35rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--surface); }
+.legal-content h2 { margin: 0 0 .55rem; color: var(--ink); font-size: 1.15rem; }
+.legal-content p, .legal-content li { color: var(--muted); }
+.legal-content p { margin: .45rem 0 0; }
+.legal-content ul { display: grid; gap: .45rem; margin: .55rem 0 0; padding-left: 1.3rem; }
+.legal-content strong { color: var(--ink); }
+.site-footer { display: flex; max-width: 76rem; width: calc(100% - 3rem); box-sizing: border-box; align-items: center; justify-content: space-between; gap: 1rem; margin: 1.5rem auto 0; padding: 1.15rem 0 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 1rem; }
+.site-footer a { color: var(--muted); text-decoration: none; }
+.site-footer a:hover { color: var(--purple); text-decoration: underline; }
 
 @media (max-width: 760px) {
   .keyboard-shortcut-hint { display: none; }
@@ -628,7 +644,11 @@ a { color: var(--purple); }
   .youtube-cinematic-banner { min-height: 6.25rem; }
   .youtube-cinematic-art { inset: -1.5rem -1rem -1.5rem 12%; opacity: .48; }
   .about-page { padding: 1rem; }
+  .legal-page { padding: 1rem; }
   .about-hero { padding: 1rem 0 1.5rem; }
+  .legal-header { padding: .5rem 0 1.25rem; }
+  .legal-content section { padding: .95rem 1rem; }
+  .site-footer { width: calc(100% - 2rem); align-items: flex-start; flex-direction: column; gap: .55rem; padding: 1rem 0 1.25rem; }
   .about-features, .about-how-it-works, .about-resources { grid-template-columns: 1fr; }
   .about-how-it-works { gap: 1rem; padding: 1rem; }
   .about-actions { flex-wrap: wrap; }

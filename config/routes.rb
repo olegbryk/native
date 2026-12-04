@@ -19,6 +19,8 @@ Rails.application.routes.draw do
 
   root "movies#index"
   get "about", to: "pages#about", as: :about
+  get "privacy-policy", to: "pages#privacy_policy", as: :privacy_policy
+  get "terms-of-service", to: "pages#terms_of_service", as: :terms_of_service
   resources :youtube_videos, only: %i[index show create] do
     post :fetch_subtitles, on: :member
   end

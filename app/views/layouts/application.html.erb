@@ -41,5 +41,12 @@
     </header>
     <% if flash[:notice].present? %><p class="notice-message" role="status"><%= flash[:notice] %></p><% end %>
     <%= yield %>
+    <footer class="site-footer">
+      <span>Native · Learn English through stories</span>
+      <nav aria-label="Legal information">
+        <%= link_to "Privacy policy", privacy_policy_path %>
+        <%= link_to "Terms of service", terms_of_service_path %>
+      </nav>
+    </footer>
   </body>
 </html>
