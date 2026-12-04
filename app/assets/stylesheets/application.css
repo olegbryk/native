@@ -660,11 +660,16 @@ a { color: var(--purple); }
   .lemma-occurrences, .lemma-actions, .lemma-forms { grid-column: 1; }
   .lemma-actions { grid-row: 2; }
   .lemma-forms { grid-row: 3; }
-  .movie-search-result { grid-template-columns: 4.15rem minmax(0, 1fr); grid-template-areas: "poster content" "action action"; gap: .55rem .7rem; padding: .7rem; }
+  .movie-search-result { grid-template-columns: 4.15rem minmax(0, 1fr); grid-template-areas: "poster heading" "poster meta" "progress progress" "description description"; align-items: start; gap: .45rem .7rem; padding: .7rem; }
   .movie-search-poster { width: 4.15rem; }
-  .youtube-media-card { grid-template-columns: 5.2rem minmax(0, 1fr) 1rem; grid-template-areas: "poster content" "action action"; }
+  .movie-search-content { display: contents; }
+  .movie-search-heading { grid-area: heading; padding-right: 2.2rem; }
+  .movie-search-content .movie-card-meta { grid-area: meta; margin-top: -.25rem; }
+  .movie-search-progress-group { grid-area: progress; }
+  .movie-search-description { grid-area: description; margin-top: 0; }
+  .movie-search-result > .movie-search-action { position: absolute; top: .55rem; right: .55rem; grid-area: auto; z-index: 2; }
+  .youtube-media-card { grid-template-columns: 5.2rem minmax(0, 1fr); }
   .youtube-media-card .movie-search-poster { width: 5.2rem; }
-  .movie-search-content { align-self: start; }
   .movie-search-progress-group { width: 100%; }
   .movie-search-heading { align-items: flex-start; flex-wrap: wrap; }
   .movie-search-heading h2 { font-size: 1.05rem; }
