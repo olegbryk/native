@@ -3,7 +3,7 @@ require "set"
 class DailyRandomMovieLoader
   Result = Struct.new(:added_count, :error, keyword_init: true)
 
-  DAILY_SUBTITLE_DOWNLOAD_LIMIT = 50
+  DAILY_SUBTITLE_DOWNLOAD_LIMIT = 15
   MANUAL_DOWNLOAD_RESERVE = 5
   AUTO_IMPORT_LIMIT = DAILY_SUBTITLE_DOWNLOAD_LIMIT - MANUAL_DOWNLOAD_RESERVE
   OWNER_USER_ID = 1
