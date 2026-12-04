@@ -5,8 +5,8 @@ require "uri"
 class RandomMovies
   class ApiError < StandardError; end
 
-  def self.fetch(count: 10)
-    new.fetch(count: count)
+  def self.fetch(count: 10, allow_partial: false)
+    new.fetch(count: count, allow_partial: allow_partial)
   end
 
   def initialize(tmdb_token: ENV["TMDB_API_TOKEN"], omdb_key: ENV["OMDB_API_KEY"], random: Random.new)
@@ -15,7 +15,7 @@ class RandomMovies
     @random = random
   end
 
-  def fetch(count: 10)
+  def fetch(count: 10, allow_partial: false)
     raise ArgumentError, "count must be positive" unless count.positive?
     raise ApiError, "Set TMDB_API_TOKEN and OMDB_API_KEY" if @tmdb_token.to_s.empty? || @omdb_key.to_s.empty?
 
@@ -43,7 +43,7 @@ class RandomMovies
         next unless movie["Language"].to_s.split(", ").include?("English")
 
         rating = Float(movie["imdbRating"], exception: false)
-        next unless rating && rating > 7
+        next unless rating && rating >= 7
         year = movie["Year"].to_s[/\A\d{4}/].to_i
         next unless year > 1980
 
@@ -51,6 +51,8 @@ class RandomMovies
         return movies if movies.size == count
       end
     end
+
+    return movies if allow_partial
 
     raise ApiError, "Found only #{movies.size} matching movies after checking 10 TMDB pages"
   end

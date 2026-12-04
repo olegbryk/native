@@ -9,15 +9,15 @@ class SubdlSubtitles
   BASE_URL = "https://api.subdl.com"
   SRT_TIMECODE = /\d{2}:\d{2}:\d{2},\d{3}\s*-->\s*\d{2}:\d{2}:\d{2},\d{3}/
 
-  def self.fetch(imdb_id)
-    new.fetch(imdb_id)
+  def self.fetch(imdb_id, before_download: nil)
+    new.fetch(imdb_id, before_download: before_download)
   end
 
   def initialize(api_key: ENV["SUBDL_API_KEY"])
     @api_key = api_key
   end
 
-  def fetch(imdb_id)
+  def fetch(imdb_id, before_download: nil)
     raise MissingApiKey, "Set SUBDL_API_KEY" if @api_key.to_s.empty?
 
     uri = URI("#{BASE_URL}/api/v2/subtitles/search")
@@ -39,6 +39,7 @@ class SubdlSubtitles
     download_uri = URI.join("https://dl.subdl.com", file.fetch("url"))
     raise ApiError, "Unsafe SubDL file URL" unless download_uri.scheme == "https" && download_uri.host == "dl.subdl.com" && download_uri.path.start_with?("/subtitle/#{n_id}/")
 
+    before_download&.call
     body = get(download_uri).dup.force_encoding(Encoding::UTF_8).scrub
     raise ApiError, "SubDL returned an invalid SRT file" if body.bytesize > 2_000_000 || !body.match?(SRT_TIMECODE)
 
