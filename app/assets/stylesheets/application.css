@@ -596,6 +596,9 @@ a { color: var(--purple); }
 .profile-word-item > strong { overflow-wrap: anywhere; font-size: 1.02rem; }
 .profile-empty-state { margin: 0; padding: 1.1rem; border-radius: .7rem; background: var(--soft); color: var(--muted); }
 .about-page { padding: clamp(1.25rem, 4vw, 3rem); }
+.movies-learning-answer { margin: 0 0 1.25rem; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: .9rem; background: #f7f4ff; }
+.movies-learning-answer h2 { margin: 0; color: var(--ink); font-size: 1.15rem; }
+.movies-learning-answer p { margin: .45rem 0 0; color: var(--muted); }
 .about-hero { max-width: 52rem; margin: 0 auto; padding: 2rem 0 3rem; text-align: center; }
 .about-logo { width: 4.5rem; height: 4.5rem; object-fit: cover; border-radius: 1rem; }
 .about-hero .profile-eyebrow { margin-top: 1rem; text-transform: uppercase; letter-spacing: .12em; }

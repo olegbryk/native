@@ -1,6 +1,19 @@
 <% content_for :title, "Learn English with Movies and TV Shows | Native" %>
 <% content_for :meta_description, "Study English words from movie subtitles before you watch. Browse films, explore descriptions, and build vocabulary with Native." %>
 <% content_for :canonical_url, "#{request.base_url}#{root_path}" %>
+<% organization_schema = {
+  "@context" => "https://schema.org",
+  "@type" => "Organization",
+  "name" => "Native",
+  "alternateName" => "Learn English with Movies and TV Shows",
+  "url" => request.base_url,
+  "logo" => image_url("native-logo.png"),
+  "description" => "Learn English words from movie subtitles and YouTube captions before watching.",
+  "email" => Rails.configuration.x.contact_email
+}.to_json %>
+<% content_for :head do %>
+  <script type="application/ld+json"><%= raw json_escape(organization_schema) %></script>
+<% end %>
 
 <main class="movies-page">
   <% if flash[:alert].present? %>
@@ -23,6 +36,13 @@
       add_field_id: nil,
       query: nil %>
   </header>
+
+  <% unless current_user %>
+    <section class="movies-learning-answer" aria-labelledby="movies-learning-answer-heading">
+      <h2 id="movies-learning-answer-heading">How can I learn English with movies and subtitles?</h2>
+      <p>Choose a movie or YouTube video with English subtitles, review its vocabulary, and mark words you know or want to learn. Studying the words first helps you follow the story with fewer interruptions.</p>
+    </section>
+  <% end %>
 
   <% if @presenter.items.empty? %>
     <p>Your list is empty. Search for a movie by title to add it.</p>
