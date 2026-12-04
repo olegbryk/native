@@ -7,7 +7,7 @@
   "name" => "Native",
   "alternateName" => "Learn English with Movies and TV Shows",
   "url" => request.base_url,
-  "logo" => image_url("native-logo.png"),
+  "logo" => image_url("native-wordmark.webp"),
   "description" => "Learn English words from movie subtitles and YouTube captions before watching.",
   "email" => Rails.configuration.x.contact_email
 }.to_json %>
@@ -21,7 +21,7 @@
   <% end %>
   <header class="movies-header">
     <div class="movies-cinematic-banner">
-      <div class="movies-cinematic-art" aria-hidden="true"><%= image_tag "film-strip-header.png", alt: "" %></div>
+      <div class="movies-cinematic-art" aria-hidden="true"><%= image_tag "film-strip-header.webp", alt: "" %></div>
       <%= render "list_heading", title: "Movies", subtitle: "Learn English through your favorite movies and TV shows" %>
       <%= link_to(current_user ? "＋ Add film" : "Sign in to add a film", search_movies_path, class: "primary-action add-movie-button") %>
     </div>

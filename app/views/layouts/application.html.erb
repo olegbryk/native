@@ -34,7 +34,7 @@
 
   <body class="<%= 'login-layout' if controller_name == 'sessions' && action_name == 'new' %>">
     <header class="app-navigation">
-      <%= link_to root_path, class: "app-brand" do %><span class="brand-logo-crop"><%= image_tag "native-logo.png", class: "brand-logo", alt: "" %></span> Native<% end %>
+      <%= link_to root_path, class: "app-brand", aria: { label: "NativEdu Native home" } do %><%= image_tag "native-wordmark.webp", class: "brand-wordmark", alt: "NativEdu Native" %><% end %>
       <% if current_user %>
         <% youtube_study_page = controller_name == "movies" && %w[vocabulary lemmas].include?(action_name) && @movie&.youtube_video.present? %>
         <nav aria-label="Main navigation">
@@ -59,7 +59,7 @@
     <% if flash[:notice].present? %><p class="notice-message" role="status"><%= flash[:notice] %></p><% end %>
     <%= yield %>
     <footer class="site-footer">
-      <span>Native · Learn English through stories</span>
+      <span>NativEdu Native · Learn English through stories</span>
       <nav aria-label="Legal information">
         <%= mail_to Rails.configuration.x.contact_email, "Contact us", class: "site-footer-contact" %>
         <%= link_to "Privacy policy", privacy_policy_path %>

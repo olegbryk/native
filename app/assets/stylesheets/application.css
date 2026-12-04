@@ -271,18 +271,14 @@ a { color: var(--purple); }
 .app-brand {
   display: flex;
   align-items: center;
-  gap: .55rem;
   color: var(--ink);
   text-decoration: none;
-  font-weight: 750;
-  font-size: 1.2rem;
   white-space: nowrap;
 }
 .login-navigation-link { margin-left: auto; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: .6rem; color: var(--purple); background: var(--surface); font-size: .9rem; font-weight: 650; text-decoration: none; }
 .login-navigation-link:hover { border-color: var(--purple); background: #f8f6ff; }
 
-.brand-logo-crop { display: block; width: 2.1rem; height: 2.1rem; flex: 0 0 auto; overflow: hidden; background: white; }
-.brand-logo { display: block; width: 3.15rem; height: 2.1rem; max-width: none; margin-left: -.525rem; object-fit: cover; }
+.brand-wordmark { display: block; width: 8.5rem; height: auto; max-width: 100%; object-fit: contain; }
 .app-navigation nav { display: flex; align-self: stretch; gap: 1.4rem; }
 .app-navigation nav a {
   display: flex;
@@ -312,7 +308,7 @@ a { color: var(--purple); }
 .notice-message { width: min(76rem, calc(100% - 3rem)); box-sizing: border-box; margin: 1rem auto; padding: .75rem 1rem; border: 1px solid #a9dfbd; border-radius: .7rem; background: #edfff3; color: #167a3d; }
 .login-page { display: grid; min-height: calc(100vh - 5rem); place-items: center; padding: 1.5rem; box-sizing: border-box; }
 .login-card { width: min(100%, 27rem); box-sizing: border-box; padding: 2.25rem; border: 1px solid var(--line); border-radius: 1.1rem; background: var(--surface); box-shadow: 0 12px 36px rgba(25, 35, 60, .07); }
-.login-brand { display: inline-flex; align-items: center; gap: .55rem; color: var(--ink); text-decoration: none; font-size: 1.25rem; font-weight: 750; }
+.login-brand { display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; }
 .login-card h1 { margin: 2rem 0 .4rem; color: var(--ink); font-size: 1.8rem; letter-spacing: -.03em; }
 .login-card > p { color: var(--muted); }
 .google-sign-in-button { display: flex; width: 100%; align-items: center; justify-content: center; gap: .75rem; margin-top: 1.5rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: .7rem; color: var(--ink); background: var(--surface); font: inherit; font-weight: 650; cursor: pointer; }
@@ -600,7 +596,7 @@ a { color: var(--purple); }
 .movies-learning-answer h2 { margin: 0; color: var(--ink); font-size: 1.15rem; }
 .movies-learning-answer p { margin: .45rem 0 0; color: var(--muted); }
 .about-hero { max-width: 52rem; margin: 0 auto; padding: 2rem 0 3rem; text-align: center; }
-.about-logo { width: 4.5rem; height: 4.5rem; object-fit: cover; border-radius: 1rem; }
+.about-logo { width: min(100%, 22rem); height: auto; object-fit: contain; }
 .about-hero .profile-eyebrow { margin-top: 1rem; text-transform: uppercase; letter-spacing: .12em; }
 .about-hero h1 { max-width: 46rem; margin: .55rem auto; font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1.05; letter-spacing: -.055em; }
 .about-lead { max-width: 40rem; margin: 1rem auto 0; color: var(--muted); font-size: 1.15rem; }
@@ -647,7 +643,7 @@ a { color: var(--purple); }
 @media (max-width: 760px) {
   .keyboard-shortcut-hint { display: none; }
   .app-navigation { gap: 1rem; padding: 0 1rem; }
-  .app-brand { font-size: 1rem; }
+  .brand-wordmark { width: 7.3rem; }
   .app-navigation nav { gap: .6rem; }
   .movies-page { width: calc(100% - 1rem); margin: .5rem auto; padding: .85rem; }
   .movies-cinematic-banner { min-height: 6.25rem; }
