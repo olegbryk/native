@@ -133,7 +133,7 @@ Provider quota numbers may change. Re-check provider docs at the time of any bul
 | `movie_lemmas:analyze_all` | `lib/tasks/movie_lemmas.rake` | Re-run local lemma analysis for all movies with subtitles. |
 | `movie_lemmas:analyze_missing` | `lib/tasks/movie_lemmas.rake` | Re-analyze only movies where the subtitle SHA-256 digest is missing or stale. |
 
-Solid Queue is configured and production can run it inside Puma via `SOLID_QUEUE_IN_PUMA=true` in deployment config. `config/recurring.yml` clears finished jobs hourly and runs the daily random movie importer at 13:00 Europe/Kyiv. The importer runs word parsing from the Movie subtitle save callback, then lemma analysis synchronously before moving to the next film. Production logs go to STDOUT; search the `native-app` container logs for `[DailyRandomMovieImportJob]` to see whether it started, finished, or failed.
+Solid Queue is configured and production runs its supervisor inside Puma via `SOLID_QUEUE_IN_PUMA=true` in `bin/deploy`. The production queue database pool is explicitly 5 connections; this must remain at least two greater than the largest configured worker thread count (currently 3), or Solid Queue exits and Puma shuts down. `config/recurring.yml` clears finished jobs hourly and runs the daily random movie importer at 13:00 Europe/Kyiv. The importer runs word parsing from the Movie subtitle save callback, then lemma analysis synchronously before moving to the next film. Production logs go to STDOUT; search the `native-app` container logs for `[DailyRandomMovieImportJob]` to see whether it started, finished, or failed.
 
 ## Known implementation details / cautions
 
