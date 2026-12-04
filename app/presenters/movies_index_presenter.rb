@@ -1,12 +1,12 @@
 require "digest"
 
 class MoviesIndexPresenter
-  Item = Struct.new(:entry, :word_counts, :lemma_counts, :lemma_analyzed, :known_word_ratio, :last_studied_at, keyword_init: true) do
+  Item = Struct.new(:entry, :word_counts, :lemma_counts, :lemma_analyzed, :last_studied_at, keyword_init: true) do
     delegate :movie, :priority, :position, to: :entry
   end
 
   STATUSES = %w[known unknown learning].freeze
-  SORTS = %w[recent recent_studied known_percentage unknown_count].freeze
+  SORTS = %w[recent recent_studied unknown_count].freeze
   PER_PAGE = 50
 
   attr_reader :items, :sort, :pagination
@@ -54,7 +54,6 @@ class MoviesIndexPresenter
         word_counts: counts,
         lemma_counts: lemma_counts,
         lemma_analyzed: analyzed,
-        known_word_ratio: total_words.zero? ? nil : counts.fetch("known").to_f / total_words,
         last_studied_at: activity_dates[movie_id]
       )
     end
@@ -76,8 +75,6 @@ class MoviesIndexPresenter
         [ -item.movie.created_at.to_f, item.movie.id ]
       when "recent_studied"
         [ -item.last_studied_at.to_f, -item.movie.created_at.to_f ]
-      when "known_percentage"
-        [ item.known_word_ratio.nil? ? 1 : 0, -(item.known_word_ratio || 0), *tie_breakers ]
       when "unknown_count"
         total_words = item.word_counts.values.sum
         [ total_words.zero? ? 1 : 0, total_words - item.word_counts.fetch("known"), *tie_breakers ]
