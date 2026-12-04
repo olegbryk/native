@@ -22,6 +22,18 @@ sudo docker run -d \
   -v /home/deployment-user/apps/native/shared/master.key:/rails/config/master.key:ro \
   native:pi ./bin/rails server
 
+mkdir -p /home/deployment-user/apps/native/storage/backups
+chmod 700 /home/deployment-user/apps/native/storage/backups
+touch /home/deployment-user/apps/native/storage/backups/backup.log
+chmod 600 /home/deployment-user/apps/native/storage/backups/backup.log
+printf '%s\n' \
+  'SHELL=/bin/bash' \
+  'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' \
+  '30 2 * * * deployment-user cd /home/deployment-user/apps/native && /bin/bash bin/backup-production-db daily >> storage/backups/backup.log 2>&1' \
+  '45 2 * * 0 deployment-user cd /home/deployment-user/apps/native && /bin/bash bin/backup-production-db weekly >> storage/backups/backup.log 2>&1' \
+  | sudo tee /etc/cron.d/native-db-backups >/dev/null
+sudo chmod 644 /etc/cron.d/native-db-backups
+
 for attempt in {1..30}; do
   if sudo docker exec native-app ruby -rnet/http -e '
     response = Net::HTTP.get_response(URI("http://127.0.0.1:80/up"))

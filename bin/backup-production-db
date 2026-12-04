@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+slot="${1:-}"
+case "$slot" in
+  daily|weekly) ;;
+  *) echo "Usage: $0 {daily|weekly}" >&2; exit 2 ;;
+esac
+
+app_dir="${NATIVE_APP_DIR:-/home/deployment-user/apps/native}"
+container="${NATIVE_CONTAINER:-native-app}"
+remote="${NATIVE_BACKUP_REMOTE:-gdrive:Native Backups}"
+stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+backup_dir="$app_dir/storage/backups"
+daily_file="$backup_dir/native-daily.sqlite3"
+weekly_file="$backup_dir/native-weekly.sqlite3"
+monthly_file="$backup_dir/native-monthly.sqlite3"
+weekly_count_file="$backup_dir/weekly-rotation-count"
+daily_remote="$remote/native-daily.sqlite3"
+weekly_remote="$remote/native-weekly.sqlite3"
+monthly_remote="$remote/native-monthly.sqlite3"
+
+mkdir -p "$backup_dir"
+chmod 700 "$backup_dir"
+exec 9>"$backup_dir/backup.lock"
+if ! flock -n 9; then
+  echo "[$(date -Is)] Another database backup is already running; skipping $slot."
+  exit 0
+fi
+
+log() { echo "[$(date -Is)] $*"; }
+fail() { log "ERROR: $*" >&2; exit 1; }
+publish_file() {
+  local source_file="$1" destination="$2" temporary="$3"
+  rclone copyto "$source_file" "$temporary" || fail "Drive upload failed for $destination"
+  rclone moveto "$temporary" "$destination" || fail "could not publish Drive backup $destination"
+}
+
+command -v rclone >/dev/null || fail "rclone is not installed"
+rclone listremotes | grep -Fqx "${remote%%:*}:" || fail "rclone remote ${remote%%:*}: is not configured for this account"
+
+tmp_remote="$remote/.native-${slot}-${stamp}.upload"
+tmp_monthly_remote="$remote/.native-monthly-${stamp}.upload"
+tmp_host="$backup_dir/.native-${slot}-${stamp}.sqlite3"
+tmp_in_container="/rails/storage/backups/.native-daily-${stamp}.sqlite3"
+trap 'rm -f "$tmp_host" "$weekly_count_file.tmp"; if command -v rclone >/dev/null 2>&1; then rclone deletefile "$tmp_remote" >/dev/null 2>&1 || true; rclone deletefile "$tmp_monthly_remote" >/dev/null 2>&1 || true; fi; if [ "$slot" = daily ]; then sudo docker exec "$container" rm -f "$tmp_in_container" >/dev/null 2>&1 || true; fi' EXIT
+
+if [ "$slot" = daily ]; then
+  command -v docker >/dev/null || fail "docker is not installed"
+  sudo docker inspect "$container" >/dev/null 2>&1 || fail "container $container is unavailable"
+  log "Starting daily SQLite snapshot."
+  sudo docker exec "$container" sqlite3 /rails/storage/production.sqlite3 ".backup '$tmp_in_container'" || fail "SQLite backup command failed"
+  sudo docker exec "$container" sqlite3 "$tmp_in_container" "PRAGMA integrity_check;" | grep -Fxq ok || fail "SQLite integrity check failed"
+  sudo docker cp "$container:$tmp_in_container" "$tmp_host" >/dev/null || fail "could not copy snapshot from container"
+  chmod 600 "$tmp_host"
+  mv -f "$tmp_host" "$daily_file"
+  publish_file "$daily_file" "$daily_remote" "$tmp_remote"
+  log "Completed daily backup ($(du -h "$daily_file" | cut -f1))."
+  exit 0
+fi
+
+[ -s "$daily_file" ] || fail "daily backup is missing; weekly rotation skipped"
+
+completed_weeks=0
+if [ -f "$weekly_count_file" ]; then
+  read -r completed_weeks < "$weekly_count_file"
+  [[ "$completed_weeks" =~ ^[0-9]+$ ]] || fail "weekly rotation counter is invalid"
+fi
+
+# At the start of each new four-week cycle, preserve the previous weekly copy
+# as monthly before replacing the weekly slot with the latest daily snapshot.
+if (( completed_weeks > 0 && completed_weeks % 4 == 0 )); then
+  [ -s "$weekly_file" ] || fail "weekly backup is missing; monthly rotation skipped"
+  rclone lsjson "$weekly_remote" >/dev/null || fail "Drive weekly backup is missing; monthly rotation skipped"
+  publish_file "$weekly_remote" "$monthly_remote" "$tmp_monthly_remote"
+  cp "$weekly_file" "$tmp_host"
+  mv -f "$tmp_host" "$monthly_file"
+  log "Promoted previous weekly backup to monthly after $completed_weeks completed weeks."
+fi
+
+cp "$daily_file" "$tmp_host"
+publish_file "$daily_remote" "$weekly_remote" "$tmp_remote"
+mv -f "$tmp_host" "$weekly_file"
+next_count=$((completed_weeks + 1))
+printf '%s\n' "$next_count" > "$weekly_count_file.tmp"
+mv -f "$weekly_count_file.tmp" "$weekly_count_file"
+log "Rotated daily backup into weekly slot (completed weekly rotations: $next_count)."
