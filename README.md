@@ -1,5 +1,7 @@
 # English Through Movies
 
+For an AI/developer handoff with architecture, routes, tasks, external API quotas, and reset behavior, see [AI_CONTEXT.md](AI_CONTEXT.md).
+
 Ruby 3.4.8 and Rails 8.1.4.1.
 
 Run `bin/setup` to install dependencies and prepare the database, then
