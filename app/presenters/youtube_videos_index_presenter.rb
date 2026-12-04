@@ -1,9 +1,9 @@
 require "digest"
 
 class YoutubeVideosIndexPresenter
-  Item = Struct.new(:video, :word_counts, :lemma_counts, :lemma_analyzed, :last_studied_at, keyword_init: true)
+  Item = Struct.new(:video, :word_counts, :lemma_counts, :lemma_analyzed, :known_word_ratio, :last_studied_at, keyword_init: true)
   STATUSES = %w[known unknown learning].freeze
-  SORTS = %w[recent recent_studied known_count].freeze
+  SORTS = %w[recent recent_studied known_percentage].freeze
   PER_PAGE = 50
 
   attr_reader :items, :sort, :query, :pagination
@@ -40,13 +40,17 @@ class YoutubeVideosIndexPresenter
 
     videos.map do |video|
       movie = video.analysis_movie
-      next Item.new(video: video, word_counts: empty_counts, lemma_counts: empty_counts, lemma_analyzed: false, last_studied_at: nil) unless movie
+      next Item.new(video: video, word_counts: empty_counts, lemma_counts: empty_counts, lemma_analyzed: false, known_word_ratio: nil, last_studied_at: nil) unless movie
+
+      word_counts = status_counts(word_statuses, movie.id, word_totals.fetch(movie.id, 0))
+      word_total = word_counts.values.sum
 
       Item.new(
         video: video,
-        word_counts: status_counts(word_statuses, movie.id, word_totals.fetch(movie.id, 0)),
+        word_counts: word_counts,
         lemma_counts: status_counts(lemma_statuses, movie.id, lemma_totals.fetch(movie.id, 0)),
         lemma_analyzed: analyzed_movie_ids.include?(movie.id),
+        known_word_ratio: word_total.zero? ? nil : word_counts.fetch("known").to_f / word_total,
         last_studied_at: activity_dates[movie.id]
       )
     end
@@ -75,8 +79,8 @@ class YoutubeVideosIndexPresenter
       recent = -item.video.created_at.to_f
 
       case sort
-      when "known_count"
-        [ words_total.zero? ? 1 : 0, -item.word_counts.fetch("known"), recent ]
+      when "known_percentage"
+        [ item.known_word_ratio.nil? ? 1 : 0, -(item.known_word_ratio || 0), recent ]
       when "recent_studied"
         [ -item.last_studied_at.to_f, recent ]
       else
