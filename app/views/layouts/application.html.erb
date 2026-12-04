@@ -22,7 +22,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
+  <body class="<%= 'login-layout' if controller_name == 'sessions' && action_name == 'new' %>">
     <header class="app-navigation">
       <%= link_to root_path, class: "app-brand" do %><span class="brand-logo-crop"><%= image_tag "native-logo.png", class: "brand-logo", alt: "" %></span> Native<% end %>
       <% if current_user %>
@@ -37,6 +37,8 @@
           <%= link_to profile_path, class: "profile-mark", title: "Your profile", aria: { label: "Your profile" } do %><%= current_user.name.first.upcase %><% end %>
           <%= button_to "Sign out", logout_path, method: :delete, class: "logout-button" %>
         </div>
+      <% else %>
+        <%= link_to "Sign in", login_path, class: "login-navigation-link" %>
       <% end %>
     </header>
     <% if flash[:notice].present? %><p class="notice-message" role="status"><%= flash[:notice] %></p><% end %>
