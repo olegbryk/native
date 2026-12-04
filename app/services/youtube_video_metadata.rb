@@ -74,13 +74,27 @@ class YoutubeVideoMetadata
     return unless response.is_a?(Net::HTTPSuccess) && response.body.bytesize <= 5_000_000
 
     html = response.body.dup.force_encoding(Encoding::UTF_8).scrub
+    player_description = extract_player_description(html)
+    return player_description if player_description.present?
+
+    extract_meta_description(html)
+  rescue SocketError, Timeout::Error, SystemCallError, IOError, OpenSSL::SSL::SSLError => error
+    Rails.logger.warn("Could not fetch YouTube description for #{video_id}: #{error.message}")
+    nil
+  end
+
+  def extract_player_description(html)
+    encoded_description = html.match(/"shortDescription"\s*:\s*("(?:\\.|[^"\\])*")/m)&.[](1)
+    JSON.parse(encoded_description) if encoded_description
+  rescue JSON::ParserError
+    nil
+  end
+
+  def extract_meta_description(html)
     description_meta = html.scan(/<meta\b[^>]*>/i).find do |tag|
       tag.match?(/\bname=["']description["']/i)
     end
     content = description_meta&.match(/\bcontent=["']([^"']*)["']/i)&.[](1)
     CGI.unescapeHTML(content.to_s).encode(Encoding::UTF_8, invalid: :replace, undef: :replace).strip.presence
-  rescue SocketError, Timeout::Error, SystemCallError, IOError, OpenSSL::SSL::SSLError => error
-    Rails.logger.warn("Could not fetch YouTube description for #{video_id}: #{error.message}")
-    nil
   end
 end

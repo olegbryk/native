@@ -71,6 +71,9 @@ body {
 .movie-listing-card { position: relative; }
 .movie-listing-card .movie-search-heading .movie-title::after { content: ""; }
 .movie-listing-card .movie-search-heading .movie-title:focus-visible::after { outline: 0; }
+.youtube-media-card { grid-template-columns: 8rem minmax(0, 1fr) 1.25rem; }
+.youtube-media-card .movie-search-poster { width: 8rem; aspect-ratio: 16 / 9; background: transparent; box-shadow: none; }
+.youtube-media-card .movie-search-poster img { object-fit: cover; }
 .movie-listing-card .new-movie-badge { display: inline-block; color: #16833d; font-size: .78rem; }
 .movie-search-heading h2 { font-size: 1.25rem; }
 .movie-search-content .movie-card-meta { font-size: .9rem; }
@@ -468,6 +471,7 @@ a { color: var(--purple); }
 .youtube-thumbnail img { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; }
 .youtube-movie-title::after { position: absolute; inset: 0; content: ""; }
 .youtube-movie-status { -webkit-line-clamp: 2; }
+.youtube-page .movie-search-description { display: block; overflow: visible; -webkit-box-orient: initial; -webkit-line-clamp: unset; }
 
 .youtube-header h1 { margin: .4rem 0; font-size: 2rem; }
 .youtube-header p { margin: 0; color: var(--muted); }
@@ -658,6 +662,8 @@ a { color: var(--purple); }
   .lemma-forms { grid-row: 3; }
   .movie-search-result { grid-template-columns: 4.15rem minmax(0, 1fr); grid-template-areas: "poster content" "action action"; gap: .55rem .7rem; padding: .7rem; }
   .movie-search-poster { width: 4.15rem; }
+  .youtube-media-card { grid-template-columns: 5.2rem minmax(0, 1fr) 1rem; grid-template-areas: "poster content" "action action"; }
+  .youtube-media-card .movie-search-poster { width: 5.2rem; }
   .movie-search-content { align-self: start; }
   .movie-search-progress-group { width: 100%; }
   .movie-search-heading { align-items: flex-start; flex-wrap: wrap; }
