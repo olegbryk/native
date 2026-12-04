@@ -29,7 +29,7 @@ Required/optional environment variables:
 | `YOUTUBE_TRANSCRIPT_PYTHON` | Optional Python executable override; Docker sets this to the app venv. Locally the service tries `.venv/bin/python`, then `python3`. |
 | `RAILS_MASTER_KEY` | Production encrypted Rails credentials. |
 
-Never commit API keys or `config/local_env.rb`. See `README.md` for Google OAuth setup and the deployment script. `bin/deploy` currently SSHes to `deployment-user@<server-host-or-ip>`, pulls `main`, builds the image, and replaces the `native-app` container; production secrets and the SQLite DB are mounted from the Pi.
+Never commit API keys or `config/local_env.rb`. See `README.md` for Google OAuth setup and the deployment script. `bin/deploy` currently SSHes to `deployment-user@<server-host-or-ip>`, pulls `main`, builds the image, and replaces the `native-app` container; production secrets and the SQLite DB are mounted from the Pi. After starting the container, it polls the Rails `/up` health endpoint and requires two successful checks 3 seconds apart. On failure it prints the last 100 container log lines and exits nonzero.
 
 ## Main code map
 

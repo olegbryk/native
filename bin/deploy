@@ -1,4 +1,53 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ssh deployment-user@<server-host-or-ip> 'cd ~/apps/native && git pull --ff-only origin main && sudo docker build -t native:pi . && sudo docker rm -f native-app && sudo docker run -d --name native-app --restart unless-stopped -p 3000:80 -e RAILS_ENV=production -e SOLID_QUEUE_IN_PUMA=true -e PORT=80 -e RAILS_MAX_THREADS=2 -e APP_URL=http://<server-host-or-ip>:3000 -v /home/deployment-user/apps/native/storage:/rails/storage -v /home/deployment-user/apps/native/shared/local_env.rb:/rails/config/local_env.rb:ro -v /home/deployment-user/apps/native/shared/master.key:/rails/config/master.key:ro native:pi ./bin/rails server'
+ssh deployment-user@<server-host-or-ip> 'bash -s' <<'REMOTE'
+set -euo pipefail
+
+cd ~/apps/native
+git pull --ff-only origin main
+sudo docker build -t native:pi .
+sudo docker rm -f native-app
+sudo docker run -d \
+  --name native-app \
+  --restart unless-stopped \
+  -p 3000:80 \
+  -e RAILS_ENV=production \
+  -e SOLID_QUEUE_IN_PUMA=true \
+  -e PORT=80 \
+  -e RAILS_MAX_THREADS=2 \
+  -e APP_URL=http://<server-host-or-ip>:3000 \
+  -v /home/deployment-user/apps/native/storage:/rails/storage \
+  -v /home/deployment-user/apps/native/shared/local_env.rb:/rails/config/local_env.rb:ro \
+  -v /home/deployment-user/apps/native/shared/master.key:/rails/config/master.key:ro \
+  native:pi ./bin/rails server
+
+for attempt in {1..30}; do
+  if sudo docker exec native-app ruby -rnet/http -e '
+    response = Net::HTTP.get_response(URI("http://127.0.0.1:80/up"))
+    exit(response.is_a?(Net::HTTPSuccess) ? 0 : 1)
+  ' >/dev/null 2>&1; then
+    sleep 3
+    if sudo docker exec native-app ruby -rnet/http -e '
+      response = Net::HTTP.get_response(URI("http://127.0.0.1:80/up"))
+      exit(response.is_a?(Net::HTTPSuccess) ? 0 : 1)
+    ' >/dev/null 2>&1; then
+      echo "Deployment healthy: native-app responds successfully on /up and stayed up."
+      exit 0
+    fi
+  fi
+
+  state=$(sudo docker inspect --format '{{.State.Status}}' native-app)
+  if [ "$state" != "running" ]; then
+    echo "Deployment failed: native-app state is $state. Recent container logs:" >&2
+    sudo docker logs --tail 100 native-app >&2
+    exit 1
+  fi
+
+  sleep 2
+done
+
+echo "Deployment failed: native-app did not pass a stable health check. Recent container logs:" >&2
+sudo docker logs --tail 100 native-app >&2
+exit 1
+REMOTE
