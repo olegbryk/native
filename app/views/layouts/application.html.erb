@@ -3,12 +3,21 @@
   <head>
     <% page_title = content_for(:title).presence || "Native" %>
     <% page_description = content_for(:meta_description).presence %>
+    <% default_meta_image = "#{request.base_url}#{image_path('native-wordmark.webp')}" %>
+    <% page_image = content_for(:meta_image).presence || default_meta_image %>
+    <% page_image_alt = content_for(:meta_image_alt).presence || "NativEdu Native logo" %>
     <title><%= page_title %></title>
     <% if page_description %>
       <%= tag.meta name: "description", content: page_description %>
       <%= tag.meta property: "og:title", content: page_title %>
       <%= tag.meta property: "og:description", content: page_description %>
       <%= tag.meta property: "og:type", content: "website" %>
+      <%= tag.meta property: "og:image", content: page_image %>
+      <%= tag.meta property: "og:image:alt", content: page_image_alt %>
+      <%= tag.meta name: "twitter:card", content: "summary_large_image" %>
+      <%= tag.meta name: "twitter:title", content: page_title %>
+      <%= tag.meta name: "twitter:description", content: page_description %>
+      <%= tag.meta name: "twitter:image", content: page_image %>
       <% canonical_url = content_for(:canonical_url).presence || "#{request.base_url}#{request.path}" %>
       <%= tag.link rel: "canonical", href: canonical_url %>
     <% end %>

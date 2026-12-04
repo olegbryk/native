@@ -1,6 +1,9 @@
 <% content_for :title, "#{@movie.title} | Learn English with Native" %>
 <% movie_seo_description = @movie.description.presence || "Study English vocabulary from the subtitles of #{@movie.title} before you watch." %>
 <% content_for :meta_description, truncate(movie_seo_description, length: 155) %>
+<% movie_meta_image = @movie.poster_path.present? ? "https://image.tmdb.org/t/p/w780#{@movie.poster_path}" : "#{request.base_url}#{image_path('native-wordmark.webp')}" %>
+<% content_for :meta_image, movie_meta_image %>
+<% content_for :meta_image_alt, "#{@movie.title} poster" %>
 
 <main class="movies-page">
   <% if flash[:notice].present? || flash[:alert].present? %>

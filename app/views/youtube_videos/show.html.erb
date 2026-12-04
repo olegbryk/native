@@ -1,6 +1,9 @@
 <% content_for :title, "#{@youtube_video.title} | Learn English with Native" %>
 <% video_seo_description = @youtube_video.description.presence || "Study English vocabulary from the captions of #{@youtube_video.title} before you watch." %>
 <% content_for :meta_description, truncate(video_seo_description, length: 155) %>
+<% video_meta_image = @youtube_video.thumbnail_url.presence || "https://img.youtube.com/vi/#{@youtube_video.video_id}/hqdefault.jpg" %>
+<% content_for :meta_image, video_meta_image %>
+<% content_for :meta_image_alt, "Preview for #{@youtube_video.title}" %>
 
 <main class="movies-page youtube-page">
   <% if flash[:notice].present? || flash[:alert].present? %>
