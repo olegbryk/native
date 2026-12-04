@@ -2,7 +2,7 @@
   <nav class="movie-queue-navigation" aria-label="Sort list">
     <%= link_to "Recently added", sort_urls.fetch("recent"), class: ["queue-navigation-button", ("active" if sort == "recent")].compact.join(" ") %>
     <%= link_to "Recently studied", sort_urls.fetch("recent_studied"), class: ["queue-navigation-button", ("active" if sort == "recent_studied")].compact.join(" ") %>
-    <%= link_to "Fewest unknown words", sort_urls.fetch("unknown_count"), class: ["queue-navigation-button", ("active" if sort == "unknown_count")].compact.join(" ") %>
+    <%= link_to "Most known words", sort_urls.fetch("known_count"), class: ["queue-navigation-button", ("active" if sort == "known_count")].compact.join(" ") %>
   </nav>
   <% if add_url.present? %>
     <%= form_with url: add_url, method: :post, class: "movie-search-form movie-list-search youtube-add-form" do |form| %>
