@@ -13,9 +13,18 @@
   <%= link_to "← Back to videos", youtube_videos_path, class: "back-link" %>
 
   <section class="movie-detail-card youtube-detail-card">
-    <h1><%= @youtube_video.title %></h1>
-    <p class="movie-meta">YouTube · Added <%= l(@youtube_video.created_at.to_date, format: :long) %> · ID: <%= @youtube_video.video_id %></p>
-    <% if @youtube_video.description.present? %><p class="movie-detail-description"><%= @youtube_video.description %></p><% end %>
+    <header class="media-detail-hero youtube-detail-hero">
+      <div class="media-detail-artwork youtube-detail-artwork">
+        <%= image_tag(@youtube_video.thumbnail_url.presence || "https://img.youtube.com/vi/#{@youtube_video.video_id}/hqdefault.jpg", alt: "Preview for #{@youtube_video.title}") %>
+      </div>
+      <div class="media-detail-copy">
+        <h1><%= @youtube_video.title %></h1>
+        <p class="movie-meta">YouTube · Added <%= l(@youtube_video.created_at.to_date, format: :long) %> · ID: <%= @youtube_video.video_id %></p>
+        <% if @youtube_video.description.present? %>
+          <p class="movie-detail-description"><%= @youtube_video.description %></p>
+        <% end %>
+      </div>
+    </header>
 
     <% if current_user %>
     <% if @analysis_presenter %>

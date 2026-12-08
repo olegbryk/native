@@ -11,11 +11,22 @@
   <% end %>
   <%= link_to(@movie.youtube_video.present? ? "← Back to video" : "← Back to list", @movie.youtube_video.present? ? youtube_video_path(@movie.youtube_video) : root_path, class: "back-link") %>
   <section class="movie-detail-card">
-  <h1><%= @movie.title %></h1>
-  <p class="movie-meta"><% if @movie.youtube_video.present? %>YouTube · ID: <%= @movie.youtube_video.video_id %><% else %><%= @movie.year %> · IMDb <%= number_with_precision(@movie.imdb_rating, precision: 1) %> · ID: <%= @movie.imdb_id %><% end %></p>
-  <% if @movie.description.present? %>
-    <p class="movie-detail-description"><%= @movie.description %></p>
-  <% end %>
+    <header class="media-detail-hero movie-detail-hero">
+      <div class="media-detail-artwork movie-detail-artwork">
+        <% if @movie.poster_path.present? %>
+          <%= image_tag "https://image.tmdb.org/t/p/w500#{@movie.poster_path}", alt: "Poster for #{@movie.title}" %>
+        <% else %>
+          <%= image_tag "native-logo.webp", alt: "", class: "media-detail-placeholder" %>
+        <% end %>
+      </div>
+      <div class="media-detail-copy">
+        <h1><%= @movie.title %></h1>
+        <p class="movie-meta"><% if @movie.youtube_video.present? %>YouTube · ID: <%= @movie.youtube_video.video_id %><% else %><%= @movie.year %> · IMDb <%= number_with_precision(@movie.imdb_rating, precision: 1) %> · ID: <%= @movie.imdb_id %><% end %></p>
+        <% if @movie.description.present? %>
+          <p class="movie-detail-description"><%= @movie.description %></p>
+        <% end %>
+      </div>
+    </header>
 
   <% if current_user %>
   <section aria-labelledby="vocabulary-heading">
