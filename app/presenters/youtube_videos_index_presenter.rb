@@ -1,6 +1,5 @@
 class YoutubeVideosIndexPresenter
   Item = Struct.new(:video, :word_counts, :last_studied_at, keyword_init: true)
-  STATUSES = %w[known unknown learning].freeze
   SORTS = %w[recent recent_studied unknown_count].freeze
   PER_PAGE = 50
 
@@ -45,13 +44,13 @@ class YoutubeVideosIndexPresenter
   end
 
   def status_counts(statuses, movie_id, total)
-    counts = STATUSES.index_with { |status| statuses.fetch([ movie_id, status ], 0) }
-    counts["unseen"] = total - counts.values.sum
+    counts = VocabularyStatus::ASSIGNABLE.index_with { |status| statuses.fetch([ movie_id, status ], 0) }
+    counts[VocabularyStatus::DEFAULT] = total - counts.values.sum
     counts
   end
 
   def empty_counts
-    { "known" => 0, "unknown" => 0, "learning" => 0, "unseen" => 0 }
+    VocabularyStatus::ALL.index_with(0)
   end
 
   def filter_items!

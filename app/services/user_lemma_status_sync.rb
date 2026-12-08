@@ -1,6 +1,4 @@
 class UserLemmaStatusSync
-  STATUSES = %w[unseen known unknown learning].freeze
-
   def self.update_word!(user_id:, word_id:, status:)
     validate_status!(status)
 
@@ -38,7 +36,7 @@ class UserLemmaStatusSync
   end
 
   def self.validate_status!(status)
-    raise ArgumentError, "Invalid vocabulary status" unless STATUSES.include?(status.to_s)
+    raise ArgumentError, "Invalid vocabulary status" unless VocabularyStatus::ALL.include?(status.to_s)
   end
   private_class_method :validate_status!
 

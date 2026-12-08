@@ -1,20 +1,18 @@
 require "digest"
 
 class MovieLemmasPresenter
-  STATUSES = UserLemmaStatusSync::STATUSES
-  STATUS_COUNTS = %w[known unknown learning].freeze
   attr_reader :movie, :lemma_groups, :exact_word_count, :lemma_count, :reduction_count,
     :coverage_percent, :lemma_statuses, :lemma_counts, :status_filter, :visible_lemma_groups
 
   def initialize(movie, requested_status:, user_id:)
     @movie = movie
     @user_id = user_id
-    @status_filter = requested_status.presence_in(STATUSES) || "unseen"
+    @status_filter = requested_status.presence_in(VocabularyStatus::ALL) || VocabularyStatus::DEFAULT
     load_groups
     load_summary
     load_statuses
     @visible_lemma_groups = lemma_groups.select do |group|
-      (lemma_statuses[group[:lemma].id] || "unseen") == status_filter
+      (lemma_statuses[group[:lemma].id] || VocabularyStatus::DEFAULT) == status_filter
     end
   end
 
@@ -50,10 +48,10 @@ class MovieLemmasPresenter
   def load_statuses
     lemma_ids = lemma_groups.map { |group| group[:lemma].id }
     @lemma_statuses = UserLemma.where(user_id: @user_id, lemma_id: lemma_ids).pluck(:lemma_id, :status).to_h
-    counts = STATUS_COUNTS.to_h do |status|
+    counts = VocabularyStatus::ASSIGNABLE.to_h do |status|
       [ status, lemma_statuses.values.count(status) ]
     end
-    counts["unseen"] = lemma_count - STATUS_COUNTS.sum { |status| counts.fetch(status) }
+    counts[VocabularyStatus::DEFAULT] = lemma_count - VocabularyStatus::ASSIGNABLE.sum { |status| counts.fetch(status) }
     @lemma_counts = counts
   end
 end

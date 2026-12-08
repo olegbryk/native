@@ -1,5 +1,4 @@
 class ProfilePresenter
-  STATUSES = UserLemmaStatusSync::STATUSES
   PER_PAGE = 500
 
   attr_reader :list, :status_filter, :word_counts, :lemma_counts, :total_words, :total_lemmas,
@@ -8,7 +7,7 @@ class ProfilePresenter
   def initialize(user:, params:)
     @user = user
     @list = params[:list] == "lemmas" ? "lemmas" : "words"
-    @status_filter = STATUSES.include?(params[:status]) ? params[:status] : "known"
+    @status_filter = VocabularyStatus::ALL.include?(params[:status]) ? params[:status] : "known"
     load_counts
     load_entries(params[:page])
   end
@@ -34,8 +33,8 @@ class ProfilePresenter
   end
 
   def counts_for(relation)
-    counts = relation.where(status: STATUSES).group(:status).count
-    STATUSES.index_with { |status| counts.fetch(status, 0) }
+    counts = relation.where(status: VocabularyStatus::ALL).group(:status).count
+    VocabularyStatus::ALL.index_with { |status| counts.fetch(status, 0) }
   end
 
   def load_entries(page)

@@ -1,7 +1,4 @@
 class MovieLemmaStatusPresenter
-  STATUSES = UserLemmaStatusSync::STATUSES
-  TRACKED_STATUSES = %w[known unknown learning].freeze
-
   def initialize(movie:, user:)
     @movie = movie
     @user = user
@@ -10,8 +7,8 @@ class MovieLemmaStatusPresenter
   def counts
     total = lemma_ids.count
     status_counts = @user.user_lemmas.where(lemma_id: lemma_ids).group(:status).count
-    counts = STATUSES.index_with { |status| status_counts.fetch(status, 0) }
-    counts["unseen"] = total - TRACKED_STATUSES.sum { |status| counts.fetch(status) }
+    counts = VocabularyStatus::ALL.index_with { |status| status_counts.fetch(status, 0) }
+    counts[VocabularyStatus::DEFAULT] = total - VocabularyStatus::ASSIGNABLE.sum { |status| counts.fetch(status) }
     counts
   end
 
