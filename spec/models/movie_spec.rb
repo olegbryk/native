@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require "rails_helper"
 require "stringio"
 
@@ -13,9 +15,11 @@ RSpec.describe Movie do
     movie.update!(subtitles: second_srt)
     described_class.count
 
-    expect(output.string).to include("SELECT COUNT(*)")
-    expect(output.string).not_to include("Private first line")
-    expect(output.string).not_to include("Private second line")
+    aggregate_failures do
+      expect(output.string).to include("SELECT COUNT(*)")
+      expect(output.string).not_to include("Private first line")
+      expect(output.string).not_to include("Private second line")
+    end
   ensure
     ActiveRecord::Base.logger = original_logger
   end

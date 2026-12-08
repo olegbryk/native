@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require "rails_helper"
 
 RSpec.describe SubdlSubtitles do
@@ -15,17 +17,21 @@ RSpec.describe SubdlSubtitles do
       srt = "1\n00:00:01,000 --> 00:00:02,000\nHello!"
       service = StubbedSubdl.new(search: search, download: srt)
 
-      expect(service.fetch("tt1234567")).to eq(srt)
-      expect(service.requests.first.query).to include("imdb_id=tt1234567", "languages=en")
-      expect(service.requests.last.host).to eq("dl.subdl.com")
-      expect(service.requests.last.path).to eq("/subtitle/selected/file123")
+      aggregate_failures do
+        expect(service.fetch("tt1234567")).to eq(srt)
+        expect(service.requests.first.query).to include("imdb_id=tt1234567", "languages=en")
+        expect(service.requests.last.host).to eq("dl.subdl.com")
+        expect(service.requests.last.path).to eq("/subtitle/selected/file123")
+      end
     end
 
     it "returns nil without downloading when no English SRT exists" do
       service = StubbedSubdl.new(search: { "status" => true, "subtitles" => [ subtitle("other", "FR", "srt") ] })
 
-      expect(service.fetch("tt1234567")).to be_nil
-      expect(service.requests.size).to eq(1)
+      aggregate_failures do
+        expect(service.fetch("tt1234567")).to be_nil
+        expect(service.requests.size).to eq(1)
+      end
     end
 
     it "rejects a download that is not SRT" do

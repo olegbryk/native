@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require "rails_helper"
 
 RSpec.describe SubtitleWordParser do
@@ -15,12 +17,14 @@ RSpec.describe SubtitleWordParser do
       second = Movie.create!(imdb_id: "tt7654321", title: "Second", year: "2022", imdb_rating: 8.2,
         subtitles: "1\n00:00:01,000 --> 00:00:02,000\nHello again")
 
-      expect(word_frequencies(first)).to eq({ "hello" => 2, "world" => 1 })
+      aggregate_failures do
+        expect(word_frequencies(first)).to eq({ "hello" => 2, "world" => 1 })
 
-      first.update!(subtitles: "1\n00:00:01,000 --> 00:00:02,000\nGoodbye world")
+        first.update!(subtitles: "1\n00:00:01,000 --> 00:00:02,000\nGoodbye world")
 
-      expect(word_frequencies(first)).to eq({ "goodbye" => 1, "world" => 1 })
-      expect(second.movie_words.joins(:word).where(words: { text: "hello" }).count).to eq(1)
+        expect(word_frequencies(first)).to eq({ "goodbye" => 1, "world" => 1 })
+        expect(second.movie_words.joins(:word).where(words: { text: "hello" }).count).to eq(1)
+      end
     end
   end
 

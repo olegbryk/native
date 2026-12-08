@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require "rails_helper"
 
 RSpec.describe RandomMovies do
@@ -16,9 +18,11 @@ RSpec.describe RandomMovies do
     it "returns only English movies with IMDb rating strictly greater than seven" do
       result = service.fetch(count: 2)
 
-      expect(result.map { |film| film[:title] }.sort).to eq(%w[Above Higher])
-      expect(result.map { |film| film[:imdb_rating] }.sort).to eq([ 7.1, 8.2 ])
-      expect(result).to all(satisfy { |film| film[:imdb_id].start_with?("tt") })
+      aggregate_failures do
+        expect(result.map { |film| film[:title] }.sort).to eq(%w[Above Higher])
+        expect(result.map { |film| film[:imdb_rating] }.sort).to eq([ 7.1, 8.2 ])
+        expect(result).to all(satisfy { |film| film[:imdb_id].start_with?("tt") })
+      end
     end
 
     it "reports when the API sample has too few qualifying movies" do

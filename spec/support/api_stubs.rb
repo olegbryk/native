@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module ApiStubs
   def with_movie_results(results)
     results = results.dup

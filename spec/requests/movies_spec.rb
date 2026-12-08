@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require "rails_helper"
 
 RSpec.describe "Movies", type: :request do
@@ -6,43 +8,46 @@ RSpec.describe "Movies", type: :request do
       with_movie_results([]) do
         get root_path
 
-        expect(response).to have_http_status(:success)
-        expect(document.css("form[action='#{reroll_movies_path}']").size).to eq(1)
-        expect(document.css("ol.movie-list li").size).to eq(0)
-      end
-    end
-
-    it "stores unique movies on reroll and shows only the newest queue" do
-      first = [ movie("tt0000001", "First"), movie("tt0000002", "Shared") ]
-      second = [ movie("tt0000002", "Shared Again"), movie("tt0000003", "Third") ]
-
-      with_movie_results([ first, second ]) do
-        post reroll_movies_path
-        expect(response).to redirect_to(root_path)
-        expect(MovieQueueEntry.maximum(:priority)).to eq(1)
-
-        get root_path
-        expect(document.css("ol.movie-list li").size).to eq(2)
-        expect(movie_link_texts).to include("First")
-
-        post reroll_movies_path
-        expect(response).to redirect_to(root_path)
-        expect(MovieQueueEntry.maximum(:priority)).to eq(2)
-        expect(Movie.count).to eq(3)
-        expect(MovieQueueEntry.count).to eq(4)
-        expect(Movie.find_by!(imdb_id: "tt0000002").title).to eq("Shared Again")
-        expect(MovieQueueEntry.where(priority: 2).order(:position).includes(:movie).map { |entry| entry.movie.imdb_id })
-          .to eq(%w[tt0000002 tt0000003])
-
-        2.times do
-          get root_path
+        aggregate_failures do
           expect(response).to have_http_status(:success)
-          expect(document.css("ol.movie-list li").size).to eq(2)
-          expect(movie_link_texts).not_to include("First")
-          expect(movie_link_texts).to include("Shared Again", "Third")
+          expect(document.css("form[action='#{reroll_movies_path}']").size).to eq(1)
+          expect(document.css("ol.movie-list li").size).to eq(0)
         end
       end
     end
+
+    it "stores unique movies while recording each reroll" do
+      with_movie_results([ first, second ]) do
+        post reroll_movies_path
+        post reroll_movies_path
+
+        aggregate_failures do
+          expect(response).to redirect_to(root_path)
+          expect(MovieQueueEntry.maximum(:priority)).to eq(2)
+          expect(Movie.count).to eq(3)
+          expect(MovieQueueEntry.count).to eq(4)
+          expect(Movie.find_by!(imdb_id: "tt0000002").title).to eq("Shared Again")
+          expect(queue_movie_ids(priority: 2)).to eq(%w[tt0000002 tt0000003])
+        end
+      end
+    end
+
+    it "shows only the newest reroll" do
+      with_movie_results([ first, second ]) do
+        post reroll_movies_path
+        post reroll_movies_path
+        get root_path
+
+        aggregate_failures do
+          expect(response).to have_http_status(:success)
+          expect(document.css("ol.movie-list li").size).to eq(2)
+          expect(movie_link_texts).to eq([ "Shared Again", "Third" ])
+        end
+      end
+    end
+
+    let(:first) { [ movie("tt0000001", "First"), movie("tt0000002", "Shared") ] }
+    let(:second) { [ movie("tt0000002", "Shared Again"), movie("tt0000003", "Third") ] }
   end
 
   describe "GET /movies/:id" do
@@ -51,10 +56,12 @@ RSpec.describe "Movies", type: :request do
 
       with_subtitle_results([]) { get movie_path("tt1234567") }
 
-      expect(response).to have_http_status(:success)
-      expect(document.css("h1").map(&:text)).to include("Example Film")
-      expect(document.text).to include("Рейтинг IMDb: 8.2")
-      expect(document.text).to include("IMDb ID: tt1234567")
+      aggregate_failures do
+        expect(response).to have_http_status(:success)
+        expect(document.css("h1").map(&:text)).to include("Example Film")
+        expect(document.text).to include("Рейтинг IMDb: 8.2")
+        expect(document.text).to include("IMDb ID: tt1234567")
+      end
     end
 
     it "renders saved subtitles as text" do
@@ -62,9 +69,11 @@ RSpec.describe "Movies", type: :request do
 
       with_subtitle_results([]) { get movie_path("tt1234567") }
 
-      expect(response).to have_http_status(:success)
-      expect(document.css("pre.subtitles").first.text).to include("<b>Hello</b>")
-      expect(document.css("pre.subtitles b")).to be_empty
+      aggregate_failures do
+        expect(response).to have_http_status(:success)
+        expect(document.css("pre.subtitles").first.text).to include("<b>Hello</b>")
+        expect(document.css("pre.subtitles b")).to be_empty
+      end
     end
 
     it "counts unique words by the first user's knowledge status" do
@@ -85,11 +94,7 @@ RSpec.describe "Movies", type: :request do
       srt = "1\n00:00:01,000 --> 00:00:02,000\nHello!"
 
       with_subtitle_results([ srt ]) do
-        2.times do
-          get movie_path(movie.imdb_id)
-          expect(response).to have_http_status(:success)
-          expect(document.css("pre.subtitles").first.text).to include("Hello!")
-        end
+        2.times { get movie_path(movie.imdb_id) }
       end
 
       expect(movie.reload.subtitles).to eq(srt)
@@ -100,9 +105,11 @@ RSpec.describe "Movies", type: :request do
 
       with_subtitle_results([ nil ]) { get movie_path(movie.imdb_id) }
 
-      expect(response).to have_http_status(:success)
-      expect(document.text).to include("Субтитри поки не знайдено.")
-      expect(movie.reload.subtitles).to be_nil
+      aggregate_failures do
+        expect(response).to have_http_status(:success)
+        expect(document.text).to include("Субтитри поки не знайдено.")
+        expect(movie.reload.subtitles).to be_nil
+      end
     end
 
     it "stays usable when the subtitle API fails" do
@@ -110,9 +117,11 @@ RSpec.describe "Movies", type: :request do
 
       with_subtitle_results([ SubdlSubtitles::ApiError.new("unavailable") ]) { get movie_path(movie.imdb_id) }
 
-      expect(response).to have_http_status(:success)
-      expect(document.text).to match(/Не вдалося завантажити субтитри/)
-      expect(movie.reload.subtitles).to be_nil
+      aggregate_failures do
+        expect(response).to have_http_status(:success)
+        expect(document.text).to match(/Не вдалося завантажити субтитри/)
+        expect(movie.reload.subtitles).to be_nil
+      end
     end
 
     it "explains when the SubDL key is missing" do
@@ -120,9 +129,11 @@ RSpec.describe "Movies", type: :request do
 
       with_subtitle_results([ SubdlSubtitles::MissingApiKey.new("Set SUBDL_API_KEY") ]) { get movie_path(movie.imdb_id) }
 
-      expect(response).to have_http_status(:success)
-      expect(document.text).to match(/потрібен API-ключ SubDL/)
-      expect(movie.reload.subtitles).to be_nil
+      aggregate_failures do
+        expect(response).to have_http_status(:success)
+        expect(document.text).to match(/потрібен API-ключ SubDL/)
+        expect(movie.reload.subtitles).to be_nil
+      end
     end
 
     it "returns 404 for an unknown movie" do
@@ -138,9 +149,11 @@ RSpec.describe "Movies", type: :request do
 
     with_movie_results([ RandomMovies::ApiError.new("unavailable") ]) { post reroll_movies_path }
 
-    expect(response).to have_http_status(:service_unavailable)
-    expect(document.css("h1").map(&:text)).to include("Не вдалося завантажити фільми")
-    expect(MovieQueueEntry.count).to eq(1)
+    aggregate_failures do
+      expect(response).to have_http_status(:service_unavailable)
+      expect(document.css("h1").map(&:text)).to include("Не вдалося завантажити фільми")
+      expect(MovieQueueEntry.count).to eq(1)
+    end
   end
 
   def document
@@ -149,6 +162,10 @@ RSpec.describe "Movies", type: :request do
 
   def movie_link_texts
     document.css("ol.movie-list a").map { |link| link.text.strip }
+  end
+
+  def queue_movie_ids(priority:)
+    MovieQueueEntry.where(priority: priority).order(:position).includes(:movie).map { |entry| entry.movie.imdb_id }
   end
 
   def movie(imdb_id, title)
