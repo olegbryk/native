@@ -15,7 +15,7 @@ RSpec.describe SubdlSubtitles do
         ]
       }
       srt = "1\n00:00:01,000 --> 00:00:02,000\nHello!"
-      service = StubbedSubdl.new(search: search, download: srt)
+      service = ApiStubs::SubdlClient.new(search: search, download: srt)
 
       aggregate_failures do
         expect(service.fetch("tt1234567")).to eq(srt)
@@ -26,7 +26,7 @@ RSpec.describe SubdlSubtitles do
     end
 
     it "returns nil without downloading when no English SRT exists" do
-      service = StubbedSubdl.new(search: { "status" => true, "subtitles" => [ subtitle("other", "FR", "srt") ] })
+      service = ApiStubs::SubdlClient.new(search: { "status" => true, "subtitles" => [ ApiStubs.subtitle("other", "FR", "srt") ] })
 
       aggregate_failures do
         expect(service.fetch("tt1234567")).to be_nil
@@ -35,34 +35,12 @@ RSpec.describe SubdlSubtitles do
     end
 
     it "rejects a download that is not SRT" do
-      service = StubbedSubdl.new(
-        search: { "status" => true, "subtitles" => [ subtitle("selected", "EN", "srt") ] },
+      service = ApiStubs::SubdlClient.new(
+        search: { "status" => true, "subtitles" => [ ApiStubs.subtitle("selected", "EN", "srt") ] },
         download: "WEBVTT\n\nHello"
       )
 
       expect { service.fetch("tt1234567") }.to raise_error(SubdlSubtitles::ApiError)
     end
-  end
-
-  class StubbedSubdl < SubdlSubtitles
-    attr_reader :requests
-
-    def initialize(search:, download: nil)
-      super(api_key: "test")
-      @search = search
-      @download = download
-      @requests = []
-    end
-
-    private
-
-    def get(uri, _redirects_left = 2)
-      @requests << uri
-      uri.path.end_with?("/search") ? @search.to_json : @download
-    end
-  end
-
-  def subtitle(id, language, format)
-    { "n_id" => id, "unpack_files" => [ { "language" => language, "format" => format, "url" => "/subtitle/#{id}/file123" } ] }
   end
 end

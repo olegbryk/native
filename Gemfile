@@ -55,6 +55,8 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+  # RSpec-specific lint rules for the spec suite.
+  gem "rubocop-rspec", "~> 3.10", require: false
 end
 
 group :development do

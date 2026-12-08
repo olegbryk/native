@@ -4,6 +4,9 @@ require "rails_helper"
 
 RSpec.describe "Movies", type: :request do
   describe "GET /" do
+    let(:first) { [ movie("tt0000001", "First"), movie("tt0000002", "Shared") ] }
+    let(:second) { [ movie("tt0000002", "Shared Again"), movie("tt0000003", "Third") ] }
+
     it "does not fetch movies from the APIs" do
       with_movie_results([]) do
         get root_path
@@ -45,9 +48,6 @@ RSpec.describe "Movies", type: :request do
         end
       end
     end
-
-    let(:first) { [ movie("tt0000001", "First"), movie("tt0000002", "Shared") ] }
-    let(:second) { [ movie("tt0000002", "Shared Again"), movie("tt0000003", "Third") ] }
   end
 
   describe "GET /movies/:id" do
