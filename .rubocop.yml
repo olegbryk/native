@@ -5,6 +5,7 @@ plugins:
   - rubocop-rspec
 
 AllCops:
+  NewCops: enable
   Exclude:
     - config/local_env.rb
 
