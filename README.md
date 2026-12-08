@@ -34,5 +34,9 @@ The script builds and restarts the app and installs daily and weekly SQLite
 backups to Google Drive. Backups require an authorized `rclone` remote. Logs are
 in `storage/backups/backup.log`.
 
+## Tests
+
+Run the RSpec suite with `bundle exec rspec`.
+
 See [AI_CONTEXT.md](AI_CONTEXT.md) for architecture, maintenance tasks, and
 additional implementation details.

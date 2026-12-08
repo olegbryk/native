@@ -5,7 +5,6 @@ class MoviesIndexPresenter
     delegate :movie, :priority, :position, to: :entry
   end
 
-  STATUSES = %w[known unknown learning].freeze
   SORTS = %w[recent recent_studied unknown_count].freeze
   PER_PAGE = 50
 
@@ -62,8 +61,8 @@ class MoviesIndexPresenter
   end
 
   def status_counts(statuses, movie_id, total)
-    counts = STATUSES.index_with { |status| statuses.fetch([ movie_id, status ], 0) }
-    counts["unseen"] = total - counts.values.sum
+    counts = VocabularyStatus::ASSIGNABLE.index_with { |status| statuses.fetch([ movie_id, status ], 0) }
+    counts[VocabularyStatus::DEFAULT] = total - counts.values.sum
     counts
   end
 
