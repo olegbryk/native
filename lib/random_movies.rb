@@ -43,7 +43,7 @@ class RandomMovies
         next unless movie["Language"].to_s.split(", ").include?("English")
 
         rating = Float(movie["imdbRating"], exception: false)
-        next unless rating && rating >= 7
+        next unless rating && rating > 7
         year = movie["Year"].to_s[/\A\d{4}/].to_i
         next unless year > 1980
 

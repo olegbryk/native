@@ -11,7 +11,9 @@ RSpec.describe Movie do
     first_srt = "1\n00:00:01,000 --> 00:00:02,000\nPrivate first line"
     second_srt = "1\n00:00:01,000 --> 00:00:02,000\nPrivate second line"
 
-    movie = described_class.create!(imdb_id: "tt1234567", title: "Example", year: "2022", imdb_rating: 8.2, subtitles: first_srt)
+    user = User.create!(name: "Test")
+    movie = described_class.create!(imdb_id: "tt1234567", title: "Example", year: "2022", imdb_rating: 8.2,
+      subtitles: first_srt, user: user)
     movie.update!(subtitles: second_srt)
     described_class.count
 

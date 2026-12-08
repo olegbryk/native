@@ -12,10 +12,11 @@ RSpec.describe SubtitleWordParser do
     end
 
     it "replaces movie frequencies without deleting words shared with another movie" do
+      user = User.create!(name: "Test")
       first = Movie.create!(imdb_id: "tt1234567", title: "First", year: "2022", imdb_rating: 8.2,
-        subtitles: "1\n00:00:01,000 --> 00:00:02,000\nHello hello world")
+        subtitles: "1\n00:00:01,000 --> 00:00:02,000\nHello hello world", user: user)
       second = Movie.create!(imdb_id: "tt7654321", title: "Second", year: "2022", imdb_rating: 8.2,
-        subtitles: "1\n00:00:01,000 --> 00:00:02,000\nHello again")
+        subtitles: "1\n00:00:01,000 --> 00:00:02,000\nHello again", user: user)
 
       aggregate_failures do
         expect(word_frequencies(first)).to eq({ "hello" => 2, "world" => 1 })

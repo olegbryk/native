@@ -8,8 +8,8 @@ RSpec.describe SubdlSubtitles do
       search = {
         "status" => true,
         "subtitles" => [
-          subtitle("wrong-format", "EN", "ass"),
-          subtitle("wrong-language", "FR", "srt"),
+          ApiStubs.subtitle("wrong-format", "EN", "ass"),
+          ApiStubs.subtitle("wrong-language", "FR", "srt"),
           { "n_id" => "selected", "unpack_files" => [ { "language" => "FR", "format" => "ass" },
             { "language" => "EN", "format" => "srt", "url" => "/subtitle/selected/file123" } ] }
         ]
