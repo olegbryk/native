@@ -4,6 +4,10 @@ inherit_gem: { rubocop-rails-omakase: rubocop.yml }
 plugins:
   - rubocop-rspec
 
+AllCops:
+  Exclude:
+    - config/local_env.rb
+
 RSpec/ExampleLength:
   Max: 20
 
