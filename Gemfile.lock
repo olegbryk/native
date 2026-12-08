@@ -114,7 +114,7 @@ GEM
     dotenv (3.2.0)
     drb (2.2.3)
     ed25519 (1.4.0)
-    engtagger (2.0.0.pre3)
+    engtagger (2.0.0)
     erb (6.0.7)
     erubi (1.13.1)
     et-orbi (1.4.0)
@@ -450,7 +450,7 @@ DEPENDENCIES
   bundler-audit
   capybara
   debug
-  engtagger (= 2.0.0.pre3)
+  engtagger (= 2.0.0)
   factory_bot_rails
   image_processing (~> 1.2)
   importmap-rails

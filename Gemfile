@@ -16,7 +16,7 @@ gem "turbo-rails"
 gem "stimulus-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
-gem "engtagger", "= 2.0.0.pre3"
+gem "engtagger", "2.0.0"
 gem "lemmatizer", "~> 0.2.2"
 gem "omniauth-google-oauth2", "~> 1.2.3"
 
