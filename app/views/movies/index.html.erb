@@ -21,7 +21,7 @@
   <% end %>
   <header class="movies-header">
     <div class="movies-cinematic-banner">
-      <div class="movies-cinematic-art" aria-hidden="true"><%= image_tag "film-strip-header.webp", alt: "" %></div>
+      <div class="movies-cinematic-art" aria-hidden="true"><%= image_tag "film-strip-header.webp", alt: "", data: { theme_light_src: image_path("film-strip-header.webp"), theme_dark_src: image_path("film-strip-header.png") } %></div>
       <%= render "list_heading", title: "Movies", subtitle: "Learn English through your favorite movies and TV shows" %>
       <%= link_to(current_user ? "＋ Add film" : "Sign in to add a film", search_movies_path, class: "primary-action add-movie-button") %>
     </div>

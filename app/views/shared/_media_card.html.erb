@@ -16,9 +16,9 @@
 <li class="<%= card_classes %>">
   <div class="movie-search-poster">
     <% if poster_url.present? %>
-      <%= image_tag poster_url, alt: poster_alt, loading: "lazy", decoding: "async" %>
+      <%= image_tag poster_url, alt: poster_alt, loading: "lazy", decoding: "async", data: { theme_light_src: poster_url, theme_dark_src: local_assigns[:dark_poster_url].presence || poster_url } %>
     <% else %>
-      <div class="movie-search-poster-placeholder" aria-label="Poster unavailable"><%= image_tag "native-logo.webp", alt: "" %></div>
+      <div class="movie-search-poster-placeholder" aria-label="Poster unavailable"><%= image_tag "native-logo.webp", alt: "", data: { theme_light_src: image_path("native-logo.webp"), theme_dark_src: image_path("native-logo.png") } %></div>
     <% end %>
   </div>
 

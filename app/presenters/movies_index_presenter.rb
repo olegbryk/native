@@ -12,7 +12,7 @@ class MoviesIndexPresenter
 
   def initialize(params:, user_id:)
     @user_id = user_id
-    @sort = @user_id ? params[:sort].presence_in(SORTS) : "recent"
+    @sort = @user_id ? params[:sort].presence_in(SORTS) || "recent" : "recent"
     entries = MovieQueueEntry.includes(:movie).order(priority: :desc, position: :asc).to_a
 
     @items = build_items(entries)

@@ -16,7 +16,7 @@
         <% if @movie.poster_path.present? %>
           <%= image_tag "https://image.tmdb.org/t/p/w500#{@movie.poster_path}", alt: "Poster for #{@movie.title}" %>
         <% else %>
-          <%= image_tag "native-logo.webp", alt: "", class: "media-detail-placeholder" %>
+          <%= image_tag "native-logo.webp", alt: "", class: "media-detail-placeholder", data: { theme_light_src: image_path("native-logo.webp"), theme_dark_src: image_path("native-logo.png") } %>
         <% end %>
       </div>
       <div class="media-detail-copy">

@@ -790,3 +790,87 @@ a { color: var(--purple); }
   .movies-list-toolbar .youtube-add-form input[type="url"] { min-width: 0; }
   .movies-list-toolbar .youtube-add-form input[type="submit"] { width: auto; white-space: nowrap; }
 }
+
+.theme-toggle { display: grid; width: 2.25rem; height: 2.25rem; flex: 0 0 auto; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 50%; color: var(--purple); background: var(--surface); font: inherit; font-size: 1.1rem; cursor: pointer; }
+.theme-toggle:hover { border-color: var(--purple); }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f2f4fa;
+  --muted: #aab1bf;
+  --purple: #7438df;
+  --line: #2a303e;
+  --surface: #171b27;
+  --soft: #10141c;
+}
+
+:root[data-theme="dark"] body { background: radial-gradient(ellipse at 50% -18rem, #141923 0, #0d1017 54rem, #080a0f 100%); }
+:root[data-theme="dark"] .app-navigation { background: rgba(10, 12, 18, .98); border-color: #242a35; box-shadow: 0 4px 20px rgba(0, 0, 0, .3); }
+:root[data-theme="dark"] .movies-page { background-color: #10141c; border-color: #252c39; }
+:root[data-theme="dark"] .login-card,
+:root[data-theme="dark"] .movie-search-result,
+:root[data-theme="dark"] .movie-search-page .movie-search-input,
+:root[data-theme="dark"] .movie-list-search-field,
+:root[data-theme="dark"] .queue-navigation-button,
+:root[data-theme="dark"] .movie-card,
+:root[data-theme="dark"] .youtube-analysis-actions,
+:root[data-theme="dark"] .progress-card,
+:root[data-theme="dark"] .word-button,
+:root[data-theme="dark"] .lemma-summary-card,
+:root[data-theme="dark"] .list-pagination,
+:root[data-theme="dark"] .profile-stat,
+:root[data-theme="dark"] .profile-progress,
+:root[data-theme="dark"] .profile-vocabulary,
+:root[data-theme="dark"] .about-feature-card,
+:root[data-theme="dark"] .about-resources,
+:root[data-theme="dark"] .legal-content section { background-color: var(--surface); }
+:root[data-theme="dark"] .login-navigation-link,
+:root[data-theme="dark"] .logout-button,
+:root[data-theme="dark"] .google-sign-in-button,
+:root[data-theme="dark"] .theme-toggle,
+:root[data-theme="dark"] .keyboard-shortcut-hint kbd { background-color: var(--surface); color: var(--ink); }
+:root[data-theme="dark"] .login-navigation-link:hover,
+:root[data-theme="dark"] .google-sign-in-button:hover,
+:root[data-theme="dark"] .secondary-action,
+:root[data-theme="dark"] .profile-stat-total,
+:root[data-theme="dark"] .lemma-summary-stats div,
+:root[data-theme="dark"] .about-resource-list li { background-color: var(--soft); }
+:root[data-theme="dark"] .movie-search-result > .movie-search-action { color: var(--ink); }
+:root[data-theme="dark"] .movie-card-arrow { color: var(--muted); transition: color .16s ease; }
+:root[data-theme="dark"] .movie-card:hover,
+:root[data-theme="dark"] .movie-card:focus-within { border-color: #65518d; background-color: #1e2332; box-shadow: 0 8px 22px rgba(87, 62, 137, .16); }
+:root[data-theme="dark"] .movie-card:hover .movie-title,
+:root[data-theme="dark"] .movie-card:focus-within .movie-title { color: #c4b5fd; }
+:root[data-theme="dark"] .movie-card:hover .movie-card-arrow,
+:root[data-theme="dark"] .movie-card:focus-within .movie-card-arrow { color: #a78bfa; }
+:root[data-theme="dark"] .movie-progress-label { color: #e7e9f2; }
+:root[data-theme="dark"] .movie-progress-label .interface-icon { color: #b49aff; }
+:root[data-theme="dark"] .movie-progress-total { border: 1px solid #41495b; background: #303746; color: #f2f4fa; }
+:root[data-theme="dark"] .queue-navigation-button.active { border-color: var(--purple); background: var(--purple); color: #fff; }
+:root[data-theme="dark"] .queue-navigation-button:not(.active):hover,
+:root[data-theme="dark"] .queue-navigation-button:not(.active):focus-visible { border-color: #8e68f0; background: #242033; color: #f4f0ff; filter: none; }
+:root[data-theme="dark"] .queue-navigation-button.active:hover,
+:root[data-theme="dark"] .queue-navigation-button.active:focus-visible { border-color: #8e68f0; background: #8248ed; color: #fff; filter: none; }
+:root[data-theme="dark"] .profile-mark { background: #332054; }
+:root[data-theme="dark"] .movie-progress-total,
+:root[data-theme="dark"] .progress-track,
+:root[data-theme="dark"] .word-button:disabled { background-color: #343b4b; }
+:root[data-theme="dark"] .keyboard-shortcut-hint,
+:root[data-theme="dark"] .word-occurrences [data-word-occurrences-target="examples"],
+:root[data-theme="dark"] .movies-learning-answer,
+:root[data-theme="dark"] .about-how-it-works { background-color: #201a30; }
+:root[data-theme="dark"] .notice-message { background: #183524; color: #a9e8bd; }
+:root[data-theme="dark"] .flash-message { background: #342d1b; color: #f2d985; }
+:root[data-theme="dark"] .login-configuration-message { background: #252b38; }
+:root[data-theme="dark"] .movies-cinematic-art::after,
+:root[data-theme="dark"] .youtube-cinematic-art::after { background: linear-gradient(90deg, #10141c 0%, rgba(16, 20, 28, .25) 22%, transparent 70%); }
+:root[data-theme="dark"] .movies-cinematic-art { opacity: .95; }
+:root[data-theme="dark"] .movies-cinematic-art img { filter: brightness(1.12) saturate(1.08); }
+:root[data-theme="dark"] .app-navigation nav a { color: var(--muted); }
+:root[data-theme="dark"] .movie-search-heading .movie-title,
+:root[data-theme="dark"] .movie-card-title-block .movie-title { color: #f3f4fa; }
+:root[data-theme="dark"] .movie-search-heading .movie-title:hover { color: #c4b5fd; }
+:root[data-theme="dark"] .youtube-cinematic-art img { filter: brightness(1.04) saturate(1.02); }
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select { color: var(--ink); }
