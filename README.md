@@ -39,17 +39,19 @@ The production Docker image installs the same pinned dependency automatically.
 
 ## Deploy to Raspberry Pi
 
-After pushing changes to `main`, run the deploy script from the repository root
-on the Mac:
+After pushing changes to `main`, set `NATIVE_SSH_TARGET` to your server's SSH
+user and host, then run the deploy script from the repository root:
 
 ```sh
+export NATIVE_SSH_TARGET="<user>@<server-host-or-ip>"
 ./bin/deploy
 ```
 
-The script connects to `deployment-user@<server-host-or-ip>`, pulls `main`, builds the Docker
-image on the Pi, and recreates the `native-app` container. The app database and
-deployment secrets remain in the Pi's mounted `storage` and `shared`
-directories. The Pi must be reachable over SSH and have working internet/DNS.
+The script connects to that host, pulls `main`, builds the Docker image on the
+Pi, and recreates the `native-app` container. It expects the repository at
+`~/apps/native` on the server. The app database and deployment secrets remain
+in the server's mounted `storage` and `shared` directories. The server must be
+reachable over SSH and have working internet/DNS.
 
 Each deploy also installs a host cron schedule for three rotating Google Drive
 SQLite backups: `native-daily.sqlite3` every day at 02:30 and `native-weekly.sqlite3`
@@ -61,7 +63,7 @@ weekly slot is replaced. This keeps a daily copy, a weekly copy, and a monthly
 slot holding the weekly snapshot from the previous four-week rotation, without
 making a separate first-of-month snapshot. Backups
 are not active until `rclone` is installed and its `gdrive` remote is authorized
-for the `deployment-user` account on the Pi. Configure it once over SSH with `rclone
+for the deployment account on the Pi. Configure it once over SSH with `rclone
 config`, choosing Google Drive and the account that should own the backup files.
 The default destination is `gdrive:Native Backups`; set `NATIVE_BACKUP_REMOTE` in
 the cron environment if you want a different remote folder. Logs are written to

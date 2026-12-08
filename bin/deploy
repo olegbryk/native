@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ssh deployment-user@<server-host-or-ip> 'bash -s' <<'REMOTE'
+: "${NATIVE_SSH_TARGET:?Set NATIVE_SSH_TARGET to user@server-host-or-ip}"
+
+ssh "$NATIVE_SSH_TARGET" 'bash -s' <<'REMOTE'
 set -euo pipefail
 
 cd ~/apps/native
+app_dir="$(pwd)"
+app_user="$(id -un)"
 git pull --ff-only origin main
 sudo docker build -t native:pi .
 sudo docker rm -f native-app
@@ -17,20 +21,20 @@ sudo docker run -d \
   -e PORT=80 \
   -e RAILS_MAX_THREADS=2 \
   -e APP_URL=https://nativedu.com \
-  -v /home/deployment-user/apps/native/storage:/rails/storage \
-  -v /home/deployment-user/apps/native/shared/local_env.rb:/rails/config/local_env.rb:ro \
-  -v /home/deployment-user/apps/native/shared/master.key:/rails/config/master.key:ro \
+  -v "$app_dir/storage:/rails/storage" \
+  -v "$app_dir/shared/local_env.rb:/rails/config/local_env.rb:ro" \
+  -v "$app_dir/shared/master.key:/rails/config/master.key:ro" \
   native:pi ./bin/rails server
 
-mkdir -p /home/deployment-user/apps/native/storage/backups
-chmod 700 /home/deployment-user/apps/native/storage/backups
-touch /home/deployment-user/apps/native/storage/backups/backup.log
-chmod 600 /home/deployment-user/apps/native/storage/backups/backup.log
+mkdir -p "$app_dir/storage/backups"
+chmod 700 "$app_dir/storage/backups"
+touch "$app_dir/storage/backups/backup.log"
+chmod 600 "$app_dir/storage/backups/backup.log"
 printf '%s\n' \
   'SHELL=/bin/bash' \
   'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' \
-  '30 2 * * * deployment-user cd /home/deployment-user/apps/native && /bin/bash bin/backup-production-db daily >> storage/backups/backup.log 2>&1' \
-  '45 2 * * 0 deployment-user cd /home/deployment-user/apps/native && /bin/bash bin/backup-production-db weekly >> storage/backups/backup.log 2>&1' \
+  "30 2 * * * $app_user cd $app_dir && /bin/bash bin/backup-production-db daily >> storage/backups/backup.log 2>&1" \
+  "45 2 * * 0 $app_user cd $app_dir && /bin/bash bin/backup-production-db weekly >> storage/backups/backup.log 2>&1" \
   | sudo tee /etc/cron.d/native-db-backups >/dev/null
 sudo chmod 644 /etc/cron.d/native-db-backups
 

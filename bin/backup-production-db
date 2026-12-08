@@ -8,7 +8,7 @@ case "$slot" in
   *) echo "Usage: $0 {daily|weekly}" >&2; exit 2 ;;
 esac
 
-app_dir="${NATIVE_APP_DIR:-/home/deployment-user/apps/native}"
+app_dir="${NATIVE_APP_DIR:-$HOME/apps/native}"
 container="${NATIVE_CONTAINER:-native-app}"
 remote="${NATIVE_BACKUP_REMOTE:-gdrive:Native Backups}"
 stamp="$(date -u +%Y%m%dT%H%M%SZ)"
