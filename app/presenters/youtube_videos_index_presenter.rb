@@ -7,7 +7,7 @@ class YoutubeVideosIndexPresenter
 
   def initialize(videos:, params: {}, user_id:)
     @user_id = user_id
-    @sort = @user_id ? params[:sort].presence_in(SORTS) : "recent"
+    @sort = params[:sort].presence_in(SORTS) || "recent"
     @query = params[:query].to_s.strip
     @items = build_items(videos)
     filter_items!
