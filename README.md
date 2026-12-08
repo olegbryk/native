@@ -3,6 +3,9 @@
 Learn English through movies and YouTube videos. Review vocabulary before
 watching, so you can follow the story with fewer interruptions.
 
+<img width="1792" height="902" alt="Screenshot 2026-12-08 at 12 04 05" src="https://github.com/user-attachments/assets/e53b630c-31af-48d5-ae90-6db410cb5fdf" />
+
+
 ## Run locally
 
 Requires Ruby 3.4.8. Run `bin/setup`, then `bin/rails server` and open
