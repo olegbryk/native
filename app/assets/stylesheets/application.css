@@ -275,8 +275,9 @@ a { color: var(--purple); }
   text-decoration: none;
   white-space: nowrap;
 }
-.login-navigation-link { margin-left: auto; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: .6rem; color: var(--purple); background: var(--surface); font-size: .9rem; font-weight: 650; text-decoration: none; }
+.login-navigation-link { padding: .45rem .8rem; border: 1px solid var(--line); border-radius: .6rem; color: var(--purple); background: var(--surface); font-size: .9rem; font-weight: 650; text-decoration: none; }
 .login-navigation-link:hover { border-color: var(--purple); background: #f8f6ff; }
+.guest-controls { display: flex; align-items: center; gap: .75rem; margin-left: auto; }
 
 .brand-wordmark { display: block; width: 8.5rem; height: auto; max-width: 100%; object-fit: contain; }
 .app-navigation nav { display: flex; align-self: stretch; gap: 1.4rem; }
@@ -764,6 +765,7 @@ a { color: var(--purple); }
   }
   .app-navigation nav a { padding-inline: .15rem; font-size: .9rem; white-space: nowrap; }
   .account-controls { grid-area: account; gap: .45rem; margin-left: 0; }
+  .guest-controls { grid-area: account; gap: .45rem; margin-left: 0; }
   .profile-mark { width: 1.8rem; height: 1.8rem; margin-left: 0; }
   .logout-button { padding: .35rem .55rem; }
 }

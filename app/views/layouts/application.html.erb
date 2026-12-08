@@ -73,8 +73,10 @@
           <%= link_to "YouTube", youtube_videos_path, class: ("active" if controller_name == "youtube_videos" && %w[index show].include?(action_name)) %>
           <%= link_to "About", about_path, class: ("active" if controller_name == "pages" && action_name == "about") %>
         </nav>
-        <%= link_to "Sign in", login_path, class: "login-navigation-link" %>
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">◐</button>
+        <div class="guest-controls">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">◐</button>
+          <%= link_to "Sign in", login_path, class: "login-navigation-link" %>
+        </div>
       <% end %>
     </header>
     <% if flash[:notice].present? %><p class="notice-message" role="status"><%= flash[:notice] %></p><% end %>
