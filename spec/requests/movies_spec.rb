@@ -3,7 +3,11 @@
 require "rails_helper"
 
 RSpec.describe "Movies", type: :request do
+  let(:user) { User.first || User.create!(name: "Test") }
+
   describe "GET /" do
+    let(:queued_movie) { Movie.create!(movie("tt0000001", "Queued Film")) }
+
     it "renders the movie list without making API calls" do
       allow(RandomMovies).to receive(:fetch).and_raise("Unexpected movie API call")
 
@@ -13,7 +17,6 @@ RSpec.describe "Movies", type: :request do
     end
 
     it "shows movies in the queue" do
-      queued_movie = Movie.create!(movie("tt0000001", "Queued Film"))
       MovieQueueEntry.create!(movie: queued_movie, priority: 1, position: 0)
 
       get root_path
@@ -63,7 +66,6 @@ RSpec.describe "Movies", type: :request do
   end
 
   def movie(imdb_id, title)
-    user = User.first || User.create!(name: "Test")
     { imdb_id: imdb_id, title: title, year: "2022", imdb_rating: 8.2, user: user }
   end
 end

@@ -14,10 +14,11 @@ RSpec.describe RandomMovies do
     }
   end
 
+  let(:result) { service.fetch(count: 2) }
+  let(:under_threshold_service) { ApiStubs::RandomMoviesClient.new(1 => movie("Seven", "7.0")) }
+
   describe "#fetch" do
     it "returns only English movies with IMDb rating strictly greater than seven" do
-      result = service.fetch(count: 2)
-
       aggregate_failures do
         expect(result.map { |film| [ film[:title], film[:imdb_rating] ] }).to contain_exactly([ "Above", 7.1 ], [ "Higher", 8.2 ])
         expect(result).to all(satisfy { |film| film[:imdb_id].start_with?("tt") })
@@ -25,9 +26,7 @@ RSpec.describe RandomMovies do
     end
 
     it "reports when the API sample has too few qualifying movies" do
-      service = ApiStubs::RandomMoviesClient.new(1 => movie("Seven", "7.0"))
-
-      expect { service.fetch(count: 1) }
+      expect { under_threshold_service.fetch(count: 1) }
         .to raise_error(RandomMovies::ApiError, /Found only 0/)
     end
   end

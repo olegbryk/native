@@ -3,21 +3,24 @@
 require "rails_helper"
 
 RSpec.describe SubtitleWordParser do
+  let(:subtitles) { "1\n00:00:47,197 --> 00:00:51,031\n<b>Dogville</b> was in Dogville.\n\n2\n00:00:51,447 --> 00:00:57,947\nIt’s a town &amp; it's quiet." }
+  let(:user) { User.create!(name: "Test") }
+  let(:first) do
+    Movie.create!(imdb_id: "tt1234567", title: "First", year: "2022", imdb_rating: 8.2,
+      subtitles: "1\n00:00:01,000 --> 00:00:02,000\nHello hello world", user: user)
+  end
+  let(:second) do
+    Movie.create!(imdb_id: "tt7654321", title: "Second", year: "2022", imdb_rating: 8.2,
+      subtitles: "1\n00:00:01,000 --> 00:00:02,000\nHello again", user: user)
+  end
+
   describe ".call" do
     it "counts spoken words while skipping SRT metadata and markup" do
-      srt = "1\n00:00:47,197 --> 00:00:51,031\n<b>Dogville</b> was in Dogville.\n\n2\n00:00:51,447 --> 00:00:57,947\nIt’s a town &amp; it's quiet."
-
-      expect(described_class.call(srt)).to eq({ "dogville" => 2, "was" => 1, "in" => 1, "it's" => 2,
+      expect(described_class.call(subtitles)).to eq({ "dogville" => 2, "was" => 1, "in" => 1, "it's" => 2,
         "a" => 1, "town" => 1, "quiet" => 1 })
     end
 
     it "replaces movie frequencies without deleting words shared with another movie" do
-      user = User.create!(name: "Test")
-      first = Movie.create!(imdb_id: "tt1234567", title: "First", year: "2022", imdb_rating: 8.2,
-        subtitles: "1\n00:00:01,000 --> 00:00:02,000\nHello hello world", user: user)
-      second = Movie.create!(imdb_id: "tt7654321", title: "Second", year: "2022", imdb_rating: 8.2,
-        subtitles: "1\n00:00:01,000 --> 00:00:02,000\nHello again", user: user)
-
       aggregate_failures do
         expect(word_frequencies(first)).to eq({ "hello" => 2, "world" => 1 })
 
