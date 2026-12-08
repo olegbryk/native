@@ -8,10 +8,7 @@ RSpec.describe Movie do
   let(:original_logger) { ActiveRecord::Base.logger }
   let(:first_srt) { "1\n00:00:01,000 --> 00:00:02,000\nPrivate first line" }
   let(:second_srt) { "1\n00:00:01,000 --> 00:00:02,000\nPrivate second line" }
-  let(:movie) do
-    described_class.create!(imdb_id: "tt1234567", title: "Example", year: "2022", imdb_rating: 8.2,
-      subtitles: first_srt, user: User.create!(name: "Test"))
-  end
+  let(:movie) { create(:movie, imdb_id: "tt1234567", title: "Example", subtitles: first_srt) }
 
   before do
     ActiveRecord::Base.logger = ActiveSupport::Logger.new(output)
