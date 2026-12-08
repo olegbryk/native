@@ -3,10 +3,11 @@
 require "rails_helper"
 
 RSpec.describe "Movies", type: :request do
-  let(:user) { User.first || User.create!(name: "Test") }
+  let(:document) { Nokogiri::HTML(response.body) }
 
   describe "GET /" do
-    let(:queued_movie) { Movie.create!(movie("tt0000001", "Queued Film")) }
+    let(:queued_movie) { create(:movie, imdb_id: "tt0000001", title: "Queued Film") }
+    let(:movie_link_texts) { document.css("ol.movie-list a").map { |link| link.text.strip } }
 
     it "renders the movie list without making API calls" do
       allow(RandomMovies).to receive(:fetch).and_raise("Unexpected movie API call")
@@ -27,7 +28,7 @@ RSpec.describe "Movies", type: :request do
 
   describe "GET /movies/:id" do
     let(:subtitle_text) { "1\n00:00:01,000 --> 00:00:02,000\n<b>Hello</b>" }
-    let(:movie_record) { Movie.create!(movie("tt1234567", "Example Film").merge(subtitles: subtitle_text)) }
+    let(:movie_record) { create(:movie, imdb_id: "tt1234567", title: "Example Film", subtitles: subtitle_text) }
 
     it "uses the local database" do
       get movie_path(movie_record.imdb_id)
@@ -46,17 +47,5 @@ RSpec.describe "Movies", type: :request do
 
       expect(response).to have_http_status(:not_found)
     end
-  end
-
-  def document
-    Nokogiri::HTML(response.body)
-  end
-
-  def movie_link_texts
-    document.css("ol.movie-list a").map { |link| link.text.strip }
-  end
-
-  def movie(imdb_id, title)
-    { imdb_id: imdb_id, title: title, year: "2022", imdb_rating: 8.2, user: user }
   end
 end
