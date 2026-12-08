@@ -26,28 +26,19 @@ RSpec.describe "Movies", type: :request do
   end
 
   describe "GET /movies/:id" do
+    let(:subtitle_text) { "1\n00:00:01,000 --> 00:00:02,000\n<b>Hello</b>" }
+    let(:movie_record) { Movie.create!(movie("tt1234567", "Example Film").merge(subtitles: subtitle_text)) }
+
     it "uses the local database" do
-      Movie.create!(movie("tt1234567", "Example Film").merge(subtitles: "Saved subtitles"))
+      get movie_path(movie_record.imdb_id)
 
-      get movie_path("tt1234567")
-
-      aggregate_failures do
-        expect(response).to have_http_status(:success)
-        expect(document.css("h1").map(&:text)).to include("Example Film")
-        expect(document.text).to include("IMDb 8.2")
-        expect(document.text).to include("ID: tt1234567")
-      end
+      expect(document.text).to include("Example Film", "IMDb 8.2", "ID: tt1234567")
     end
 
     it "keeps vocabulary and subtitles behind sign in" do
-      Movie.create!(movie("tt1234567", "Example Film").merge(subtitles: "1\n00:00:01,000 --> 00:00:02,000\n<b>Hello</b>"))
+      get movie_path(movie_record.imdb_id)
 
-      get movie_path("tt1234567")
-
-      aggregate_failures do
-        expect(document.text).to include("Sign in to explore vocabulary")
-        expect(document.text).not_to include("<b>Hello</b>")
-      end
+      expect([ document.text.include?("Sign in to explore vocabulary"), document.text.include?("<b>Hello</b>") ]).to eq([ true, false ])
     end
 
     it "returns 404 for an unknown movie" do

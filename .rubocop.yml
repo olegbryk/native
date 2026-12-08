@@ -9,8 +9,6 @@ AllCops:
   Exclude:
     - config/local_env.rb
 
-RSpec/ExampleLength:
-  Max: 20
 
 # Overwrite or add rules to create your own house style
 #

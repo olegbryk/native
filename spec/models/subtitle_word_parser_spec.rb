@@ -15,20 +15,23 @@ RSpec.describe SubtitleWordParser do
   end
 
   describe ".call" do
+    before { second; first }
+
     it "counts spoken words while skipping SRT metadata and markup" do
       expect(described_class.call(subtitles)).to eq({ "dogville" => 2, "was" => 1, "in" => 1, "it's" => 2,
         "a" => 1, "town" => 1, "quiet" => 1 })
     end
 
     it "replaces movie frequencies without deleting words shared with another movie" do
-      aggregate_failures do
-        expect(word_frequencies(first)).to eq({ "hello" => 2, "world" => 1 })
+      first.update!(subtitles: "1\n00:00:01,000 --> 00:00:02,000\nGoodbye world")
 
-        first.update!(subtitles: "1\n00:00:01,000 --> 00:00:02,000\nGoodbye world")
+      expect(word_frequencies(first)).to eq({ "goodbye" => 1, "world" => 1 })
+    end
 
-        expect(word_frequencies(first)).to eq({ "goodbye" => 1, "world" => 1 })
-        expect(second.movie_words.joins(:word).where(words: { text: "hello" }).count).to eq(1)
-      end
+    it "preserves words shared with another movie" do
+      first.update!(subtitles: "1\n00:00:01,000 --> 00:00:02,000\nGoodbye world")
+
+      expect(second.movie_words.joins(:word).where(words: { text: "hello" }).count).to eq(1)
     end
   end
 

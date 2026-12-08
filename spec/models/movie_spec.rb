@@ -13,18 +13,15 @@ RSpec.describe Movie do
       subtitles: first_srt, user: User.create!(name: "Test"))
   end
 
-  before { ActiveRecord::Base.logger = ActiveSupport::Logger.new(output) }
+  before do
+    ActiveRecord::Base.logger = ActiveSupport::Logger.new(output)
+    movie.update!(subtitles: second_srt)
+    described_class.count
+  end
+
   after { ActiveRecord::Base.logger = original_logger }
 
   it "does not write subtitle text to SQL logs when saving" do
-    movie
-    movie.update!(subtitles: second_srt)
-    described_class.count
-
-    aggregate_failures do
-      expect(output.string).to include("SELECT COUNT(*)")
-      expect(output.string).not_to include("Private first line")
-      expect(output.string).not_to include("Private second line")
-    end
+    expect([ output.string.include?("SELECT COUNT(*)"), output.string.match?(/Private (?:first|second) line/) ]).to eq([ true, false ])
   end
 end
