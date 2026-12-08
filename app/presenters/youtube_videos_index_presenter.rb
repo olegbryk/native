@@ -1,7 +1,5 @@
-require "digest"
-
 class YoutubeVideosIndexPresenter
-  Item = Struct.new(:video, :word_counts, :lemma_counts, :lemma_analyzed, :last_studied_at, keyword_init: true)
+  Item = Struct.new(:video, :word_counts, :last_studied_at, keyword_init: true)
   STATUSES = %w[known unknown learning].freeze
   SORTS = %w[recent recent_studied unknown_count].freeze
   PER_PAGE = 50
@@ -22,7 +20,7 @@ class YoutubeVideosIndexPresenter
   private
 
   def build_items(videos)
-    return videos.map { |video| Item.new(video: video, word_counts: nil, lemma_counts: nil, lemma_analyzed: false, last_studied_at: nil) } unless @user_id
+    return videos.map { |video| Item.new(video: video, word_counts: nil, last_studied_at: nil) } unless @user_id
 
     movies = videos.filter_map(&:analysis_movie)
     movie_ids = movies.map(&:id)
@@ -32,25 +30,15 @@ class YoutubeVideosIndexPresenter
       .where(user_id: @user_id, movie_words: { movie_id: movie_ids })
       .group("movie_words.movie_id", :status).count
 
-    analyzed_movie_ids = movies.filter_map do |movie|
-      movie.id if movie.lemma_analysis_digest == Digest::SHA256.hexdigest(movie.subtitles.to_s)
-    end
-    lemma_totals = MovieLemmaWord.where(movie_id: analyzed_movie_ids).group(:movie_id).distinct.count(:lemma_id)
-    lemma_statuses = UserLemma.joins("INNER JOIN movie_lemma_words ON movie_lemma_words.lemma_id = user_lemmas.lemma_id")
-      .where(user_id: @user_id, movie_lemma_words: { movie_id: analyzed_movie_ids })
-      .group("movie_lemma_words.movie_id", :status).distinct.count("user_lemmas.lemma_id")
-
     videos.map do |video|
       movie = video.analysis_movie
-      next Item.new(video: video, word_counts: empty_counts, lemma_counts: empty_counts, lemma_analyzed: false, last_studied_at: nil) unless movie
+      next Item.new(video: video, word_counts: empty_counts, last_studied_at: nil) unless movie
 
       word_counts = status_counts(word_statuses, movie.id, word_totals.fetch(movie.id, 0))
 
       Item.new(
         video: video,
         word_counts: word_counts,
-        lemma_counts: status_counts(lemma_statuses, movie.id, lemma_totals.fetch(movie.id, 0)),
-        lemma_analyzed: analyzed_movie_ids.include?(movie.id),
         last_studied_at: activity_dates[movie.id]
       )
     end
