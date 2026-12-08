@@ -507,7 +507,8 @@ a { color: var(--purple); }
 .media-detail-artwork > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .movie-detail-artwork { width: 8.5rem; aspect-ratio: 2 / 3; }
 .media-detail-artwork > img.media-detail-placeholder { width: 3.5rem; height: 3.5rem; object-fit: contain; }
-.youtube-detail-artwork { width: 100%; aspect-ratio: 16 / 9; background: #f1edff; }
+.youtube-detail-artwork { position: relative; width: 100%; max-width: 15rem; aspect-ratio: 16 / 9; background: #f1edff; }
+.youtube-detail-artwork > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .media-detail-copy { min-width: 0; }
 .media-detail-copy h1 { margin: 0 0 .1rem; font-size: 2.1rem; line-height: 1.2; overflow-wrap: anywhere; }
 .movie-meta { margin: 0 0 1.4rem; color: var(--muted); }
@@ -723,6 +724,7 @@ a { color: var(--purple); }
   .movie-detail-hero { grid-template-columns: 5.5rem minmax(0, 1fr); }
   .movie-detail-artwork { width: 5.5rem; border-radius: .65rem; }
   .youtube-detail-hero { grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr); }
+  .youtube-detail-artwork { width: 100%; }
   .media-detail-copy h1 { font-size: 1.35rem; }
   .media-detail-copy .movie-meta { margin-bottom: .5rem; font-size: .82rem; overflow-wrap: anywhere; }
   .media-detail-copy .movie-detail-description { margin-top: .35rem; font-size: .86rem; line-height: 1.4; }
