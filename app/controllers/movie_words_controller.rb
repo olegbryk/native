@@ -1,18 +1,9 @@
 class MovieWordsController < ApplicationController
-  require "cgi"
-
   def occurrences
     movie = Movie.find_by!(imdb_id: params[:movie_id])
     word = movie.words.find(params[:word_id])
-    pattern = Regexp.new("(?<![\\p{L}])#{Regexp.escape(word.text)}(?![\\p{L}])", Regexp::IGNORECASE)
-    examples = movie.subtitles.to_s.split(/\r?\n\s*\r?\n/).filter_map do |block|
-      lines = block.lines.map(&:strip).reject(&:empty?)
-      timestamp_index = lines.index { |line| line.include?("-->") }
-      next unless timestamp_index
-
-      text = CGI.unescapeHTML(lines.drop(timestamp_index + 1).join(" ").gsub(/<[^>]*>/, " "))
-      { time: lines[timestamp_index], text: text } if text.match?(pattern)
-    end.first(3)
+    result = SubtitleExamplesFinder.new(movie.subtitles).call([ word.text ])
+    examples = result.matching_examples.first(3)
 
     render json: { word: word.text, examples: examples }
   end
