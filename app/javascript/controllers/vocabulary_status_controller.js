@@ -6,7 +6,7 @@ export default class extends Controller {
     entriesUrl: String,
     list: String,
     status: String,
-    afterId: Number,
+    afterId: String,
     hasMore: Boolean,
     totalCount: Number
   }

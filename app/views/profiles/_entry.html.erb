@@ -18,6 +18,9 @@ end %>
       </details>
     <% else %>
       <strong><%= item.text %></strong>
+      <% if list == "lemmas" && item.words.any? %>
+        <p class="profile-lemma-forms"><span>Forms:</span> <%= item.words.map(&:text).uniq.sort.join(", ") %></p>
+      <% end %>
     <% end %>
   </div>
   <div class="word-actions">

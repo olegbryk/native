@@ -660,6 +660,8 @@ details[open] > .idiom-disclosure-summary .idiom-phrase::after { content: "▾";
 .profile-word-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem .25rem; border-bottom: 1px solid var(--line); }
 .profile-word-copy { min-width: 0; }
 .profile-word-copy > strong { overflow-wrap: anywhere; font-size: 1.02rem; }
+.profile-lemma-forms { margin: .25rem 0 0; color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+.profile-lemma-forms span { color: var(--ink); font-weight: 700; }
 .idiom-profile-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .idiom-profile-item .word-actions { grid-column: 2; grid-row: 1; }
 .idiom-profile-item .idiom-disclosure-summary { justify-content: flex-start; }

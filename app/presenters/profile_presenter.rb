@@ -41,12 +41,13 @@ class ProfilePresenter
   def load_entries(after_id)
     relation = filtered_entries
     @total_count = relation.count
-    cursor = Integer(after_id, exception: false)
-    relation = relation.where("#{association_name}.id > ?", cursor) if cursor&.positive?
-    batch = relation.order("#{association_name}.id ASC").limit(PER_PAGE + 1).to_a
+    relation = lemma_entries_with_forms_count(relation) if @list == "lemmas"
+    cursor = parse_cursor(after_id)
+    relation = apply_cursor(relation, cursor) if cursor
+    batch = relation.order(Arel.sql(ordering_sql)).limit(PER_PAGE + 1).to_a
     @has_more = batch.length > PER_PAGE
     @entries = batch.first(PER_PAGE)
-    @next_cursor = @entries.last&.id
+    @next_cursor = cursor_for(@entries.last)
   end
 
   def filtered_entries
@@ -65,6 +66,42 @@ class ProfilePresenter
   def entry_association
     return { idiom: :idiom_senses } if @list == "idioms"
 
-    @list == "lemmas" ? :lemma : :word
+    @list == "lemmas" ? { lemma: :words } : :word
+  end
+
+  def lemma_entries_with_forms_count(relation)
+    word_count = WordLemma.where("word_lemmas.lemma_id = user_lemmas.lemma_id")
+      .select("COUNT(DISTINCT word_lemmas.word_id)").to_sql
+    relation.select("user_lemmas.*, (#{word_count}) AS lemma_forms_count")
+  end
+
+  def parse_cursor(value)
+    return if value.blank?
+    return Integer(value, exception: false) unless @list == "lemmas"
+
+    forms_count, id = value.split(":", 2).map { |part| Integer(part, exception: false) }
+    [ forms_count, id ] if forms_count && id
+  end
+
+  def apply_cursor(relation, cursor)
+    return relation.where("#{association_name}.id > ?", cursor) unless @list == "lemmas"
+
+    forms_count, id = cursor
+    word_count = WordLemma.where("word_lemmas.lemma_id = user_lemmas.lemma_id")
+      .select("COUNT(DISTINCT word_lemmas.word_id)").to_sql
+    relation.where("(#{word_count}) < ? OR ((#{word_count}) = ? AND user_lemmas.lemma_id > ?)", forms_count, forms_count, id)
+  end
+
+  def ordering_sql
+    return "(lemma_forms_count) DESC, user_lemmas.lemma_id ASC" if @list == "lemmas"
+
+    "#{association_name}.id ASC"
+  end
+
+  def cursor_for(entry)
+    return unless entry
+    return "#{entry.lemma_forms_count}:#{entry.lemma_id}" if @list == "lemmas"
+
+    entry.id
   end
 end
