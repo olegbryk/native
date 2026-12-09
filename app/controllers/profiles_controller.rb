@@ -9,7 +9,8 @@ class ProfilesController < ApplicationController
       partial: "profiles/entry",
       collection: @presenter.entries,
       as: :entry,
-      locals: { list: @presenter.list }
+      locals: { list: @presenter.list },
+      formats: [ :html ]
     )
 
     render json: {
