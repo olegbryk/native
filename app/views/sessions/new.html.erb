@@ -3,7 +3,7 @@
 
 <main class="login-page">
   <section class="login-card">
-    <%= link_to root_path, class: "login-brand", aria: { label: "NativEdu Native home" } do %><%= image_tag "native-wordmark.webp", class: "brand-wordmark", alt: "NativEdu Native", data: { theme_light_src: image_path("native-wordmark.webp"), theme_dark_src: image_path("native-wordmark.png") } %><% end %>
+    <%= link_to root_path, class: "login-brand", aria: { label: "NativEdu Native home" } do %><%= theme_image_tag "native-wordmark.webp", "native-wordmark.png", class: "brand-wordmark", alt: "NativEdu Native" %><% end %>
     <h1>Sign in to Native</h1>
     <p>Learn the words first, then enjoy movies and videos without interruptions.</p>
     <p><%= link_to "Learn more about Native", about_path %></p>

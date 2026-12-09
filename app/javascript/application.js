@@ -4,10 +4,12 @@ import "controllers"
 
 const applyTheme = (theme) => {
   document.documentElement.dataset.theme = theme
+  document.cookie = `native_theme=${theme}; path=/; max-age=31536000; samesite=lax`
   const dark = theme === "dark"
 
   document.querySelectorAll("[data-theme-light-src][data-theme-dark-src]").forEach((image) => {
-    image.src = dark ? image.dataset.themeDarkSrc : image.dataset.themeLightSrc
+    const source = dark ? image.dataset.themeDarkSrc : image.dataset.themeLightSrc
+    if (image.getAttribute("src") !== source) image.src = source
   })
 
   document.querySelectorAll("[data-theme-toggle]").forEach((button) => {

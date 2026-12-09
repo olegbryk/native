@@ -8,7 +8,7 @@
 
   <header class="movies-header">
     <div class="youtube-cinematic-banner">
-      <div class="youtube-cinematic-art" aria-hidden="true"><%= image_tag "youtube-frame-header.webp", alt: "", data: { theme_light_src: image_path("youtube-frame-header.webp"), theme_dark_src: image_path("youtube-frame-header.png") } %></div>
+      <div class="youtube-cinematic-art" aria-hidden="true"><%= theme_image_tag "youtube-frame-header.webp", "youtube-frame-header.png", alt: "" %></div>
       <%= render "movies/list_heading", title: "YouTube", subtitle: "Study English vocabulary from video captions before you watch." %>
     </div>
     <%= render "movies/list_toolbar",

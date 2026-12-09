@@ -40,9 +40,13 @@
       try {
         const savedTheme = localStorage.getItem("native-theme")
         const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches
-        document.documentElement.dataset.theme = savedTheme || (systemPrefersDark ? "dark" : "light")
+        const theme = savedTheme || (systemPrefersDark ? "dark" : "light")
+        document.documentElement.dataset.theme = theme
+        document.cookie = `native_theme=${theme}; path=/; max-age=31536000; samesite=lax`
       } catch {
-        document.documentElement.dataset.theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+        const theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+        document.documentElement.dataset.theme = theme
+        document.cookie = `native_theme=${theme}; path=/; max-age=31536000; samesite=lax`
       }
     <% end %>
 
@@ -53,7 +57,7 @@
 
   <body class="<%= 'login-layout' if controller_name == 'sessions' && action_name == 'new' %>">
     <header class="app-navigation">
-      <%= link_to root_path, class: "app-brand", aria: { label: "NativEdu Native home" } do %><%= image_tag "native-wordmark.webp", class: "brand-wordmark", alt: "NativEdu Native", data: { theme_light_src: image_path("native-wordmark.webp"), theme_dark_src: image_path("native-wordmark.png") } %><% end %>
+      <%= link_to root_path, class: "app-brand", aria: { label: "NativEdu Native home" } do %><%= theme_image_tag "native-wordmark.webp", "native-wordmark.png", class: "brand-wordmark", alt: "NativEdu Native" %><% end %>
       <% if current_user %>
         <% youtube_study_page = controller_name == "movies" && %w[vocabulary lemmas].include?(action_name) && @movie&.youtube_video.present? %>
         <nav aria-label="Main navigation">
