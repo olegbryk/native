@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_140000) do
   create_table "idiom_senses", force: :cascade do |t|
     t.integer "idiom_id", null: false
     t.string "source_sense_id", null: false
