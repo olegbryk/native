@@ -3,10 +3,8 @@ class SitemapsController < ApplicationController
 
   def index
     @base_url = request.base_url
-    youtube_movie_ids = YoutubeVideo.where.not(analysis_movie_id: nil).select(:analysis_movie_id)
-    @movies = Movie.where.not(id: youtube_movie_ids).select(:id, :imdb_id, :updated_at)
-    @movie_ids_with_words = MovieWord.distinct.pluck(:movie_id).index_with(true)
-    @youtube_videos = YoutubeVideo.includes(:analysis_movie).order(:id).select(:id, :analysis_movie_id, :updated_at)
+    @movies = Movie.where(youtube_video_id: nil).select(:id, :imdb_id, :updated_at)
+    @youtube_videos = YoutubeVideo.order(:id).select(:id, :updated_at)
   end
 
   def robots

@@ -11,7 +11,7 @@ class YoutubeVideosController < ApplicationController
   def show
     @youtube_video = YoutubeVideo.find(params[:id])
     @analysis_movie = @youtube_video.analysis_movie
-    if @analysis_movie&.movie_words&.exists?
+    if current_user && @analysis_movie&.movie_words&.exists?
       return redirect_to vocabulary_movie_path(@analysis_movie.imdb_id), status: :moved_permanently
     end
 

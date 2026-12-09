@@ -1,5 +1,5 @@
 class MoviesController < ApplicationController
-  skip_before_action :authenticate_user!, only: %i[index show vocabulary]
+  skip_before_action :authenticate_user!, only: %i[index show]
   rescue_from SubdlSubtitles::ApiError, with: :api_unavailable
 
   def index
@@ -41,7 +41,7 @@ class MoviesController < ApplicationController
 
   def show
     @movie = Movie.find_by!(imdb_id: params[:id])
-    return redirect_to vocabulary_movie_path(@movie.imdb_id), status: :moved_permanently if @movie.movie_words.exists?
+    return redirect_to vocabulary_movie_path(@movie.imdb_id), status: :moved_permanently if current_user && @movie.movie_words.exists?
 
     begin
       if current_user && @movie.subtitles.blank?
