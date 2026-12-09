@@ -1,9 +1,9 @@
 <div class="vocabulary-tabs-row">
   <nav class="profile-list-tabs" aria-label="Choose vocabulary type">
-    <%= link_to "Words", vocabulary_movie_path(movie.imdb_id, status: status), class: (active == "words" ? "active" : nil) %>
+    <%= link_to "Words", vocabulary_movie_path(movie.imdb_id, status: status, return_to: @return_to), class: (active == "words" ? "active" : nil) %>
     <% if current_user %>
-      <%= link_to "Lemmas", lemmas_movie_path(movie.imdb_id, status: status), class: (active == "lemmas" ? "active" : nil) %>
-      <%= link_to "Idioms", idioms_movie_path(movie.imdb_id, status: status), class: (active == "idioms" ? "active" : nil) %>
+      <%= link_to "Lemmas", lemmas_movie_path(movie.imdb_id, status: status, return_to: @return_to), class: (active == "lemmas" ? "active" : nil) %>
+      <%= link_to "Idioms", idioms_movie_path(movie.imdb_id, status: status, return_to: @return_to), class: (active == "idioms" ? "active" : nil) %>
     <% else %>
       <span aria-disabled="true">Lemmas</span>
       <span aria-disabled="true">Idioms</span>

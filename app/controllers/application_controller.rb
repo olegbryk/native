@@ -7,7 +7,7 @@ class ApplicationController < ActionController::Base
 
   before_action :authenticate_user!
 
-  helper_method :current_user, :google_oauth_configured?
+  helper_method :current_user, :google_oauth_configured?, :safe_return_path
 
   def current_user
     @current_user ||= User.find_by(id: session[:user_id])
@@ -15,6 +15,13 @@ class ApplicationController < ActionController::Base
 
   def google_oauth_configured?
     ENV["GOOGLE_CLIENT_ID"].present? && ENV["GOOGLE_CLIENT_SECRET"].present?
+  end
+
+  def safe_return_path(fallback)
+    candidate = params[:return_to].to_s
+    return fallback unless candidate.start_with?("/") && !candidate.start_with?("//") && !candidate.include?("\\")
+
+    candidate
   end
 
   private

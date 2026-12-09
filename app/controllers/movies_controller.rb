@@ -45,7 +45,11 @@ class MoviesController < ApplicationController
 
   def show
     @movie = Movie.find_by!(imdb_id: params[:id])
-    return redirect_to vocabulary_movie_path(@movie.imdb_id), status: :moved_permanently if current_user && @movie.movie_words.exists?
+    fallback_path = @movie.youtube_video.present? ? youtube_videos_path : root_path
+    @return_to = safe_return_path(fallback_path)
+    if current_user && @movie.movie_words.exists?
+      return redirect_to vocabulary_movie_path(@movie.imdb_id, return_to: params[:return_to]), status: :moved_permanently
+    end
 
     begin
       if current_user && @movie.subtitles.blank?
@@ -71,17 +75,20 @@ class MoviesController < ApplicationController
 
   def vocabulary
     @movie = Movie.find_by!(imdb_id: params[:id])
+    @return_to = safe_return_path(@movie.youtube_video.present? ? youtube_videos_path : root_path)
     @presenter = MovieVocabularyPresenter.new(@movie, requested_status: params[:status], user_id: current_user&.id)
   end
 
   def lemmas
     @movie = Movie.find_by!(imdb_id: params[:id])
+    @return_to = safe_return_path(@movie.youtube_video.present? ? youtube_videos_path : root_path)
     @presenter = MovieLemmasPresenter.new(@movie, requested_status: params[:status], user_id: current_user.id)
   end
 
   def idioms
     @movie = Movie.find_by!(imdb_id: params[:id])
     @youtube_video = @movie.youtube_video
+    @return_to = safe_return_path(@youtube_video.present? ? youtube_videos_path : root_path)
     @presenter = MovieIdiomsPresenter.new(
       movie: @movie,
       user_id: current_user.id,
@@ -97,10 +104,10 @@ class MoviesController < ApplicationController
     end
 
     MovieLemmaAnalyzer.new(@movie).call
-    redirect_to lemmas_movie_path(@movie.imdb_id)
+    redirect_to lemmas_movie_path(@movie.imdb_id, return_to: params[:return_to])
   rescue StandardError => error
     Rails.logger.error("Lemma analysis failed for movie #{@movie&.id}: #{error.class}: #{error.message}")
-    redirect_to movie_path(params[:id]), alert: "Couldn't analyze lemmas: #{error.message}"
+    redirect_to movie_path(params[:id], return_to: params[:return_to]), alert: "Couldn't analyze lemmas: #{error.message}"
   end
 
   private

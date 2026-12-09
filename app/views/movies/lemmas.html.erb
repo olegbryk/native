@@ -5,7 +5,7 @@
     <p class="flash-message" role="status"><%= flash[:notice] || flash[:alert] %></p>
   <% end %>
   <div class="vocabulary-page-links">
-    <%= link_to "← Back to #{@movie.youtube_video.present? ? 'videos' : 'movies'}", (@movie.youtube_video.present? ? youtube_videos_path : root_path), class: "back-link" %>
+      <%= link_to "← Back to #{@movie.youtube_video.present? ? 'videos' : 'movies'}", @return_to, class: "back-link" %>
     <% if @movie.youtube_video.present? %>
       <%= link_to "Watch video on YouTube ↗", "https://www.youtube.com/watch?v=#{@movie.youtube_video.video_id}", class: "back-link youtube-watch-link", target: "_blank", rel: "noopener noreferrer" %>
     <% end %>
@@ -17,7 +17,7 @@
     <section class="lemma-summary-card">
       <p>Lemmas haven’t been analyzed yet, or the subtitles have changed. Run the analysis to update this list.</p>
       <% if @presenter.movie.subtitles.present? %>
-        <%= button_to "Analyze lemmas", analyze_lemmas_movie_path(@presenter.movie.imdb_id), method: :post, class: "primary-action lemma-analyze-button", data: { turbo_submits_with: "Analyzing subtitles…" } %>
+        <%= button_to "Analyze lemmas", analyze_lemmas_movie_path(@presenter.movie.imdb_id, return_to: @return_to), method: :post, class: "primary-action lemma-analyze-button", data: { turbo_submits_with: "Analyzing subtitles…" } %>
       <% else %>
         <p>This <%= @movie.youtube_video.present? ? "video" : "movie" %> has no subtitles yet.</p>
       <% end %>
@@ -27,7 +27,7 @@
 
     <nav class="vocabulary-status-navigation" aria-label="Filter lemmas by status">
       <% [["unseen", "Unseen"], ["known", "Known"], ["unknown", "Don't know"], ["learning", "Learning"]].each do |status, label| %>
-        <%= link_to lemmas_movie_path(@presenter.movie.imdb_id, status: status), class: ["vocabulary-status-link", ("active" if @presenter.status_filter == status)].compact.join(" "), data: { vocabulary_status_target: "filter", status: status } do %>
+        <%= link_to lemmas_movie_path(@presenter.movie.imdb_id, status: status, return_to: @return_to), class: ["vocabulary-status-link", ("active" if @presenter.status_filter == status)].compact.join(" "), data: { vocabulary_status_target: "filter", status: status } do %>
           <%= label %> (<span data-vocabulary-status-target="count"><%= @presenter.lemma_counts[status] %></span>)
         <% end %>
       <% end %>

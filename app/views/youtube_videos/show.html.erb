@@ -10,7 +10,7 @@
     <p class="flash-message" role="status"><%= flash[:notice] || flash[:alert] %></p>
   <% end %>
 
-  <%= link_to "← Back to videos", youtube_videos_path, class: "back-link" %>
+  <%= link_to "← Back to videos", @return_to, class: "back-link" %>
 
   <section class="movie-detail-card youtube-detail-card">
     <header class="media-detail-hero youtube-detail-hero">
@@ -59,12 +59,12 @@
             <% end %>
           </div>
           <div class="vocabulary-actions">
-            <%= link_to vocabulary_movie_path(@analysis_movie.imdb_id), class: "primary-action" do %>
+            <%= link_to vocabulary_movie_path(@analysis_movie.imdb_id, return_to: @return_to), class: "primary-action" do %>
               <svg class="interface-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H20v17H7.5A3.5 3.5 0 0 0 4 22V5.5Z" /><path d="M4 6v16M8 6h8" /></svg>
               <span>Learn words</span>
             <% end %>
             <% if @analysis_presenter.lemma_analysis_current? %>
-              <%= link_to lemmas_movie_path(@analysis_movie.imdb_id), class: "primary-action secondary-action" do %>
+              <%= link_to lemmas_movie_path(@analysis_movie.imdb_id, return_to: @return_to), class: "primary-action secondary-action" do %>
                 <svg class="interface-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z" /><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5" /></svg>
                 <span>Study lemmas</span>
               <% end %>
@@ -90,7 +90,7 @@
             </div>
           <% else %>
             <p>Group the video's word forms into lemmas.</p>
-            <%= button_to "Analyze lemmas", analyze_lemmas_movie_path(@analysis_movie.imdb_id), method: :post, class: "primary-action lemma-analyze-button", data: { turbo_submits_with: "Analyzing subtitles…" } %>
+            <%= button_to "Analyze lemmas", analyze_lemmas_movie_path(@analysis_movie.imdb_id, return_to: @return_to), method: :post, class: "primary-action lemma-analyze-button", data: { turbo_submits_with: "Analyzing subtitles…" } %>
           <% end %>
         </section>
         <% if @analysis_movie.subtitles.present? %>
@@ -106,7 +106,7 @@
                 <span>Common expressions and phrases</span>
               </div>
             </div>
-            <%= link_to idioms_movie_path(@analysis_movie.imdb_id, status: VocabularyStatus::DEFAULT), class: "primary-action idiom-summary-action" do %>
+            <%= link_to idioms_movie_path(@analysis_movie.imdb_id, status: VocabularyStatus::DEFAULT, return_to: @return_to), class: "primary-action idiom-summary-action" do %>
               <svg class="interface-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 11H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v7a5 5 0 0 1-5 5" /><path d="M21 11h-5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v7a5 5 0 0 1-5 5" /></svg>
               <span>Study idioms</span>
             <% end %>
@@ -124,7 +124,7 @@
       <section class="youtube-analysis-actions" aria-label="Study this video">
         <h2>Learn the words before you watch</h2>
         <p>Sign in to study vocabulary from this video's captions and track your progress.</p>
-        <%= link_to "Sign in to study vocabulary", login_path(return_to: youtube_video_path(@youtube_video)), class: "primary-action" %>
+        <%= link_to "Sign in to study vocabulary", login_path(return_to: youtube_video_path(@youtube_video, return_to: @return_to)), class: "primary-action" %>
       </section>
     <% end %>
 

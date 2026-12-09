@@ -5,10 +5,10 @@
 <main class="movies-page" data-controller="vocabulary-status" data-action="submit->vocabulary-status#submit">
   <div class="vocabulary-page-links">
     <% if @movie.youtube_video.present? %>
-      <%= link_to "← Back to videos", youtube_videos_path, class: "back-link" %>
+      <%= link_to "← Back to videos", @return_to, class: "back-link" %>
       <%= link_to "Watch video on YouTube ↗", "https://www.youtube.com/watch?v=#{@movie.youtube_video.video_id}", class: "back-link youtube-watch-link", target: "_blank", rel: "noopener noreferrer" %>
     <% else %>
-      <%= link_to "← Back to movies", root_path, class: "back-link" %>
+      <%= link_to "← Back to movies", @return_to, class: "back-link" %>
     <% end %>
   </div>
   <h1>Words in <%= @movie.youtube_video.present? ? "video" : "movie" %> “<%= @presenter.movie.title %>”</h1>
@@ -26,7 +26,7 @@
   <% if current_user %>
   <nav class="vocabulary-status-navigation" aria-label="Filter words by status">
     <% [["unseen", "Unseen"], ["known", "Known"], ["unknown", "Don't know"], ["learning", "Learning"]].each do |status, label| %>
-      <%= link_to vocabulary_movie_path(@presenter.movie.imdb_id, status: status), class: ["vocabulary-status-link", ("active" if @presenter.status_filter == status)].compact.join(" "), data: { vocabulary_status_target: "filter", status: status } do %>
+      <%= link_to vocabulary_movie_path(@presenter.movie.imdb_id, status: status, return_to: @return_to), class: ["vocabulary-status-link", ("active" if @presenter.status_filter == status)].compact.join(" "), data: { vocabulary_status_target: "filter", status: status } do %>
         <%= label %> (<span data-vocabulary-status-target="count"><%= @presenter.word_counts[status] %></span>)
       <% end %>
     <% end %>

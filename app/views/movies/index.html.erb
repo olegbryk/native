@@ -50,7 +50,11 @@
     <ol class="movie-list poster-movie-list">
       <% @presenter.items.each do |item| %>
         <% movie = item.movie %>
-        <% destination_path = item.has_vocabulary && current_user ? vocabulary_movie_path(movie.imdb_id) : movie_path(movie.imdb_id) %>
+        <% destination_path = if item.has_vocabulary && current_user
+          vocabulary_movie_path(movie.imdb_id, return_to: request.fullpath)
+        else
+          movie_path(movie.imdb_id, return_to: request.fullpath)
+        end %>
         <%= render "shared/media_card",
           title: movie.title,
           title_path: destination_path,
