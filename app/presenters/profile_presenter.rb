@@ -1,5 +1,5 @@
 class ProfilePresenter
-  PER_PAGE = 50
+  PER_PAGE = 500
 
   attr_reader :list, :status_filter, :word_counts, :lemma_counts, :total_words, :total_lemmas,
     :known_percent, :entries, :total_count, :has_more, :next_cursor
