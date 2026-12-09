@@ -2,18 +2,18 @@ class ProfilePresenter
   PER_PAGE = 500
 
   attr_reader :list, :status_filter, :word_counts, :lemma_counts, :total_words, :total_lemmas,
-    :known_percent, :entries, :pagination
+    :known_percent, :entries, :total_count, :has_more, :next_cursor
 
   def initialize(user:, params:)
     @user = user
     @list = params[:list] == "lemmas" ? "lemmas" : "words"
     @status_filter = VocabularyStatus::ALL.include?(params[:status]) ? params[:status] : "known"
     load_counts
-    load_entries(params[:page])
+    load_entries(params[:after_id])
   end
 
   def status_width(status)
-    return 0 if total_words.zero?
+    return status == VocabularyStatus::DEFAULT ? 100 : 0 if total_words.zero?
 
     word_counts.fetch(status) * 100.0 / total_words
   end
@@ -37,17 +37,27 @@ class ProfilePresenter
     VocabularyStatus::ALL.index_with { |status| counts.fetch(status, 0) }
   end
 
-  def load_entries(page)
+  def load_entries(after_id)
     relation = filtered_entries
-    @pagination = ListPagination.new(page: page, total_count: relation.count, per_page: PER_PAGE)
-    @entries = relation.offset(pagination.offset).limit(pagination.per_page).to_a
+    @total_count = relation.count
+    cursor = Integer(after_id, exception: false)
+    relation = relation.where("#{association_name}.id > ?", cursor) if cursor&.positive?
+    batch = relation.order("#{association_name}.id ASC").limit(PER_PAGE + 1).to_a
+    @has_more = batch.length > PER_PAGE
+    @entries = batch.first(PER_PAGE)
+    @next_cursor = @entries.last&.id
   end
 
   def filtered_entries
-    association = @list == "lemmas" ? @user.user_lemmas : @user.user_words
-    association.includes(@list == "lemmas" ? :lemma : :word)
+    user_entries.includes(@list == "lemmas" ? :lemma : :word)
       .where(status: status_filter)
-      .order("#{@list}.text COLLATE NOCASE")
-      .references(@list == "lemmas" ? :lemma : :word)
+  end
+
+  def user_entries
+    @list == "lemmas" ? @user.user_lemmas : @user.user_words
+  end
+
+  def association_name
+    @list == "lemmas" ? "user_lemmas" : "user_words"
   end
 end

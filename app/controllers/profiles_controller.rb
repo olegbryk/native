@@ -3,6 +3,23 @@ class ProfilesController < ApplicationController
     @presenter = ProfilePresenter.new(user: current_user, params: params)
   end
 
+  def entries
+    @presenter = ProfilePresenter.new(user: current_user, params: params)
+    html = render_to_string(
+      partial: "profiles/entry",
+      collection: @presenter.entries,
+      as: :entry,
+      locals: { list: @presenter.list }
+    )
+
+    render json: {
+      html: html,
+      after_id: @presenter.next_cursor,
+      has_more: @presenter.has_more,
+      total_count: @presenter.total_count
+    }
+  end
+
   def update_word
     status = params.require(:status)
     raise ActionController::BadRequest unless VocabularyStatus::ASSIGNABLE.include?(status)

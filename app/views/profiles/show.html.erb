@@ -1,6 +1,6 @@
 <% content_for :title, "Your profile — Native" %>
 
-<main class="movies-page profile-page" data-controller="vocabulary-status" data-action="submit->vocabulary-status#submit">
+<main class="movies-page profile-page" data-controller="vocabulary-status" data-action="submit->vocabulary-status#submit" data-vocabulary-status-entries-url-value="<%= profile_vocabulary_entries_path %>" data-vocabulary-status-list-value="<%= @presenter.list %>" data-vocabulary-status-status-value="<%= @presenter.status_filter %>" data-vocabulary-status-after-id-value="<%= @presenter.next_cursor || 0 %>" data-vocabulary-status-has-more-value="<%= @presenter.has_more %>" data-vocabulary-status-total-count-value="<%= @presenter.total_count %>">
   <header class="profile-header">
     <div class="profile-avatar-large" aria-hidden="true"><%= current_user.name.first.upcase %></div>
     <div>
@@ -44,21 +44,14 @@
       <% end %>
     </nav>
     <ol class="profile-word-list" data-vocabulary-status-target="list" data-controller="vocabulary-status-shortcuts" data-action="keydown@window->vocabulary-status-shortcuts#update">
-      <% @presenter.entries.each_with_index do |entry, index| %>
-        <% item = @presenter.list == "lemmas" ? entry.lemma : entry.word %>
-        <li class="profile-word-item">
-          <strong><%= item.text %></strong>
-          <div class="word-actions">
-            <% [["known", "Known"], ["learning", "Learn"], ["unknown", "Don't know"]].each do |status, label| %>
-              <% path = @presenter.list == "lemmas" ? lemma_profile_path(item) : word_profile_path(item) %>
-              <%= button_to label, path, method: :patch, params: { status: status }, class: "word-button", title: ("Press ← to mark as Known" if index.zero? && status == "known") || ("Press ↑ to mark as Learn" if index.zero? && status == "learning") || ("Press → to mark as Don't know" if index.zero? && status == "unknown"), disabled: status == @presenter.status_filter %>
-            <% end %>
-          </div>
-        </li>
-        <% end %>
+      <%= render partial: "profiles/entry", collection: @presenter.entries, as: :entry, locals: { list: @presenter.list } %>
     </ol>
-    <p class="profile-empty-state" data-vocabulary-status-target="emptyMessage" <%= "hidden" if @presenter.entries.any? %>>No <%= @presenter.list %> in this category yet. Mark them while studying a movie or video and they’ll appear here.</p>
+    <p class="profile-list-summary" data-vocabulary-status-target="summary">Showing <%= @presenter.entries.length %> of <%= @presenter.total_count %></p>
+    <div class="profile-load-more" data-vocabulary-status-target="sentinel" <%= "hidden" unless @presenter.has_more %>>
+      <span data-vocabulary-status-target="loading" hidden>Loading more…</span>
+      <button type="button" data-vocabulary-status-target="retry" data-action="vocabulary-status#loadMore" hidden>Could not load more. Try again.</button>
+    </div>
+    <p class="profile-empty-state" data-vocabulary-status-target="emptyMessage" <%= "hidden" if @presenter.entries.any? || @presenter.has_more %>>No <%= @presenter.list %> in this category yet. Mark them while studying a movie or video and they’ll appear here.</p>
     <p class="visually-hidden" role="status" aria-live="polite" data-vocabulary-status-target="announcement"></p>
-    <%= render "shared/pagination", pagination: @presenter.pagination %>
   </section>
 </main>

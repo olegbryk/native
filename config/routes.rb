@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   get "sitemap.xml", to: "sitemaps#index", defaults: { format: :xml }
   get "login", to: "sessions#new", as: :login
   delete "logout", to: "sessions#destroy", as: :logout
+  get "profile/vocabulary/entries", to: "profiles#entries", as: :profile_vocabulary_entries
   resource :profile, only: :show, controller: "profiles" do
     patch "words/:word_id", action: :update_word, as: :word
     patch "lemmas/:lemma_id", action: :update_lemma, as: :lemma

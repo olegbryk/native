@@ -601,6 +601,9 @@ a { color: var(--purple); }
 .profile-word-list { margin: 0; padding: 0; list-style: none; }
 .profile-word-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem .25rem; border-bottom: 1px solid var(--line); }
 .profile-word-item > strong { overflow-wrap: anywhere; font-size: 1.02rem; }
+.profile-list-summary { margin: 1rem 0 0; color: var(--muted); font-size: .9rem; }
+.profile-load-more { min-height: .5rem; padding: .7rem 0; color: var(--muted); text-align: center; }
+.profile-load-more button { padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 999px; color: var(--purple); background: var(--surface); font: inherit; font-weight: 650; cursor: pointer; }
 .profile-empty-state { margin: 0; padding: 1.1rem; border-radius: .7rem; background: var(--soft); color: var(--muted); }
 .about-page { padding: clamp(1.25rem, 4vw, 3rem); }
 .movies-learning-answer { margin: 0 0 1.25rem; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: .9rem; background: #f7f4ff; }

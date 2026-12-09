@@ -1,0 +1,10 @@
+<% item = list == "lemmas" ? entry.lemma : entry.word %>
+<li class="profile-word-item">
+  <strong><%= item.text %></strong>
+  <div class="word-actions">
+    <% [["known", "Known"], ["learning", "Learn"], ["unknown", "Don't know"]].each do |status, label| %>
+      <% path = list == "lemmas" ? lemma_profile_path(item) : word_profile_path(item) %>
+      <%= button_to label, path, method: :patch, params: { status: status }, class: "word-button", title: ("Press ← to mark as Known" if entry_counter.zero? && status == "known") || ("Press ↑ to mark as Learn" if entry_counter.zero? && status == "learning") || ("Press → to mark as Don't know" if entry_counter.zero? && status == "unknown"), disabled: status == @presenter.status_filter %>
+    <% end %>
+  </div>
+</li>
