@@ -650,6 +650,9 @@ details[open] > .idiom-disclosure-summary .idiom-phrase::after { content: "▾";
 .profile-list-tabs { display: flex; gap: .45rem; margin-top: 1rem; border-bottom: 1px solid var(--line); }
 .profile-list-tabs a { padding: .55rem .9rem; border-bottom: 2px solid transparent; color: var(--muted); font-weight: 700; text-decoration: none; }
 .profile-list-tabs a.active { border-color: var(--purple); color: var(--purple); }
+.vocabulary-tabs-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); }
+.vocabulary-tabs-row .profile-list-tabs { min-width: 0; flex: 1; margin-top: 1rem; border-bottom: 0; }
+.vocabulary-tabs-row .keyboard-shortcut-hint { flex: 0 0 auto; margin: .25rem 0 .6rem; }
 .profile-progress-heading, .profile-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
 .profile-progress-heading h2, .profile-section-heading h2 { margin: 0; font-size: 1.15rem; }
 .profile-progress-heading strong { color: #16944b; }

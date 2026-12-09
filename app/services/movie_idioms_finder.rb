@@ -4,7 +4,7 @@ require "cgi"
 
 class MovieIdiomsFinder
   Node = Struct.new(:children, :idiom_ids, keyword_init: true)
-  Match = Struct.new(:idiom, :frequency, :example, keyword_init: true)
+  Match = Struct.new(:idiom, :frequency, :example, :examples, keyword_init: true)
 
   DICTIONARY_MUTEX = Mutex.new
   FUNCTION_WORDS = %w[
@@ -24,14 +24,14 @@ class MovieIdiomsFinder
 
   def call
     @dictionary = self.class.dictionary
-    occurrences = Hash.new { |hash, idiom_id| hash[idiom_id] = { frequency: 0, example: nil } }
+    occurrences = Hash.new { |hash, idiom_id| hash[idiom_id] = { frequency: 0, examples: [] } }
     subtitle_cues.each do |cue|
       words = tokens(cue.fetch(:text))
       words.each_index do |index|
         matched_idiom_ids(words, index).each do |idiom_id|
           occurrence = occurrences[idiom_id]
           occurrence[:frequency] += 1
-          occurrence[:example] ||= cue
+          occurrence[:examples] << cue if occurrence[:examples].length < 3 && !occurrence[:examples].include?(cue)
         end
       end
     end
@@ -44,7 +44,8 @@ class MovieIdiomsFinder
       Match.new(
         idiom: idiom,
         frequency: occurrence[:frequency],
-        example: occurrence[:example]
+        example: occurrence[:examples].first,
+        examples: occurrence[:examples]
       ) if idiom
     end.sort_by { |match| [ -match.frequency, match.idiom.phrase.downcase ] }
   end

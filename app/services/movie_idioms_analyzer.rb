@@ -3,6 +3,8 @@
 require "digest"
 
 class MovieIdiomsAnalyzer
+  EXAMPLES_VERSION = "three-examples-v1"
+
   def initialize(movie)
     @movie = movie
   end
@@ -19,7 +21,7 @@ class MovieIdiomsAnalyzer
 
   def analysis_digest
     dictionary_version = [ Idiom.count, Idiom.maximum(:updated_at), IdiomSense.maximum(:updated_at) ]
-    Digest::SHA256.hexdigest([ @movie.subtitles.to_s, dictionary_version.join(":") ].join("\0"))
+    Digest::SHA256.hexdigest([ EXAMPLES_VERSION, @movie.subtitles.to_s, dictionary_version.join(":") ].join("\0"))
   end
 
   def persist_matches(matches, digest)
@@ -31,6 +33,7 @@ class MovieIdiomsAnalyzer
         frequency: match.frequency,
         example_text: match.example.fetch(:text),
         example_time: match.example.fetch(:time),
+        examples: JSON.generate(match.examples.map { |example| { text: example.fetch(:text), time: example.fetch(:time) } }),
         created_at: timestamp,
         updated_at: timestamp
       }

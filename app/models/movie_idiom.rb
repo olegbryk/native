@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "json"
+
 class MovieIdiom < ApplicationRecord
   belongs_to :movie
   belongs_to :idiom
@@ -9,5 +11,11 @@ class MovieIdiom < ApplicationRecord
 
   def example
     { time: example_time, text: example_text }
+  end
+
+  def examples
+    JSON.parse(self[:examples]).presence || [ example ]
+  rescue JSON::ParserError, TypeError
+    [ example ]
   end
 end

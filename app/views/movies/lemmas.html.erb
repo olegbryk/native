@@ -6,6 +6,7 @@
   <% end %>
   <%= link_to "← Back to #{@movie.youtube_video.present? ? 'video' : 'movie'}", (@movie.youtube_video.present? ? youtube_video_path(@movie.youtube_video) : movie_path(@movie.imdb_id)), class: "back-link" %>
   <h1>Lemmas in <%= @movie.youtube_video.present? ? "video" : "movie" %> “<%= @presenter.movie.title %>”</h1>
+  <%= render "vocabulary_tabs", movie: @movie, active: "lemmas", status: @presenter.status_filter, shortcuts: @presenter.analysis_current? %>
 
   <% unless @presenter.analysis_current? %>
     <section class="lemma-summary-card">
@@ -18,7 +19,6 @@
     </section>
   <% else %>
     <p>A lemma’s status stays in sync with the status of its related word forms.</p>
-    <p class="keyboard-shortcut-hint">Keyboard shortcuts: <kbd>←</kbd> Known · <kbd>↑</kbd> Learn · <kbd>→</kbd> Don’t know</p>
 
     <nav class="vocabulary-status-navigation" aria-label="Filter lemmas by status">
       <% [["unseen", "Unseen"], ["known", "Known"], ["unknown", "Don't know"], ["learning", "Learning"]].each do |status, label| %>

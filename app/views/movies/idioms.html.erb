@@ -11,14 +11,13 @@
   <% end %>
   <h1>Idioms in <%= @youtube_video ? "video “#{@youtube_video.title}”" : "movie “#{@movie.title}”" %></h1>
   <p>Mark idioms as known or save them to learn. Definitions appear before examples from the <%= @youtube_video ? "video" : "movie" %>.</p>
+  <%= render "vocabulary_tabs", movie: @movie, active: "idioms", status: @presenter.status_filter, shortcuts: @movie.subtitles.present? %>
 
   <% unless @movie.subtitles.present? %>
     <section class="lemma-summary-card">
       <p>This movie has no subtitles to search for idioms.</p>
     </section>
   <% else %>
-    <p class="keyboard-shortcut-hint">Keyboard shortcuts: <kbd>←</kbd> Known · <kbd>↑</kbd> Learn · <kbd>→</kbd> Don’t know</p>
-
     <nav class="vocabulary-status-navigation" aria-label="Filter idioms by status">
       <% [["unseen", "Unseen"], ["known", "Known"], ["unknown", "Don't know"], ["learning", "Learning"]].each do |status, label| %>
         <%= link_to idioms_movie_path(@movie.imdb_id, status: status), class: ["vocabulary-status-link", ("active" if @presenter.status_filter == status)].compact.join(" "), data: { vocabulary_status_target: "filter", status: status } do %>
@@ -43,10 +42,12 @@
                     <li><%= sense.definition %></li>
                   <% end %>
                 </ol>
-                <blockquote>
-                  <p><%= movie_idiom.example_text %></p>
-                  <cite><%= movie_idiom.example_time %></cite>
-                </blockquote>
+                <% movie_idiom.examples.first(3).each do |example| %>
+                  <blockquote>
+                    <p><%= highlight(example.fetch("text"), movie_idiom.idiom.phrase, highlighter: "<strong>\\1</strong>") %></p>
+                    <cite><%= example.fetch("time") %></cite>
+                  </blockquote>
+                <% end %>
               </div>
             </details>
             <div class="word-actions idiom-actions">
