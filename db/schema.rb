@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_170000) do
   create_table "idiom_senses", force: :cascade do |t|
     t.integer "idiom_id", null: false
     t.string "source_sense_id", null: false
@@ -45,11 +45,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_150000) do
     t.integer "movie_id", null: false
     t.integer "idiom_id", null: false
     t.integer "frequency", null: false
-    t.text "example_text", null: false
-    t.string "example_time", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.text "examples", default: "[]", null: false
     t.index ["idiom_id"], name: "index_movie_idioms_on_idiom_id"
     t.index ["movie_id", "idiom_id"], name: "index_movie_idioms_on_movie_id_and_idiom_id", unique: true
     t.index ["movie_id"], name: "index_movie_idioms_on_movie_id"

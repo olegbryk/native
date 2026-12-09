@@ -39,6 +39,7 @@ Rails.application.routes.draw do
     get "vocabulary/:word_id/occurrences", to: "movie_words#occurrences", as: :word_occurrences
     patch "vocabulary/:word_id", to: "movie_words#update", as: :vocabulary_word
     patch "lemmas/:lemma_id", to: "movie_lemmas#update", as: :lemma_status
+    get "idioms/:idiom_id/examples", to: "movie_idioms#examples", as: :idiom_examples
     patch "idioms/:idiom_id", to: "movie_idioms#update", as: :idiom_status
   end
 end

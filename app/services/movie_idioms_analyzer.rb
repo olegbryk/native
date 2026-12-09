@@ -31,9 +31,6 @@ class MovieIdiomsAnalyzer
         movie_id: @movie.id,
         idiom_id: match.idiom.id,
         frequency: match.frequency,
-        example_text: match.example.fetch(:text),
-        example_time: match.example.fetch(:time),
-        examples: JSON.generate(match.examples.map { |example| { text: example.fetch(:text), time: example.fetch(:time) } }),
         created_at: timestamp,
         updated_at: timestamp
       }

@@ -2,8 +2,7 @@ class MovieWordsController < ApplicationController
   def occurrences
     movie = Movie.find_by!(imdb_id: params[:movie_id])
     word = movie.words.find(params[:word_id])
-    result = SubtitleExamplesFinder.new(movie.subtitles).call([ word.text ])
-    examples = result.matching_examples.first(3)
+    examples = SubtitleExamplesFinder.new(movie.subtitles).call([ word.text ], limit: 3).matching_examples
 
     render json: { word: word.text, examples: examples }
   end

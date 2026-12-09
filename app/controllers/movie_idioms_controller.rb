@@ -1,6 +1,14 @@
 # frozen_string_literal: true
 
 class MovieIdiomsController < ApplicationController
+  def examples
+    movie = Movie.find_by!(imdb_id: params[:movie_id])
+    movie_idiom = movie.movie_idioms.includes(:idiom).find_by!(idiom_id: params[:idiom_id])
+    examples = SubtitleExamplesFinder.new(movie.subtitles).call([ movie_idiom.idiom.phrase ], limit: 3).matching_examples
+
+    render json: { examples: examples }
+  end
+
   def update
     movie = Movie.find_by!(imdb_id: params[:movie_id])
     movie_idiom = movie.movie_idioms.find_by!(idiom_id: params[:idiom_id])

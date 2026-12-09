@@ -7,7 +7,7 @@ class SubtitleExamplesFinder
     @subtitles = subtitles.to_s
   end
 
-  def call(terms)
+  def call(terms, limit: nil)
     patterns = patterns_for(terms)
     examples_by_term = {}
     matching_examples = []
@@ -21,6 +21,7 @@ class SubtitleExamplesFinder
 
       matching_examples << example
       matched_terms.each { |term| examples_by_term[term] ||= example }
+      break if limit && matching_examples.length >= limit
     end
 
     Result.new(examples_by_term: examples_by_term, matching_examples: matching_examples)

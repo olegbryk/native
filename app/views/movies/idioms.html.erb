@@ -31,7 +31,7 @@
         <% @presenter.idioms.each_with_index do |movie_idiom, index| %>
           <% status = @presenter.statuses[movie_idiom.idiom_id] || VocabularyStatus::DEFAULT %>
           <li class="vocabulary-item idiom-vocabulary-item">
-            <details class="idiom-disclosure" <%= "open" if index.zero? %>>
+            <details class="idiom-disclosure" <%= "open" if index.zero? %> data-controller="idiom-examples" data-action="toggle->idiom-examples#load" data-idiom-examples-url-value="<%= movie_idiom_examples_path(@movie.imdb_id, movie_idiom.idiom_id) %>" data-idiom-examples-phrase-value="<%= movie_idiom.idiom.phrase %>">
               <summary class="idiom-disclosure-summary">
                 <span class="idiom-phrase"><%= movie_idiom.idiom.phrase %></span>
                 <span class="idiom-frequency">In movie: <%= movie_idiom.frequency %></span>
@@ -42,12 +42,7 @@
                     <li><%= sense.definition %></li>
                   <% end %>
                 </ol>
-                <% movie_idiom.examples.first(3).each do |example| %>
-                  <blockquote>
-                    <p><%= highlight(example.fetch("text"), movie_idiom.idiom.phrase, highlighter: "<strong>\\1</strong>") %></p>
-                    <cite><%= example.fetch("time") %></cite>
-                  </blockquote>
-                <% end %>
+                <div data-idiom-examples-target="examples"></div>
               </div>
             </details>
             <div class="word-actions idiom-actions">
