@@ -21,7 +21,10 @@ class MoviesController < ApplicationController
     query = params[:query].to_s
     attributes = MovieTitleSearch.new.movie_data(params[:tmdb_id])
     movie = Movie.find_by(imdb_id: attributes.fetch(:imdb_id))
-    return redirect_to(movie.movie_words.exists? ? vocabulary_movie_path(movie.imdb_id) : movie_path(movie.imdb_id)) if movie
+    if movie
+      MovieContentAnalysisJob.perform_later(movie.id) if movie.subtitles.present?
+      return redirect_to(movie.movie_words.exists? ? vocabulary_movie_path(movie.imdb_id) : movie_path(movie.imdb_id))
+    end
 
     subtitles = SubdlSubtitles.fetch(attributes.fetch(:imdb_id))
     if subtitles.blank?
@@ -33,6 +36,7 @@ class MoviesController < ApplicationController
       movie = Movie.create!(attributes.merge(subtitles: subtitles, is_new: true, user_id: current_user.id))
       add_to_movie_queue!(movie)
     end
+    MovieContentAnalysisJob.perform_later(movie.id)
 
     redirect_to movie_path(movie.imdb_id)
   rescue MovieTitleSearch::ApiError, SubdlSubtitles::ApiError => error
@@ -55,7 +59,7 @@ class MoviesController < ApplicationController
       @subtitle_error = true
     end
     if current_user && @movie.subtitles.present?
-      @movie_idioms = MovieIdiomsAnalyzer.new(@movie).call
+      @movie_idioms = @movie.movie_idioms.to_a
       idiom_statuses = UserIdiom.where(user_id: current_user.id, idiom_id: @movie_idioms.map(&:idiom_id))
         .pluck(:idiom_id, :status).to_h
       @unseen_idiom_count = @movie_idioms.count do |idiom|

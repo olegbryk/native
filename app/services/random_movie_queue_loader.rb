@@ -20,6 +20,7 @@ class RandomMovieQueueLoader
       return Result.new(added_count: 0, error: @error || "No new movies found.")
     end
 
+    movie_ids = []
     Movie.transaction do
       Movie.where(is_new: true).update_all(is_new: false)
       batch_priority = priority || 1
@@ -29,8 +30,10 @@ class RandomMovieQueueLoader
         movie.is_new = true
         movie.save!
         MovieQueueEntry.create!(movie: movie, priority: batch_priority, position: current_batch_count + index)
+        movie_ids << movie.id
       end
     end
+    movie_ids.each { |movie_id| MovieContentAnalysisJob.perform_later(movie_id) }
 
     Result.new(added_count: movies.size, error: @error)
   end

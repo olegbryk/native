@@ -42,6 +42,7 @@ class DailyRandomMovieLoader
         next unless movie
 
         MovieLemmaAnalyzer.new(movie).call
+        MovieContentAnalysisJob.perform_later(movie.id)
         added_count += 1
         Rails.logger.info("Daily random movie import added and analyzed #{movie.imdb_id}: #{movie.title}")
       end

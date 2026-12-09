@@ -1,5 +1,3 @@
-require "digest"
-
 class YoutubeVideosController < ApplicationController
   skip_before_action :authenticate_user!, only: %i[index show]
 
@@ -16,13 +14,7 @@ class YoutubeVideosController < ApplicationController
     end
 
     @analysis_presenter = MovieShowPresenter.new(@analysis_movie, user_id: current_user.id) if current_user && @analysis_movie
-    if @analysis_presenter && @analysis_movie.subtitles.present?
-      @idiom_presenter = MovieIdiomsPresenter.new(
-        movie: @analysis_movie,
-        user_id: current_user.id,
-        requested_status: VocabularyStatus::DEFAULT
-      )
-    end
+    @idiom_count = @analysis_movie.movie_idioms.count if @analysis_presenter && @analysis_movie.subtitles.present?
   end
 
   def fetch_subtitles
@@ -76,10 +68,8 @@ class YoutubeVideosController < ApplicationController
       movie = video.create_analysis_movie!(subtitles)
     end
 
-    current_digest = Digest::SHA256.hexdigest(movie.subtitles.to_s)
-    return [ movie, nil ] if movie.lemma_analysis_digest == current_digest
-
-    [ movie, MovieLemmaAnalyzer.new(movie).call ]
+    MovieContentAnalysisJob.perform_later(movie.id)
+    [ movie, nil ]
   end
 
   def log_analysis_error(error)

@@ -17,6 +17,10 @@ class MovieIdiomsAnalyzer
     load_movie_idioms
   end
 
+  def current?
+    @movie.idiom_analysis_digest == analysis_digest
+  end
+
   private
 
   def analysis_digest
