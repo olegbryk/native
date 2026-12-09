@@ -11,7 +11,7 @@ class YoutubeVideo < ApplicationRecord
   before_validation :normalize_text_encoding
 
   def embed_url
-    "https://www.youtube-nocookie.com/embed/#{video_id}"
+    "https://www.youtube-nocookie.com/embed/#{video_id}?autoplay=1&controls=0"
   end
 
   def create_analysis_movie!(subtitles)
