@@ -43,9 +43,9 @@
             </div>
             <p class="lemma-forms"><span>Forms:</span> <%= forms.map { |text, frequency| "#{text} (#{frequency})" }.join(", ") %></p>
             <div class="word-actions lemma-actions">
-              <%= button_to "Known", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "known", return_status: @presenter.status_filter }, class: "word-button", title: ("Press ← to mark as Known" if index.zero?), disabled: status == "known", form: { data: { turbo: false } } %>
-              <%= button_to "Learn", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "learning", return_status: @presenter.status_filter }, class: "word-button", title: ("Press ↑ to mark as Learn" if index.zero?), disabled: status == "learning", form: { data: { turbo: false } } %>
-              <%= button_to "Don't know", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "unknown", return_status: @presenter.status_filter }, class: "word-button", title: ("Press → to mark as Don't know" if index.zero?), disabled: status == "unknown", form: { data: { turbo: false } } %>
+              <%= button_to "Known", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "known" }, class: "word-button", title: ("Press ← to mark as Known" if index.zero?), disabled: status == "known", form: { data: { turbo: false } } %>
+              <%= button_to "Learn", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "learning" }, class: "word-button", title: ("Press ↑ to mark as Learn" if index.zero?), disabled: status == "learning", form: { data: { turbo: false } } %>
+              <%= button_to "Don't know", movie_lemma_status_path(@presenter.movie.imdb_id, group[:lemma].id), method: :patch, params: { status: "unknown" }, class: "word-button", title: ("Press → to mark as Don't know" if index.zero?), disabled: status == "unknown", form: { data: { turbo: false } } %>
             </div>
           </li>
         <% end %>

@@ -26,9 +26,9 @@
           <div data-word-occurrences-target="examples" hidden></div>
         </div>
         <div class="word-actions">
-          <%= button_to "Known", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "known", return_status: @presenter.status_filter }, class: "word-button", title: ("Press ← to mark as Known" if index.zero?), disabled: status == "known", form: { data: { turbo: false } } %>
-          <%= button_to "Learn", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "learning", return_status: @presenter.status_filter }, class: "word-button", title: ("Press ↑ to mark as Learn" if index.zero?), disabled: status == "learning", form: { data: { turbo: false } } %>
-          <%= button_to "Don't know", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "unknown", return_status: @presenter.status_filter }, class: "word-button", title: ("Press → to mark as Don't know" if index.zero?), disabled: status == "unknown", form: { data: { turbo: false } } %>
+          <%= button_to "Known", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "known" }, class: "word-button", title: ("Press ← to mark as Known" if index.zero?), disabled: status == "known", form: { data: { turbo: false } } %>
+          <%= button_to "Learn", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "learning" }, class: "word-button", title: ("Press ↑ to mark as Learn" if index.zero?), disabled: status == "learning", form: { data: { turbo: false } } %>
+          <%= button_to "Don't know", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "unknown" }, class: "word-button", title: ("Press → to mark as Don't know" if index.zero?), disabled: status == "unknown", form: { data: { turbo: false } } %>
         </div>
       </li>
     <% end %>

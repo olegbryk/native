@@ -18,18 +18,11 @@ class MovieWordsController < ApplicationController
 
     UserLemmaStatusSync.update_word!(user_id: current_user.id, word_id: word_id, status: status)
     UserMovieActivity.record!(user_id: current_user.id, movie_id: movie.id)
-    return_status = params[:return_status].presence
-    return_status = VocabularyStatus::DEFAULT unless VocabularyStatus::ALL.include?(return_status)
-
-    if request.format.json?
-      counts = VocabularyStatus::ALL.index_with(0)
-      counts[VocabularyStatus::DEFAULT] = movie.movie_words.count
-      UserWord.where(user_id: current_user.id, word_id: movie.movie_words.select(:word_id)).group(:status).count
-        .each { |word_status, count| counts[word_status] = count }
-      counts[VocabularyStatus::DEFAULT] -= VocabularyStatus::ASSIGNABLE.sum { |word_status| counts.fetch(word_status) }
-      render json: { counts: counts }
-    else
-      redirect_to vocabulary_movie_path(movie.imdb_id, status: return_status)
-    end
+    counts = VocabularyStatus::ALL.index_with(0)
+    counts[VocabularyStatus::DEFAULT] = movie.movie_words.count
+    UserWord.where(user_id: current_user.id, word_id: movie.movie_words.select(:word_id)).group(:status).count
+      .each { |word_status, count| counts[word_status] = count }
+    counts[VocabularyStatus::DEFAULT] -= VocabularyStatus::ASSIGNABLE.sum { |word_status| counts.fetch(word_status) }
+    render json: { counts: counts }
   end
 end

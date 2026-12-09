@@ -1,6 +1,6 @@
 <% content_for :title, "Your profile — Native" %>
 
-<main class="movies-page profile-page">
+<main class="movies-page profile-page" data-controller="vocabulary-status" data-action="submit->vocabulary-status#submit">
   <header class="profile-header">
     <div class="profile-avatar-large" aria-hidden="true"><%= current_user.name.first.upcase %></div>
     <div>
@@ -11,25 +11,22 @@
   </header>
 
   <section class="profile-stats" aria-label="Learning statistics">
-    <article class="profile-stat profile-stat-total"><span>Words tracked</span><strong><%= @presenter.total_words %></strong><small>Across your vocabulary</small></article>
-    <article class="profile-stat"><span>Known</span><strong><%= @presenter.word_counts.fetch("known") %></strong><small>Words you know</small></article>
-    <article class="profile-stat"><span>Don't know</span><strong><%= @presenter.word_counts.fetch("unknown") %></strong><small>Words to revisit</small></article>
-    <article class="profile-stat"><span>Learning</span><strong><%= @presenter.word_counts.fetch("learning") %></strong><small>In progress</small></article>
+    <article class="profile-stat profile-stat-total"><span>Words tracked</span><strong data-profile-count="words"><%= @presenter.total_words %></strong><small>Across your vocabulary</small></article>
+    <article class="profile-stat"><span>Known</span><strong data-profile-count="known"><%= @presenter.word_counts.fetch("known") %></strong><small>Words you know</small></article>
+    <article class="profile-stat"><span>Don't know</span><strong data-profile-count="unknown"><%= @presenter.word_counts.fetch("unknown") %></strong><small>Words to revisit</small></article>
+    <article class="profile-stat"><span>Learning</span><strong data-profile-count="learning"><%= @presenter.word_counts.fetch("learning") %></strong><small>In progress</small></article>
   </section>
 
   <section class="profile-progress" aria-label="Vocabulary progress">
-    <div class="profile-progress-heading"><h2>Vocabulary progress</h2><strong><%= @presenter.known_percent %>% known</strong></div>
-    <div class="progress-track progress-map profile-progress-track" role="img" aria-label="<%= @presenter.known_percent %>% known, <%= @presenter.status_percent("unknown") %>% don't know, <%= @presenter.status_percent("learning") %>% learning">
-      <% if @presenter.total_words.positive? %>
-        <span class="known" style="width: <%= @presenter.status_width("known") %>%"></span>
-        <span class="unknown" style="width: <%= @presenter.status_width("unknown") %>%"></span>
-        <span class="learning" style="width: <%= @presenter.status_width("learning") %>%"></span>
-      <% else %>
-        <span class="unseen" style="width: 100%"></span>
-      <% end %>
+    <div class="profile-progress-heading"><h2>Vocabulary progress</h2><strong data-profile-count="knownPercent"><%= @presenter.known_percent %>% known</strong></div>
+    <div class="progress-track progress-map profile-progress-track" role="img" data-profile-progress-track aria-label="<%= @presenter.known_percent %>% known, <%= @presenter.status_percent("unknown") %>% don't know, <%= @presenter.status_percent("learning") %>% learning">
+      <span class="known" data-profile-width="known" style="width: <%= @presenter.status_width("known") %>%"></span>
+      <span class="unknown" data-profile-width="unknown" style="width: <%= @presenter.status_width("unknown") %>%"></span>
+      <span class="learning" data-profile-width="learning" style="width: <%= @presenter.status_width("learning") %>%"></span>
+      <span class="unseen" data-profile-width="unseen" style="width: <%= @presenter.status_width("unseen") %>%"></span>
     </div>
-    <p><%= @presenter.word_counts.fetch("known") %> known · <%= @presenter.word_counts.fetch("unknown") %> don't know · <%= @presenter.word_counts.fetch("learning") %> learning</p>
-    <p><%= @presenter.total_lemmas %> lemmas tracked · <%= current_user.movies.count %> movies · <%= current_user.youtube_videos.count %> videos</p>
+    <p data-profile-summary><%= @presenter.word_counts.fetch("known") %> known · <%= @presenter.word_counts.fetch("unknown") %> don't know · <%= @presenter.word_counts.fetch("learning") %> learning</p>
+    <p><span data-profile-count="lemmas"><%= @presenter.total_lemmas %></span> lemmas tracked · <%= current_user.movies.count %> movies · <%= current_user.youtube_videos.count %> videos</p>
   </section>
 
   <section class="profile-vocabulary">
@@ -41,27 +38,27 @@
     <nav class="vocabulary-status-navigation" aria-label="Filter your <%= @presenter.list %> by status">
       <% [["known", "Known"], ["unknown", "Don't know"], ["learning", "Learning"]].each do |status, label| %>
         <% counts = @presenter.list == "lemmas" ? @presenter.lemma_counts : @presenter.word_counts %>
-        <%= link_to "#{label} (#{counts.fetch(status, 0)})", profile_path(list: @presenter.list, status: status), class: ["vocabulary-status-link", ("active" if @presenter.status_filter == status)].compact.join(" ") %>
+        <%= link_to profile_path(list: @presenter.list, status: status), class: ["vocabulary-status-link", ("active" if @presenter.status_filter == status)].compact.join(" "), data: { vocabulary_status_target: "filter", status: status } do %>
+          <%= label %> (<span data-vocabulary-status-target="count"><%= counts.fetch(status, 0) %></span>)
+        <% end %>
       <% end %>
     </nav>
-    <% if @presenter.entries.any? %>
-      <ol class="profile-word-list" data-controller="vocabulary-status-shortcuts" data-action="keydown@window->vocabulary-status-shortcuts#update">
-        <% @presenter.entries.each_with_index do |entry, index| %>
-          <% item = @presenter.list == "lemmas" ? entry.lemma : entry.word %>
-          <li class="profile-word-item">
-            <strong><%= item.text %></strong>
-            <div class="word-actions">
-              <% [["known", "Known"], ["learning", "Learn"], ["unknown", "Don't know"]].each do |status, label| %>
-                <% path = @presenter.list == "lemmas" ? lemma_profile_path(item) : word_profile_path(item) %>
-                <%= button_to label, path, method: :patch, params: { status: status, return_status: @presenter.status_filter }, class: "word-button", title: ("Press ← to mark as Known" if index.zero? && status == "known") || ("Press ↑ to mark as Learn" if index.zero? && status == "learning") || ("Press → to mark as Don't know" if index.zero? && status == "unknown"), disabled: status == @presenter.status_filter %>
-              <% end %>
-            </div>
-          </li>
+    <ol class="profile-word-list" data-vocabulary-status-target="list" data-controller="vocabulary-status-shortcuts" data-action="keydown@window->vocabulary-status-shortcuts#update">
+      <% @presenter.entries.each_with_index do |entry, index| %>
+        <% item = @presenter.list == "lemmas" ? entry.lemma : entry.word %>
+        <li class="profile-word-item">
+          <strong><%= item.text %></strong>
+          <div class="word-actions">
+            <% [["known", "Known"], ["learning", "Learn"], ["unknown", "Don't know"]].each do |status, label| %>
+              <% path = @presenter.list == "lemmas" ? lemma_profile_path(item) : word_profile_path(item) %>
+              <%= button_to label, path, method: :patch, params: { status: status }, class: "word-button", title: ("Press ← to mark as Known" if index.zero? && status == "known") || ("Press ↑ to mark as Learn" if index.zero? && status == "learning") || ("Press → to mark as Don't know" if index.zero? && status == "unknown"), disabled: status == @presenter.status_filter %>
+            <% end %>
+          </div>
+        </li>
         <% end %>
-      </ol>
-    <% else %>
-      <p class="profile-empty-state">No <%= @presenter.list %> in this category yet. Mark them while studying a movie or video and they’ll appear here.</p>
-    <% end %>
+    </ol>
+    <p class="profile-empty-state" data-vocabulary-status-target="emptyMessage" <%= "hidden" if @presenter.entries.any? %>>No <%= @presenter.list %> in this category yet. Mark them while studying a movie or video and they’ll appear here.</p>
+    <p class="visually-hidden" role="status" aria-live="polite" data-vocabulary-status-target="announcement"></p>
     <%= render "shared/pagination", pagination: @presenter.pagination %>
   </section>
 </main>

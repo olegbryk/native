@@ -9,8 +9,7 @@ class ProfilesController < ApplicationController
 
     user_word = current_user.user_words.find_by!(word_id: params[:word_id])
     UserLemmaStatusSync.update_word!(user_id: current_user.id, word_id: user_word.word_id, status: status)
-    return_status = VocabularyStatus::ASSIGNABLE.include?(params[:return_status]) ? params[:return_status] : status
-    redirect_to profile_path(list: "words", status: return_status)
+    render_status_update("words")
   end
 
   def update_lemma
@@ -19,7 +18,33 @@ class ProfilesController < ApplicationController
 
     user_lemma = current_user.user_lemmas.find_by!(lemma_id: params[:lemma_id])
     UserLemmaStatusSync.update_lemma!(user_id: current_user.id, lemma_id: user_lemma.lemma_id, status: status)
-    return_status = VocabularyStatus::ASSIGNABLE.include?(params[:return_status]) ? params[:return_status] : status
-    redirect_to profile_path(list: "lemmas", status: return_status)
+    render_status_update("lemmas")
+  end
+
+  private
+
+  def render_status_update(list)
+    word_counts = status_counts(current_user.user_words)
+    lemma_counts = status_counts(current_user.user_lemmas)
+    total_words = word_counts.values.sum
+    counts = list == "lemmas" ? lemma_counts : word_counts
+
+    render json: {
+      counts: counts,
+      profile: {
+        word_counts: word_counts,
+        total_words: total_words,
+        total_lemmas: lemma_counts.values.sum,
+        known_percent: total_words.zero? ? 0 : (word_counts.fetch("known") * 100.0 / total_words).round,
+        status_widths: VocabularyStatus::ALL.index_with do |status|
+          total_words.zero? ? (status == VocabularyStatus::DEFAULT ? 100 : 0) : word_counts.fetch(status) * 100.0 / total_words
+        end
+      }
+    }
+  end
+
+  def status_counts(relation)
+    grouped_counts = relation.where(status: VocabularyStatus::ALL).group(:status).count
+    VocabularyStatus::ALL.index_with { |status| grouped_counts.fetch(status, 0) }
   end
 end
