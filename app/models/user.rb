@@ -2,9 +2,11 @@ class User < ApplicationRecord
   class GoogleAuthenticationError < StandardError; end
 
   has_many :user_words, dependent: :destroy
+  has_many :user_idioms, dependent: :destroy
   has_many :user_lemmas, dependent: :destroy
   has_many :user_movie_activities, dependent: :destroy
   has_many :lemmas, through: :user_lemmas
+  has_many :idioms, through: :user_idioms
   has_many :movies, dependent: :restrict_with_exception
   has_many :youtube_videos, dependent: :restrict_with_exception
 

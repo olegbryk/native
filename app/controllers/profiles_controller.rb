@@ -39,13 +39,22 @@ class ProfilesController < ApplicationController
     render_status_update("lemmas")
   end
 
+  def update_idiom
+    status = params.require(:status)
+    raise ActionController::BadRequest unless VocabularyStatus::ASSIGNABLE.include?(status)
+
+    current_user.user_idioms.find_by!(idiom_id: params[:idiom_id]).update!(status: status)
+    render_status_update("idioms")
+  end
+
   private
 
   def render_status_update(list)
     word_counts = status_counts(current_user.user_words)
     lemma_counts = status_counts(current_user.user_lemmas)
+    idiom_counts = status_counts(current_user.user_idioms)
     total_words = word_counts.values.sum
-    counts = list == "lemmas" ? lemma_counts : word_counts
+    counts = { "lemmas" => lemma_counts, "idioms" => idiom_counts }.fetch(list, word_counts)
 
     render json: {
       counts: counts,
@@ -53,6 +62,7 @@ class ProfilesController < ApplicationController
         word_counts: word_counts,
         total_words: total_words,
         total_lemmas: lemma_counts.values.sum,
+        total_idioms: idiom_counts.values.sum,
         known_percent: total_words.zero? ? 0 : (word_counts.fetch("known") * 100.0 / total_words).round,
         status_widths: VocabularyStatus::ALL.index_with do |status|
           total_words.zero? ? (status == VocabularyStatus::DEFAULT ? 100 : 0) : word_counts.fetch(status) * 100.0 / total_words

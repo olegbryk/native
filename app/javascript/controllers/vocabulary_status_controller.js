@@ -63,7 +63,12 @@ export default class extends Controller {
         emptyMessage.hidden = list.querySelector(".vocabulary-item, .lemma-item, .profile-word-item") !== null || this.hasMoreValue
       }
       this.updateListSummary()
-      nextItem?.querySelector(".vocabulary-row-toggle, .lemma-toggle")?.click()
+      const nextItemToggle = nextItem?.querySelector(".vocabulary-row-toggle, .lemma-toggle, .idiom-disclosure-summary")
+      if (nextItemToggle?.matches(".idiom-disclosure-summary")) {
+        nextItemToggle.closest("details").open = true
+      } else {
+        nextItemToggle?.click()
+      }
       if (this.hasAnnouncementTarget) this.announcementTarget.textContent = "Status saved."
     } catch (error) {
       enabledButtons.forEach((itemButton) => { itemButton.disabled = false })

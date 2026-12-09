@@ -52,6 +52,14 @@ class MoviesController < ApplicationController
       Rails.logger.warn("Subtitle download failed for movie #{@movie.id}: #{error.message}")
       @subtitle_error = true
     end
+    if current_user && @movie.subtitles.present?
+      @movie_idioms = MovieIdiomsAnalyzer.new(@movie).call
+      idiom_statuses = UserIdiom.where(user_id: current_user.id, idiom_id: @movie_idioms.map(&:idiom_id))
+        .pluck(:idiom_id, :status).to_h
+      @unseen_idiom_count = @movie_idioms.count do |idiom|
+        idiom_statuses.fetch(idiom.idiom_id, VocabularyStatus::DEFAULT) == VocabularyStatus::DEFAULT
+      end
+    end
     @presenter = MovieShowPresenter.new(@movie, user_id: current_user.id) if current_user
   end
 
@@ -63,6 +71,16 @@ class MoviesController < ApplicationController
   def lemmas
     @movie = Movie.find_by!(imdb_id: params[:id])
     @presenter = MovieLemmasPresenter.new(@movie, requested_status: params[:status], user_id: current_user.id)
+  end
+
+  def idioms
+    @movie = Movie.find_by!(imdb_id: params[:id])
+    @youtube_video = @movie.youtube_video
+    @presenter = MovieIdiomsPresenter.new(
+      movie: @movie,
+      user_id: current_user.id,
+      requested_status: params[:status]
+    )
   end
 
   def analyze_lemmas

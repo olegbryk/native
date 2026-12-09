@@ -12,6 +12,7 @@ Rails.application.routes.draw do
   resource :profile, only: :show, controller: "profiles" do
     patch "words/:word_id", action: :update_word, as: :word
     patch "lemmas/:lemma_id", action: :update_lemma, as: :lemma
+    patch "idioms/:idiom_id", action: :update_idiom, as: :idiom
   end
   get "/auth/:provider/callback", to: "sessions#create"
   match "/auth/failure", to: "sessions#failure", via: %i[get post]
@@ -32,10 +33,12 @@ Rails.application.routes.draw do
     post :import_search_result, on: :collection
     get :vocabulary, on: :member
     get :lemmas, on: :member
+    get :idioms, on: :member
     post :analyze_lemmas, on: :member
     get "lemmas/:lemma_id/occurrences", to: "movie_lemmas#occurrences", as: :lemma_occurrences
     get "vocabulary/:word_id/occurrences", to: "movie_words#occurrences", as: :word_occurrences
     patch "vocabulary/:word_id", to: "movie_words#update", as: :vocabulary_word
     patch "lemmas/:lemma_id", to: "movie_lemmas#update", as: :lemma_status
+    patch "idioms/:idiom_id", to: "movie_idioms#update", as: :idiom_status
   end
 end

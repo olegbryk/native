@@ -30,14 +30,15 @@
   </section>
 
   <section class="profile-vocabulary">
-    <div class="profile-section-heading"><div><h2>Your vocabulary</h2><p>Update a word or lemma’s status here; related forms stay in sync.</p></div></div>
+    <div class="profile-section-heading"><div><h2>Your vocabulary</h2><p>Update the status of words, lemmas, and idioms here.</p></div></div>
     <nav class="profile-list-tabs" aria-label="Choose vocabulary type">
-      <%= link_to "Words", profile_path(list: "words", status: @presenter.status_filter), class: ("active" unless @presenter.list == "lemmas") %>
+      <%= link_to "Words", profile_path(list: "words", status: @presenter.status_filter), class: ("active" if @presenter.list == "words") %>
       <%= link_to "Lemmas", profile_path(list: "lemmas", status: @presenter.status_filter), class: ("active" if @presenter.list == "lemmas") %>
+      <%= link_to "Idioms", profile_path(list: "idioms", status: @presenter.status_filter), class: ("active" if @presenter.list == "idioms") %>
     </nav>
     <nav class="vocabulary-status-navigation" aria-label="Filter your <%= @presenter.list %> by status">
       <% [["known", "Known"], ["unknown", "Don't know"], ["learning", "Learning"]].each do |status, label| %>
-        <% counts = @presenter.list == "lemmas" ? @presenter.lemma_counts : @presenter.word_counts %>
+        <% counts = { "lemmas" => @presenter.lemma_counts, "idioms" => @presenter.idiom_counts }.fetch(@presenter.list, @presenter.word_counts) %>
         <%= link_to profile_path(list: @presenter.list, status: status), class: ["vocabulary-status-link", ("active" if @presenter.status_filter == status)].compact.join(" "), data: { vocabulary_status_target: "filter", status: status } do %>
           <%= label %> (<span data-vocabulary-status-target="count"><%= counts.fetch(status, 0) %></span>)
         <% end %>

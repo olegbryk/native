@@ -502,13 +502,29 @@ a { color: var(--purple); }
 .youtube-detail-card > .youtube-analysis-actions { margin-top: 1rem; }
 .media-study-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(17rem, .85fr); gap: 1rem; margin-top: 1.5rem; }
 .media-study-card { min-width: 0; margin: 0; }
+.media-study-side-column { display: flex; min-width: 0; flex-direction: column; gap: 1rem; }
+.media-study-side-column > .lemma-summary-card { margin: 0; }
 .media-study-card > .progress-card { display: flex; height: 100%; box-sizing: border-box; flex-direction: column; }
 .media-study-card > .progress-card .primary-action { margin-top: .8rem; }
-.lemma-summary-card.media-study-card { display: flex; flex-direction: column; }
-.lemma-summary-compact { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: .35rem .8rem; margin: 1.5rem 0; }
-.lemma-summary-compact strong { justify-self: end; font-size: 1.65rem; }
-.lemma-summary-compact span { grid-column: 1 / -1; color: var(--muted); }
-.lemma-summary-card.media-study-card .primary-action { margin-top: auto; }
+.vocabulary-summary-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin: .3rem 0 0; border-top: 1px solid var(--line); padding-top: .7rem; }
+.vocabulary-summary-row:not(.has-lemmas) { grid-template-columns: minmax(0, 1fr); }
+.vocabulary-summary-row .word-total { display: block; margin: 0; border: 0; padding: 0; }
+.vocabulary-summary-row .word-total + .word-total { border-left: 1px solid var(--line); padding-left: .8rem; }
+.vocabulary-summary-row .word-total span { display: block; }
+.vocabulary-summary-row .word-total strong { display: block; margin-top: .15rem; }
+.vocabulary-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: .8rem; }
+.vocabulary-actions .primary-action { display: flex; align-items: center; justify-content: center; gap: .65rem; margin: 0; }
+.media-study-card > .progress-card .vocabulary-actions .primary-action { margin: 0; }
+.vocabulary-actions .secondary-action { border: 1px solid var(--purple); background: transparent; color: var(--ink); }
+.vocabulary-actions .interface-icon { width: 1.2rem; height: 1.2rem; }
+.lemma-summary-card.media-study-card { display: flex; flex-direction: column; padding: .85rem; }
+.lemma-summary-content { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; align-items: center; gap: .8rem; margin: .8rem 0; }
+.lemma-summary-icon { display: grid; width: 3.5rem; aspect-ratio: 1; place-items: center; border-radius: .85rem; background: rgba(116, 56, 223, .14); color: #a76bff; }
+.lemma-summary-icon .interface-icon { width: 1.8rem; height: 1.8rem; }
+.lemma-summary-content p { margin: 0; color: var(--ink); }
+.lemma-summary-content div > span { display: block; margin-top: .3rem; color: var(--muted); font-size: .92rem; }
+.lemma-summary-content > strong { font-size: 1.65rem; }
+.lemma-summary-card.media-study-card .primary-action { margin-top: .35rem; }
 .youtube-word-progress .primary-action,
 .youtube-lemma-card .primary-action { margin-top: .8rem; }
 .back-link { margin: 0 0 1rem; text-decoration: none; font-size: .95rem; font-weight: 650; }
@@ -543,6 +559,36 @@ a { color: var(--purple); }
 .movie-detail-card > section[aria-labelledby="subtitles-heading"] { margin-top: 1.5rem; padding: 1rem; border: 1px solid var(--line); border-radius: .9rem; }
 .movie-detail-card > section[aria-labelledby="subtitles-heading"] h2 { margin-top: 0; font-size: 1.15rem; }
 .subtitles { max-height: 22rem; border-radius: .6rem; }
+.lemma-summary-card.idiom-summary-card.media-study-card { position: relative; overflow: hidden; display: flex; min-height: 0; flex: 1; flex-direction: column; margin: 0; padding: .85rem; }
+.idiom-summary-card::after { position: absolute; z-index: 0; right: -1rem; bottom: -2.3rem; width: 58%; height: 7rem; border-radius: 50%; background: radial-gradient(ellipse, rgba(116, 56, 223, .16), transparent 70%); content: ""; pointer-events: none; }
+.idiom-summary-card > * { position: relative; z-index: 1; }
+.idiom-summary-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.idiom-summary-heading h2 { margin: 0; font-size: 1.1rem; }
+.idiom-new-badge { padding: .2rem .65rem; border: 1px solid rgba(116, 56, 223, .45); border-radius: 999px; background: rgba(116, 56, 223, .12); color: var(--purple); font-size: .78rem; font-weight: 750; }
+.idiom-summary-content { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); align-items: center; gap: .8rem; margin: .7rem 0; }
+.idiom-summary-icon { display: grid; width: 3.5rem; aspect-ratio: 1; place-items: center; border-radius: .85rem; background: rgba(116, 56, 223, .14); color: #a76bff; font-size: 1.55rem; font-weight: 750; }
+.idiom-summary-icon .interface-icon { width: 1.8rem; height: 1.8rem; }
+.idiom-summary-content p { margin: 0; color: var(--ink); }
+.idiom-summary-content p strong { font-weight: 750; }
+.idiom-summary-content > div > span { display: block; margin-top: .3rem; color: var(--muted); font-size: .92rem; }
+.idiom-summary-action { display: flex; align-items: center; justify-content: center; gap: .65rem; margin-top: auto; }
+.lemma-summary-card.idiom-summary-card.media-study-card .idiom-summary-action { margin-top: auto; }
+.idiom-vocabulary-item { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.idiom-disclosure { min-width: 0; }
+.idiom-disclosure-summary { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; cursor: pointer; list-style: none; }
+.idiom-disclosure-summary::-webkit-details-marker { display: none; }
+.idiom-disclosure-summary::marker { content: ""; }
+.idiom-phrase { color: var(--ink); font-size: 1.02rem; font-weight: 600; overflow-wrap: anywhere; }
+.idiom-phrase::after { margin-left: .25rem; content: "▸"; font-size: .85em; }
+details[open] > .idiom-disclosure-summary .idiom-phrase::after { content: "▾"; }
+.idiom-frequency { color: var(--muted); white-space: nowrap; }
+.idiom-detail-copy { margin-top: .65rem; padding: .75rem .9rem; border-radius: .65rem; background: var(--soft); }
+.idiom-definitions { margin: 0; padding-left: 1.2rem; }
+.idiom-definitions li { margin: .35rem 0; line-height: 1.45; }
+.idiom-detail-copy blockquote { margin: .75rem 0 0; padding: .6rem .75rem; border-left: 3px solid var(--purple); border-radius: 0 .5rem .5rem 0; background: var(--surface); }
+.idiom-detail-copy blockquote p { margin: 0; line-height: 1.45; }
+.idiom-detail-copy blockquote cite { display: block; margin-top: .3rem; color: var(--muted); font-size: .78rem; font-style: normal; }
+.idiom-actions { grid-column: 2; grid-row: 1; }
 
 .vocabulary-status-navigation { gap: .45rem; margin: 1rem 0 1.4rem; }
 .vocabulary-status-link { padding: .45rem .65rem; border-color: var(--line); border-radius: .6rem; font-size: .88rem; font-weight: 650; }
@@ -612,7 +658,12 @@ a { color: var(--purple); }
 .profile-progress p, .profile-section-heading p { margin: .55rem 0 0; color: var(--muted); font-size: .9rem; }
 .profile-word-list { margin: 0; padding: 0; list-style: none; }
 .profile-word-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem .25rem; border-bottom: 1px solid var(--line); }
-.profile-word-item > strong { overflow-wrap: anywhere; font-size: 1.02rem; }
+.profile-word-copy { min-width: 0; }
+.profile-word-copy > strong { overflow-wrap: anywhere; font-size: 1.02rem; }
+.idiom-profile-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.idiom-profile-item .word-actions { grid-column: 2; grid-row: 1; }
+.idiom-profile-item .idiom-disclosure-summary { justify-content: flex-start; }
+.idiom-profile-item .idiom-detail-copy { color: var(--muted); }
 .profile-list-summary { margin: 1rem 0 0; color: var(--muted); font-size: .9rem; }
 .profile-load-more { min-height: .5rem; padding: .7rem 0; color: var(--muted); text-align: center; }
 .profile-load-more button { padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 999px; color: var(--purple); background: var(--surface); font: inherit; font-weight: 650; cursor: pointer; }
@@ -691,6 +742,9 @@ a { color: var(--purple); }
   .about-actions { flex-wrap: wrap; }
   .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .profile-word-item { align-items: flex-start; flex-direction: column; gap: .45rem; }
+  .idiom-profile-item { grid-template-columns: minmax(0, 1fr); }
+  .idiom-profile-item .word-actions { grid-column: 1; grid-row: auto; }
+  .idiom-profile-item .idiom-disclosure-summary { align-items: center; flex-direction: row; }
   .movies-heading-row, .movies-list-toolbar { align-items: stretch; flex-direction: column; }
   .movies-heading-row { gap: .75rem; }
   .movie-list-search { width: 100%; }
@@ -711,6 +765,9 @@ a { color: var(--purple); }
   .movie-card-number { width: 1.8rem; height: 1.8rem; }
   .movie-card-title-block .movie-title { font-size: .95rem; }
   .vocabulary-item { grid-template-columns: minmax(0, 1fr) auto; }
+  .idiom-vocabulary-item { grid-template-columns: minmax(0, 1fr); }
+  .idiom-actions { grid-column: 1; grid-row: 2; }
+  .idiom-disclosure-summary { align-items: flex-start; flex-direction: column; gap: .2rem; }
   .word-frequency { grid-column: 1; }
   .word-actions { grid-column: 1 / -1; }
   .lemma-item { grid-template-columns: minmax(0, 1fr); }
@@ -747,12 +804,19 @@ a { color: var(--purple); }
   .media-detail-copy .movie-meta { grid-area: meta; align-self: start; margin: 0; font-size: .82rem; overflow-wrap: anywhere; }
   .media-detail-copy .movie-detail-description { grid-area: description; margin-top: .4rem; font-size: .9rem; line-height: 1.45; }
   .media-study-grid { grid-template-columns: minmax(0, 1fr); gap: .75rem; margin-top: 1rem; }
+  .media-study-side-column { gap: .75rem; }
   .media-study-card > .progress-card { height: auto; }
   .media-study-card > .progress-card .primary-action,
   .lemma-summary-card.media-study-card .primary-action { margin-top: 1rem; }
+  .vocabulary-actions { grid-template-columns: minmax(0, 1fr); }
   .lemma-summary-card.media-study-card,
   .progress-card { padding: .9rem; }
-  .lemma-summary-compact { margin: 1rem 0; }
+  .lemma-summary-content,
+  .idiom-summary-content { gap: .6rem; }
+  .lemma-summary-content { grid-template-columns: 3rem minmax(0, 1fr) auto; margin: .7rem 0; }
+  .lemma-summary-icon,
+  .idiom-summary-icon { width: 3rem; }
+  .lemma-summary-content > strong { font-size: 1.3rem; }
   .youtube-media-card { grid-template-columns: 5.2rem minmax(0, 1fr); }
   .youtube-media-card .movie-search-poster { width: 5.2rem; }
   .movie-search-heading { align-items: flex-start; flex-wrap: wrap; }

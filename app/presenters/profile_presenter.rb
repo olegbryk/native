@@ -1,12 +1,12 @@
 class ProfilePresenter
   PER_PAGE = 500
 
-  attr_reader :list, :status_filter, :word_counts, :lemma_counts, :total_words, :total_lemmas,
+  attr_reader :list, :status_filter, :word_counts, :lemma_counts, :idiom_counts, :total_words, :total_lemmas,
     :known_percent, :entries, :total_count, :has_more, :next_cursor
 
   def initialize(user:, params:)
     @user = user
-    @list = params[:list] == "lemmas" ? "lemmas" : "words"
+    @list = %w[lemmas idioms].include?(params[:list]) ? params[:list] : "words"
     @status_filter = VocabularyStatus::ALL.include?(params[:status]) ? params[:status] : "known"
     load_counts
     load_entries(params[:after_id])
@@ -27,6 +27,7 @@ class ProfilePresenter
   def load_counts
     @word_counts = counts_for(@user.user_words)
     @lemma_counts = counts_for(@user.user_lemmas)
+    @idiom_counts = counts_for(@user.user_idioms)
     @total_words = @word_counts.values.sum
     @total_lemmas = @lemma_counts.values.sum
     @known_percent = @total_words.zero? ? 0 : (@word_counts.fetch("known") * 100.0 / @total_words).round
@@ -49,15 +50,21 @@ class ProfilePresenter
   end
 
   def filtered_entries
-    user_entries.includes(@list == "lemmas" ? :lemma : :word)
+    user_entries.includes(entry_association)
       .where(status: status_filter)
   end
 
   def user_entries
-    @list == "lemmas" ? @user.user_lemmas : @user.user_words
+    { "lemmas" => @user.user_lemmas, "idioms" => @user.user_idioms }.fetch(@list, @user.user_words)
   end
 
   def association_name
-    @list == "lemmas" ? "user_lemmas" : "user_words"
+    { "lemmas" => "user_lemmas", "idioms" => "user_idioms" }.fetch(@list, "user_words")
+  end
+
+  def entry_association
+    return { idiom: :idiom_senses } if @list == "idioms"
+
+    @list == "lemmas" ? :lemma : :word
   end
 end

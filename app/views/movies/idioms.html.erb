@@ -1,0 +1,64 @@
+<% content_for :title, "Idioms — #{@youtube_video ? @youtube_video.title : @movie.title}" %>
+
+<main class="movies-page idioms-page" data-controller="vocabulary-status" data-action="submit->vocabulary-status#submit">
+  <% if flash[:notice].present? || flash[:alert].present? %>
+    <p class="flash-message" role="status"><%= flash[:notice] || flash[:alert] %></p>
+  <% end %>
+  <% if @youtube_video %>
+    <%= link_to "← Back to video", youtube_video_path(@youtube_video), class: "back-link" %>
+  <% else %>
+    <%= link_to "← Back to movie", movie_path(@movie.imdb_id), class: "back-link" %>
+  <% end %>
+  <h1>Idioms in <%= @youtube_video ? "video “#{@youtube_video.title}”" : "movie “#{@movie.title}”" %></h1>
+  <p>Mark idioms as known or save them to learn. Definitions appear before examples from the <%= @youtube_video ? "video" : "movie" %>.</p>
+
+  <% unless @movie.subtitles.present? %>
+    <section class="lemma-summary-card">
+      <p>This movie has no subtitles to search for idioms.</p>
+    </section>
+  <% else %>
+    <p class="keyboard-shortcut-hint">Keyboard shortcuts: <kbd>←</kbd> Known · <kbd>↑</kbd> Learn · <kbd>→</kbd> Don’t know</p>
+
+    <nav class="vocabulary-status-navigation" aria-label="Filter idioms by status">
+      <% [["unseen", "Unseen"], ["known", "Known"], ["unknown", "Don't know"], ["learning", "Learning"]].each do |status, label| %>
+        <%= link_to idioms_movie_path(@movie.imdb_id, status: status), class: ["vocabulary-status-link", ("active" if @presenter.status_filter == status)].compact.join(" "), data: { vocabulary_status_target: "filter", status: status } do %>
+          <%= label %> (<span data-vocabulary-status-target="count"><%= @presenter.status_counts[status] %></span>)
+        <% end %>
+      <% end %>
+    </nav>
+
+    <% if @presenter.idioms.any? %>
+      <ol class="vocabulary-list" data-vocabulary-status-target="list" data-controller="vocabulary-status-shortcuts" data-action="keydown@window->vocabulary-status-shortcuts#update">
+        <% @presenter.idioms.each_with_index do |movie_idiom, index| %>
+          <% status = @presenter.statuses[movie_idiom.idiom_id] || VocabularyStatus::DEFAULT %>
+          <li class="vocabulary-item idiom-vocabulary-item">
+            <details class="idiom-disclosure" <%= "open" if index.zero? %>>
+              <summary class="idiom-disclosure-summary">
+                <span class="idiom-phrase"><%= movie_idiom.idiom.phrase %></span>
+                <span class="idiom-frequency">In movie: <%= movie_idiom.frequency %></span>
+              </summary>
+              <div class="idiom-detail-copy">
+                <ol class="idiom-definitions">
+                  <% movie_idiom.idiom.idiom_senses.each do |sense| %>
+                    <li><%= sense.definition %></li>
+                  <% end %>
+                </ol>
+                <blockquote>
+                  <p><%= movie_idiom.example_text %></p>
+                  <cite><%= movie_idiom.example_time %></cite>
+                </blockquote>
+              </div>
+            </details>
+            <div class="word-actions idiom-actions">
+              <%= button_to "Known", movie_idiom_status_path(@movie.imdb_id, movie_idiom.idiom_id), method: :patch, params: { status: "known" }, class: "word-button", disabled: status == "known", form: { data: { turbo: false } } %>
+              <%= button_to "Learn", movie_idiom_status_path(@movie.imdb_id, movie_idiom.idiom_id), method: :patch, params: { status: "learning" }, class: "word-button", disabled: status == "learning", form: { data: { turbo: false } } %>
+              <%= button_to "Don't know", movie_idiom_status_path(@movie.imdb_id, movie_idiom.idiom_id), method: :patch, params: { status: "unknown" }, class: "word-button", disabled: status == "unknown", form: { data: { turbo: false } } %>
+            </div>
+          </li>
+        <% end %>
+      </ol>
+    <% end %>
+    <p data-vocabulary-status-target="emptyMessage" <%= "hidden" unless @presenter.idioms.empty? %>>There are no idioms in this status yet.</p>
+    <p class="visually-hidden" role="status" aria-live="polite" data-vocabulary-status-target="announcement"></p>
+  <% end %>
+</main>
