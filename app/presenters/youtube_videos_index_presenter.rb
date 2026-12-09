@@ -1,5 +1,5 @@
 class YoutubeVideosIndexPresenter
-  Item = Struct.new(:video, :word_counts, :last_studied_at, keyword_init: true)
+  Item = Struct.new(:video, :word_counts, :last_studied_at, :has_vocabulary, keyword_init: true)
   SORTS = %w[recent recent_studied unknown_count].freeze
   PER_PAGE = 50
 
@@ -19,26 +19,37 @@ class YoutubeVideosIndexPresenter
   private
 
   def build_items(videos)
-    return videos.map { |video| Item.new(video: video, word_counts: nil, last_studied_at: nil) } unless @user_id
-
     movies = videos.filter_map(&:analysis_movie)
     movie_ids = movies.map(&:id)
-    activity_dates = UserMovieActivity.where(user_id: @user_id, movie_id: movie_ids).pluck(:movie_id, :last_studied_at).to_h
     word_totals = MovieWord.where(movie_id: movie_ids).group(:movie_id).count
+    unless @user_id
+      return videos.map do |video|
+        movie = video.analysis_movie
+        Item.new(
+          video: video,
+          word_counts: nil,
+          last_studied_at: nil,
+          has_vocabulary: movie && word_totals.fetch(movie.id, 0).positive?
+        )
+      end
+    end
+
+    activity_dates = UserMovieActivity.where(user_id: @user_id, movie_id: movie_ids).pluck(:movie_id, :last_studied_at).to_h
     word_statuses = UserWord.joins(word: :movie_words)
       .where(user_id: @user_id, movie_words: { movie_id: movie_ids })
       .group("movie_words.movie_id", :status).count
 
     videos.map do |video|
       movie = video.analysis_movie
-      next Item.new(video: video, word_counts: empty_counts, last_studied_at: nil) unless movie
+      next Item.new(video: video, word_counts: empty_counts, last_studied_at: nil, has_vocabulary: false) unless movie
 
       word_counts = status_counts(word_statuses, movie.id, word_totals.fetch(movie.id, 0))
 
       Item.new(
         video: video,
         word_counts: word_counts,
-        last_studied_at: activity_dates[movie.id]
+        last_studied_at: activity_dates[movie.id],
+        has_vocabulary: word_totals.fetch(movie.id, 0).positive?
       )
     end
   end

@@ -59,7 +59,7 @@
     <header class="app-navigation">
       <%= link_to root_path, class: "app-brand", aria: { label: "NativEdu Native home" } do %><%= theme_image_tag "native-wordmark.webp", "native-wordmark.png", class: "brand-wordmark", alt: "NativEdu Native" %><% end %>
       <% if current_user %>
-        <% youtube_study_page = controller_name == "movies" && %w[vocabulary lemmas].include?(action_name) && @movie&.youtube_video.present? %>
+        <% youtube_study_page = controller_name == "movies" && %w[vocabulary lemmas idioms].include?(action_name) && @movie&.youtube_video.present? %>
         <nav aria-label="Main navigation">
           <%= link_to "Movies", root_path, class: ("active" if controller_name == "movies" && !youtube_study_page) %>
           <%= link_to "YouTube", youtube_videos_path, class: ("active" if controller_name == "youtube_videos" || youtube_study_page) %>
@@ -72,9 +72,10 @@
           <%= button_to "Sign out", logout_path, method: :delete, class: "logout-button" %>
         </div>
       <% else %>
+        <% youtube_study_page = controller_name == "movies" && %w[vocabulary lemmas idioms].include?(action_name) && @movie&.youtube_video.present? %>
         <nav aria-label="Main navigation">
-          <%= link_to "Movies", root_path, class: ("active" if controller_name == "movies" && %w[index show].include?(action_name)) %>
-          <%= link_to "YouTube", youtube_videos_path, class: ("active" if controller_name == "youtube_videos" && %w[index show].include?(action_name)) %>
+          <%= link_to "Movies", root_path, class: ("active" if controller_name == "movies" && %w[index show vocabulary].include?(action_name) && !youtube_study_page) %>
+          <%= link_to "YouTube", youtube_videos_path, class: ("active" if (controller_name == "youtube_videos" && %w[index show].include?(action_name)) || youtube_study_page) %>
           <%= link_to "About", about_path, class: ("active" if controller_name == "pages" && action_name == "about") %>
         </nav>
         <div class="guest-controls">

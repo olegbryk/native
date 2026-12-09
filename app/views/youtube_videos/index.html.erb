@@ -31,11 +31,12 @@
     <ol class="movie-list youtube-movie-list">
       <% @presenter.items.each do |item| %>
         <% video = item.video %>
+        <% destination_path = item.has_vocabulary ? vocabulary_movie_path(video.analysis_movie.imdb_id) : youtube_video_path(video) %>
         <% description = video.description.presence || (video.analysis_movie.present? ? "Subtitles fetched · words are ready to study" : "Video description unavailable · subtitles not fetched yet") %>
         <% meta_note = item.last_studied_at ? "Studied #{l(item.last_studied_at.to_date, format: :short)}" : "Added #{l(video.created_at.to_date, format: :long)}" %>
         <%= render "shared/media_card",
           title: video.title,
-          title_path: youtube_video_path(video),
+          title_path: destination_path,
           poster_url: (video.thumbnail_url.presence || asset_path("youtube-frame-header.webp")),
           dark_poster_url: (asset_path("youtube-frame-header.png") unless video.thumbnail_url.present?),
           poster_alt: "Preview for #{video.title}",
@@ -44,7 +45,7 @@
           description: description,
           word_counts: item.word_counts,
           card_class: "movie-listing-card youtube-media-card",
-          action_path: youtube_video_path(video),
+          action_path: destination_path,
           action_label: "Open #{video.title}" %>
       <% end %>
     </ol>

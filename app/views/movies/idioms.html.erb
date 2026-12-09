@@ -4,11 +4,14 @@
   <% if flash[:notice].present? || flash[:alert].present? %>
     <p class="flash-message" role="status"><%= flash[:notice] || flash[:alert] %></p>
   <% end %>
-  <% if @youtube_video %>
-    <%= link_to "← Back to video", youtube_video_path(@youtube_video), class: "back-link" %>
-  <% else %>
-    <%= link_to "← Back to movie", movie_path(@movie.imdb_id), class: "back-link" %>
-  <% end %>
+  <div class="vocabulary-page-links">
+    <% if @youtube_video %>
+      <%= link_to "← Back to videos", youtube_videos_path, class: "back-link" %>
+      <%= link_to "Watch video on YouTube ↗", "https://www.youtube.com/watch?v=#{@youtube_video.video_id}", class: "back-link youtube-watch-link", target: "_blank", rel: "noopener noreferrer" %>
+    <% else %>
+      <%= link_to "← Back to movies", root_path, class: "back-link" %>
+    <% end %>
+  </div>
   <h1>Idioms in <%= @youtube_video ? "video “#{@youtube_video.title}”" : "movie “#{@movie.title}”" %></h1>
   <p>Mark idioms as known or save them to learn. Definitions appear before examples from the <%= @youtube_video ? "video" : "movie" %>.</p>
   <%= render "vocabulary_tabs", movie: @movie, active: "idioms", status: @presenter.status_filter, shortcuts: @movie.subtitles.present? %>

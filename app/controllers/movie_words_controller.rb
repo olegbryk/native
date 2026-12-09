@@ -1,4 +1,6 @@
 class MovieWordsController < ApplicationController
+  skip_before_action :authenticate_user!, only: :occurrences
+
   def occurrences
     movie = Movie.find_by!(imdb_id: params[:movie_id])
     word = movie.words.find(params[:word_id])

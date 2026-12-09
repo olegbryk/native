@@ -1,11 +1,29 @@
-<% content_for :title, "Words — #{@movie.title}" %>
+<% content_for :title, "Words in #{@movie.title} | Learn English with Native" %>
+<% content_for :meta_description, truncate(@movie.description.presence || "Explore English vocabulary from the subtitles of #{@movie.title}.", length: 155) %>
+<% content_for :canonical_url, "#{request.base_url}#{vocabulary_movie_path(@movie.imdb_id)}" %>
 
 <main class="movies-page" data-controller="vocabulary-status" data-action="submit->vocabulary-status#submit">
-  <%= link_to "← Back to #{@movie.youtube_video.present? ? 'video' : 'movie'}", (@movie.youtube_video.present? ? youtube_video_path(@movie.youtube_video) : movie_path(@movie.imdb_id)), class: "back-link" %>
+  <div class="vocabulary-page-links">
+    <% if @movie.youtube_video.present? %>
+      <%= link_to "← Back to videos", youtube_videos_path, class: "back-link" %>
+      <%= link_to "Watch video on YouTube ↗", "https://www.youtube.com/watch?v=#{@movie.youtube_video.video_id}", class: "back-link youtube-watch-link", target: "_blank", rel: "noopener noreferrer" %>
+    <% else %>
+      <%= link_to "← Back to movies", root_path, class: "back-link" %>
+    <% end %>
+  </div>
   <h1>Words in <%= @movie.youtube_video.present? ? "video" : "movie" %> “<%= @presenter.movie.title %>”</h1>
-  <p>Changing a word’s status also updates the status of its related lemmas.</p>
-  <%= render "vocabulary_tabs", movie: @movie, active: "words", status: @presenter.status_filter, shortcuts: true %>
+  <% if current_user %>
+    <p>Changing a word’s status also updates the status of its related lemmas.</p>
+  <% else %>
+    <p>Explore English words from this title’s subtitles.</p>
+  <% end %>
+  <%= render "vocabulary_tabs", movie: @movie, active: "words", status: @presenter.status_filter, shortcuts: current_user.present? %>
 
+  <% unless current_user %>
+    <p class="public-vocabulary-sign-in">Sign in to track your progress and study lemmas and idioms. <%= link_to "Sign in", login_path(return_to: request.fullpath) %></p>
+  <% end %>
+
+  <% if current_user %>
   <nav class="vocabulary-status-navigation" aria-label="Filter words by status">
     <% [["unseen", "Unseen"], ["known", "Known"], ["unknown", "Don't know"], ["learning", "Learning"]].each do |status, label| %>
       <%= link_to vocabulary_movie_path(@presenter.movie.imdb_id, status: status), class: ["vocabulary-status-link", ("active" if @presenter.status_filter == status)].compact.join(" "), data: { vocabulary_status_target: "filter", status: status } do %>
@@ -13,8 +31,9 @@
       <% end %>
     <% end %>
   </nav>
+  <% end %>
 
-  <ol class="vocabulary-list" data-vocabulary-status-target="list" data-controller="vocabulary-status-shortcuts" data-action="keydown@window->vocabulary-status-shortcuts#update">
+  <ol class="vocabulary-list <%= "public-vocabulary-list" unless current_user %>" data-vocabulary-status-target="list" data-controller="vocabulary-status-shortcuts" data-action="keydown@window->vocabulary-status-shortcuts#update">
     <% @presenter.words.each_with_index do |movie_word, index| %>
       <% status = @presenter.statuses[movie_word.word_id] || "unseen" %>
       <li class="vocabulary-item">
@@ -25,11 +44,13 @@
           </button>
           <div data-word-occurrences-target="examples" hidden></div>
         </div>
+        <% if current_user %>
         <div class="word-actions">
           <%= button_to "Known", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "known" }, class: "word-button", title: ("Press ← to mark as Known" if index.zero?), disabled: status == "known", form: { data: { turbo: false } } %>
           <%= button_to "Learn", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "learning" }, class: "word-button", title: ("Press ↑ to mark as Learn" if index.zero?), disabled: status == "learning", form: { data: { turbo: false } } %>
           <%= button_to "Don't know", movie_vocabulary_word_path(@presenter.movie.imdb_id, movie_word.word_id), method: :patch, params: { status: "unknown" }, class: "word-button", title: ("Press → to mark as Don't know" if index.zero?), disabled: status == "unknown", form: { data: { turbo: false } } %>
         </div>
+        <% end %>
       </li>
     <% end %>
   </ol>

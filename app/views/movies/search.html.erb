@@ -33,7 +33,7 @@
           <% words = result[:presenter].word_counts %>
           <%= render "shared/media_card",
             title: movie.title,
-            title_path: movie_path(movie.imdb_id),
+            title_path: (movie.movie_words.exists? ? vocabulary_movie_path(movie.imdb_id) : movie_path(movie.imdb_id)),
             poster_url: ("https://image.tmdb.org/t/p/w185#{movie.poster_path}" if movie.poster_path.present?),
             year: movie.year,
             meta_source: ("IMDb" if movie.imdb_rating.present?),
@@ -42,7 +42,7 @@
             description: movie.description,
             word_counts: words,
             card_class: "movie-search-existing movie-listing-card",
-            action_path: movie_path(movie.imdb_id),
+            action_path: (movie.movie_words.exists? ? vocabulary_movie_path(movie.imdb_id) : movie_path(movie.imdb_id)),
             action_label: "Open #{movie.title}" %>
         <% else %>
           <%= render "shared/media_card",

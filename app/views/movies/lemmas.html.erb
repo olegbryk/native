@@ -4,7 +4,12 @@
   <% if flash[:notice].present? || flash[:alert].present? %>
     <p class="flash-message" role="status"><%= flash[:notice] || flash[:alert] %></p>
   <% end %>
-  <%= link_to "← Back to #{@movie.youtube_video.present? ? 'video' : 'movie'}", (@movie.youtube_video.present? ? youtube_video_path(@movie.youtube_video) : movie_path(@movie.imdb_id)), class: "back-link" %>
+  <div class="vocabulary-page-links">
+    <%= link_to "← Back to #{@movie.youtube_video.present? ? 'videos' : 'movies'}", (@movie.youtube_video.present? ? youtube_videos_path : root_path), class: "back-link" %>
+    <% if @movie.youtube_video.present? %>
+      <%= link_to "Watch video on YouTube ↗", "https://www.youtube.com/watch?v=#{@movie.youtube_video.video_id}", class: "back-link youtube-watch-link", target: "_blank", rel: "noopener noreferrer" %>
+    <% end %>
+  </div>
   <h1>Lemmas in <%= @movie.youtube_video.present? ? "video" : "movie" %> “<%= @presenter.movie.title %>”</h1>
   <%= render "vocabulary_tabs", movie: @movie, active: "lemmas", status: @presenter.status_filter, shortcuts: @presenter.analysis_current? %>
 

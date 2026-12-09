@@ -1,7 +1,7 @@
 require "digest"
 
 class MoviesIndexPresenter
-  Item = Struct.new(:entry, :word_counts, :lemma_counts, :lemma_analyzed, :last_studied_at, keyword_init: true) do
+  Item = Struct.new(:entry, :word_counts, :lemma_counts, :lemma_analyzed, :last_studied_at, :has_vocabulary, keyword_init: true) do
     delegate :movie, :priority, :position, to: :entry
   end
 
@@ -24,11 +24,22 @@ class MoviesIndexPresenter
   private
 
   def build_items(entries)
-    return entries.map { |entry| Item.new(entry: entry, word_counts: nil, lemma_counts: nil, lemma_analyzed: false, last_studied_at: nil) } unless @user_id
-
     movie_ids = entries.map(&:movie_id)
-    activity_dates = UserMovieActivity.where(user_id: @user_id, movie_id: movie_ids).pluck(:movie_id, :last_studied_at).to_h
     word_totals = MovieWord.where(movie_id: movie_ids).group(:movie_id).count
+    unless @user_id
+      return entries.map do |entry|
+        Item.new(
+          entry: entry,
+          word_counts: nil,
+          lemma_counts: nil,
+          lemma_analyzed: false,
+          last_studied_at: nil,
+          has_vocabulary: word_totals.fetch(entry.movie_id, 0).positive?
+        )
+      end
+    end
+
+    activity_dates = UserMovieActivity.where(user_id: @user_id, movie_id: movie_ids).pluck(:movie_id, :last_studied_at).to_h
     word_statuses = UserWord.joins(word: :movie_words)
       .where(user_id: @user_id, movie_words: { movie_id: movie_ids })
       .group("movie_words.movie_id", :status).count
@@ -55,7 +66,8 @@ class MoviesIndexPresenter
         word_counts: counts,
         lemma_counts: lemma_counts,
         lemma_analyzed: analyzed,
-        last_studied_at: activity_dates[movie_id]
+        last_studied_at: activity_dates[movie_id],
+        has_vocabulary: total_words.positive?
       )
     end
   end

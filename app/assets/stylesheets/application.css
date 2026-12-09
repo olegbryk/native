@@ -528,6 +528,8 @@ a { color: var(--purple); }
 .youtube-word-progress .primary-action,
 .youtube-lemma-card .primary-action { margin-top: .8rem; }
 .back-link { margin: 0 0 1rem; text-decoration: none; font-size: .95rem; font-weight: 650; }
+.vocabulary-page-links { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin: 0 0 1rem; }
+.vocabulary-page-links .back-link { margin: 0; }
 .movie-detail-card { padding: .25rem; }
 .media-detail-hero { display: grid; align-items: center; gap: 1.5rem; margin: .7rem 0 1.5rem; }
 .movie-detail-hero { grid-template-columns: 10rem minmax(0, 1fr); }
@@ -595,6 +597,7 @@ details[open] > .idiom-disclosure-summary .idiom-phrase::after { content: "▾";
 .vocabulary-status-link.active { background: var(--purple); border-color: var(--purple); color: white; }
 .vocabulary-list { padding: 0; list-style: none; }
 .vocabulary-item { grid-template-columns: minmax(8rem, 1fr) auto auto; gap: .6rem; padding: .7rem .35rem; border-color: var(--line); }
+.public-vocabulary-list .vocabulary-item { grid-template-columns: minmax(0, 1fr); }
 .vocabulary-row-toggle { display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: .75rem; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .vocabulary-word { color: var(--ink); font-size: 1.02rem; text-align: left; }
 .word-frequency { white-space: nowrap; font-size: .86rem; }
@@ -650,6 +653,7 @@ details[open] > .idiom-disclosure-summary .idiom-phrase::after { content: "▾";
 .profile-list-tabs { display: flex; gap: .45rem; margin-top: 1rem; border-bottom: 1px solid var(--line); }
 .profile-list-tabs a { padding: .55rem .9rem; border-bottom: 2px solid transparent; color: var(--muted); font-weight: 700; text-decoration: none; }
 .profile-list-tabs a.active { border-color: var(--purple); color: var(--purple); }
+.profile-list-tabs span[aria-disabled="true"] { padding: .55rem .9rem; color: var(--muted); font-weight: 700; }
 .vocabulary-tabs-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); }
 .vocabulary-tabs-row .profile-list-tabs { min-width: 0; flex: 1; margin-top: 1rem; border-bottom: 0; }
 .vocabulary-tabs-row .keyboard-shortcut-hint { flex: 0 0 auto; margin: .25rem 0 .6rem; }
@@ -665,6 +669,8 @@ details[open] > .idiom-disclosure-summary .idiom-phrase::after { content: "▾";
 .profile-word-copy > strong { overflow-wrap: anywhere; font-size: 1.02rem; }
 .profile-lemma-forms { margin: .25rem 0 0; color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
 .profile-lemma-forms span { color: var(--ink); font-weight: 700; }
+.public-vocabulary-sign-in { margin: .8rem 0; color: var(--muted); }
+.public-vocabulary-sign-in a, .youtube-watch-link { color: var(--purple); font-weight: 700; }
 .idiom-profile-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .idiom-profile-item .word-actions { grid-column: 2; grid-row: 1; }
 .idiom-profile-item .idiom-disclosure-summary { justify-content: flex-start; }

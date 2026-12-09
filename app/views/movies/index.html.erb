@@ -50,9 +50,10 @@
     <ol class="movie-list poster-movie-list">
       <% @presenter.items.each do |item| %>
         <% movie = item.movie %>
+        <% destination_path = item.has_vocabulary ? vocabulary_movie_path(movie.imdb_id) : movie_path(movie.imdb_id) %>
         <%= render "shared/media_card",
           title: movie.title,
-          title_path: movie_path(movie.imdb_id),
+          title_path: destination_path,
           poster_url: ("https://image.tmdb.org/t/p/w342#{movie.poster_path}" if movie.poster_path.present?),
           year: movie.year,
           meta_source: ("IMDb" if movie.imdb_rating.present?),
@@ -62,7 +63,7 @@
           description: movie.description,
           word_counts: item.word_counts,
           card_class: "movie-listing-card",
-          action_path: movie_path(movie.imdb_id),
+          action_path: destination_path,
           action_label: "Open #{movie.title}" %>
       <% end %>
     </ol>

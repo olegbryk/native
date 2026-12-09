@@ -1,5 +1,5 @@
 class MoviesController < ApplicationController
-  skip_before_action :authenticate_user!, only: %i[index show]
+  skip_before_action :authenticate_user!, only: %i[index show vocabulary]
   rescue_from SubdlSubtitles::ApiError, with: :api_unavailable
 
   def index
@@ -21,7 +21,7 @@ class MoviesController < ApplicationController
     query = params[:query].to_s
     attributes = MovieTitleSearch.new.movie_data(params[:tmdb_id])
     movie = Movie.find_by(imdb_id: attributes.fetch(:imdb_id))
-    return redirect_to movie_path(movie.imdb_id) if movie
+    return redirect_to(movie.movie_words.exists? ? vocabulary_movie_path(movie.imdb_id) : movie_path(movie.imdb_id)) if movie
 
     subtitles = SubdlSubtitles.fetch(attributes.fetch(:imdb_id))
     if subtitles.blank?
@@ -41,6 +41,8 @@ class MoviesController < ApplicationController
 
   def show
     @movie = Movie.find_by!(imdb_id: params[:id])
+    return redirect_to vocabulary_movie_path(@movie.imdb_id), status: :moved_permanently if @movie.movie_words.exists?
+
     begin
       if current_user && @movie.subtitles.blank?
         subtitles = SubdlSubtitles.fetch(@movie.imdb_id)
@@ -65,7 +67,7 @@ class MoviesController < ApplicationController
 
   def vocabulary
     @movie = Movie.find_by!(imdb_id: params[:id])
-    @presenter = MovieVocabularyPresenter.new(@movie, requested_status: params[:status], user_id: current_user.id)
+    @presenter = MovieVocabularyPresenter.new(@movie, requested_status: params[:status], user_id: current_user&.id)
   end
 
   def lemmas

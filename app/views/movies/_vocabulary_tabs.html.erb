@@ -1,8 +1,13 @@
 <div class="vocabulary-tabs-row">
   <nav class="profile-list-tabs" aria-label="Choose vocabulary type">
     <%= link_to "Words", vocabulary_movie_path(movie.imdb_id, status: status), class: (active == "words" ? "active" : nil) %>
-    <%= link_to "Lemmas", lemmas_movie_path(movie.imdb_id, status: status), class: (active == "lemmas" ? "active" : nil) %>
-    <%= link_to "Idioms", idioms_movie_path(movie.imdb_id, status: status), class: (active == "idioms" ? "active" : nil) %>
+    <% if current_user %>
+      <%= link_to "Lemmas", lemmas_movie_path(movie.imdb_id, status: status), class: (active == "lemmas" ? "active" : nil) %>
+      <%= link_to "Idioms", idioms_movie_path(movie.imdb_id, status: status), class: (active == "idioms" ? "active" : nil) %>
+    <% else %>
+      <span aria-disabled="true">Lemmas</span>
+      <span aria-disabled="true">Idioms</span>
+    <% end %>
   </nav>
   <% if shortcuts %>
     <p class="keyboard-shortcut-hint">Keyboard shortcuts: <kbd>←</kbd> Known · <kbd>↑</kbd> Learn · <kbd>→</kbd> Don’t know</p>
