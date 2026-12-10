@@ -1,10 +1,10 @@
+
 # Native
 
 Learn English through movies and YouTube videos. Review vocabulary before
 watching, so you can follow the story with fewer interruptions.
 https://nativedu.com/
-<img width="1792" height="902" alt="Screenshot 2026-12-08 at 12 04 05" src="https://github.com/user-attachments/assets/e53b630c-31af-48d5-ae90-6db410cb5fdf" />
-
+<img width="1789" height="891" alt="Screenshot 2026-12-10 at 16 25 09" src="https://github.com/user-attachments/assets/6d9aeae2-824c-4150-88fb-d3a2a06e82a9" />
 
 ## Run locally
 
